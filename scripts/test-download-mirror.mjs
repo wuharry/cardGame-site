@@ -95,21 +95,22 @@ for (const id of ["macos", "linux"]) {
 check(JSON.stringify(versions.versionManifest(mixedBuilds)) === JSON.stringify(versions.versionManifest(mixedBuilds.map((build) => ({ ...build, mirrorProvider: undefined, mirrorPageUrl: undefined })))), "Mixed-platform website routing cannot change the canonical game update API");
 
 const published = await renderPanel(releases.BUILDS);
-check((published.match(/itch\.io 備用頁/g) ?? []).length === 0, "Unverified itch packages remain disabled");
+check((published.match(/itch\.io 備用頁/g) ?? []).length === 4, "All four verified R30 itch packages have a backup link");
 check((published.match(/Download from GitHub/g) ?? []).length === 3 && (published.match(/Download from this site/g) ?? []).length === 1,
   "Desktop packages use GitHub; Android's primary APK is served by the website");
 for (const id of ["windows", "macos", "linux"]) {
   const build = releases.BUILDS.find((item) => item.id === id);
   const platform = await renderPanel([build]);
   check(releases.websiteDownloadUrl(build) === releases.downloadUrl(build), `${id} starts its exact GitHub ZIP from the website`);
-  check(releases.downloadMirrorPageUrl(build) === null, `${id} has no unverified backup`);
-  check(!platform.includes('href="https://wuharry.itch.io/deckmarch#download"') && platform.includes(build.file), `${id} cannot send players to an old-version itch download`);
+  check(releases.downloadMirrorPageUrl(build) === "https://wuharry.itch.io/deckmarch", `${id} offers the verified R30 backup page`);
+  check(platform.includes('href="https://wuharry.itch.io/deckmarch#download"') && platform.includes(build.file), `${id} identifies the same R30 file on the backup page`);
   check(platform.includes(`href="${releases.downloadUrl(build)}"`) && platform.includes(`下載 ${build.platform} ZIP`), `${id} retains the same-file GitHub main download`);
   const visible = platform.slice(0, platform.indexOf("<details"));
   const entry = id === "windows" ? "TwilightCodex.exe" : id === "macos" ? `${build.displayName}.app` : "launch.sh";
   check(visible.includes(entry) && !visible.includes(installHelp.installationHelp(build)[0].body), `${id} shows its short entry step and keeps the long help collapsed`);
 }
 const staticApk = `/downloads/android/${android.sha256}/${android.file}`;
+check(published.includes("Choose the same Android APK.") && !published.includes("Choose the same Android ZIP."), "Android mirror instructions identify the APK format");
 check(releases.websiteDownloadUrl(android) === staticApk && published.includes(`href="${staticApk}" download="${android.file}"`), "Android's primary download identifies the exact APK hash and filename");
 check(published.includes(`href="${releases.downloadUrl(android)}" download="${android.file}"`) && published.includes("GitHub 備用下載（同一份 APK）"), "Android retains the canonical same-file fallback");
 check(published.indexOf(`href="${staticApk}"`) < published.indexOf(`href="${releases.downloadUrl(android)}"`), "The static APK precedes the GitHub fallback");

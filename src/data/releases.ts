@@ -77,6 +77,8 @@ const R13_SUMMARY = {
 export const BUILDS: Build[] = [
   {
     "id": "windows",
+    "mirrorProvider": "itch.io",
+    "mirrorPageUrl": "https://wuharry.itch.io/deckmarch",
     "displayName": "紙鴉牌",
     "platform": "Windows",
     "en": "ZIP · x86_64",
@@ -102,6 +104,8 @@ export const BUILDS: Build[] = [
   },
   {
     "id": "macos",
+    "mirrorProvider": "itch.io",
+    "mirrorPageUrl": "https://wuharry.itch.io/deckmarch",
     "displayName": "紙鴉牌",
     "platform": "macOS",
     "en": "ZIP · Universal",
@@ -131,6 +135,8 @@ export const BUILDS: Build[] = [
   },
   {
     "id": "linux",
+    "mirrorProvider": "itch.io",
+    "mirrorPageUrl": "https://wuharry.itch.io/deckmarch",
     "displayName": "紙鴉牌",
     "platform": "Linux",
     "en": "ZIP · x86_64",
@@ -160,6 +166,8 @@ export const BUILDS: Build[] = [
   },
   {
     "id": "android",
+    "mirrorProvider": "itch.io",
+    "mirrorPageUrl": "https://wuharry.itch.io/deckmarch",
     "displayName": "紙鴉牌",
     "platform": "Android",
     "en": "APK · arm64",

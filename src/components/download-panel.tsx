@@ -173,7 +173,7 @@ function FeaturedBuild({ build }: { build: Build }) {
               下載太慢？試試 itch.io 備用頁 ↗
             </a>
             <p className="mt-2 text-xs">另開分頁後，選擇 {build.platform} 的 <code className="break-all">{build.file}</code>。安裝說明會留在這裡。</p>
-            <p lang="en" className="mt-2 text-xs">Slow download? The itch.io backup page opens in a new tab. Choose the same {build.platform} ZIP.</p>
+            <p lang="en" className="mt-2 text-xs">Slow download? The itch.io backup page opens in a new tab. Choose the same {build.platform} {build.id === "android" ? "APK" : "ZIP"}.</p>
           </div>
         )}
 

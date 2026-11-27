@@ -69,7 +69,8 @@ assert.ok(latestNotes.includes("Windows／macOS／Linux／Android：2026.11.27-R
 assert.ok(!latestNotes.includes("Linux／Android 保留 R19") && !latestNotes.includes("Linux and Android remain on R19"),
   "Latest news cannot retain the obsolete shared Linux/Android R19 announcement");
 assert.ok(panel.includes('id="download"') && panel.includes('id="download-windows"'), "Existing download anchors remain available");
-assert.ok(!panel.includes("itch.io 備用頁") && !/href="https:\/\/wuharry\.itch\.io/.test(panel), "Unverified older itch packages are not offered");
+assert.equal((panel.match(/href="https:\/\/wuharry\.itch\.io\/deckmarch#download"/g) ?? []).length, 4,
+  "Each R30 platform offers the itch page after all four public packages passed full download and hash verification");
 assert.ok(panel.includes("新手教學") && panel.includes("60 張起始牌組") && !panel.includes("引導練習"), "R15 onboarding does not depend on the old install-help paragraph");
 assert.ok(panel.includes("Read the built-in rulebook while it downloads") && panel.includes("下載時可以先看內建說明書"), "The waiting-time activity is visible in both languages");
 assert.ok(panel.includes("同一版素材下載完成後，下次不用重載") && panel.includes("same version stays cached"), "Cache explanation is scoped to the same content version");
@@ -96,7 +97,7 @@ for (const build of downloads) {
     }
   }
   assert.ok(build.file.endsWith(build.id === "android" ? ".apk" : ".zip"));
-  assert.equal(releases.downloadMirrorPageUrl(build), null);
+  assert.equal(releases.downloadMirrorPageUrl(build), "https://wuharry.itch.io/deckmarch");
 }
 const macos = downloads.find((build) => build.id === "macos");
 assert.ok(macos.downloadNotice.zh.includes("尚未完成 macOS 原生驗收")
