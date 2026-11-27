@@ -55,7 +55,7 @@ export function EntryScreen() {
       <div className="hero-bottom"><span>STRATEGY WRITTEN IN EVERY CARD</span><a href="#news">向下探索 <span aria-hidden="true">↓</span></a></div>
       <div className="world-facts">
         <div><strong>{GAME_FACTS.lanes}</strong><span>路戰場<small>站位決定攻防</small></span></div>
-        <div><strong>{GAME_FACTS.cards}</strong><span>種正式卡牌<small>構築自己的六十張</small></span></div>
+        <div><strong>{GAME_FACTS.cards}</strong><span>種正式卡牌<small>構築自己的四十五張</small></span></div>
         <div><strong>6</strong><span>種卡牌類型<small>從召喚到反制</small></span></div>
         <div><strong>3</strong><span>座立體戰場<small>像素角色・光影交織</small></span></div>
       </div>

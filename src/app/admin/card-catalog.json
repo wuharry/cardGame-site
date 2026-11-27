@@ -1,6 +1,6 @@
 {
-  "source_revision": "508a719c66086c4ea574e95a69b853a073c4c1bb",
-  "source_release": "2026.11.17-R28",
+  "source_revision": "eda08c906efde9cf92f244f543b8a6d1de80a1fe",
+  "source_release": "2026.11.27-R30",
   "cards": {
     "abyss_devourer": {
       "cost": 10,
@@ -95,7 +95,7 @@
       "rarity": 1
     },
     "arcana_dead_muster": {
-      "cost": 4,
+      "cost": 3,
       "rarity": 1
     },
     "arcana_dead_wrath": {
@@ -140,8 +140,7 @@
     },
     "arcana_fireblast": {
       "cost": 3,
-      "rarity": 0,
-      "art": "/media/cards/arcana_fireblast.webp"
+      "rarity": 0
     },
     "arcana_flame_staff": {
       "cost": 3,
@@ -157,8 +156,7 @@
     },
     "arcana_frost_shackles": {
       "cost": 3,
-      "rarity": 1,
-      "art": "/media/cards/arcana_frost_shackles.webp"
+      "rarity": 1
     },
     "arcana_frozen_pulse": {
       "cost": 4,
@@ -197,7 +195,7 @@
       "rarity": 0
     },
     "arcana_mage_gate_assault": {
-      "cost": 3,
+      "cost": 2,
       "rarity": 1
     },
     "arcana_mage_gate_supply": {
@@ -242,8 +240,7 @@
     },
     "arcana_star_tempest": {
       "cost": 6,
-      "rarity": 1,
-      "art": "/media/cards/arcana_star_tempest.webp"
+      "rarity": 1
     },
     "arcana_starsea_rewind": {
       "cost": 8,
@@ -291,8 +288,7 @@
     },
     "armored_axeman": {
       "cost": 5,
-      "rarity": 1,
-      "art": "/media/cards/armored_axeman.webp"
+      "rarity": 1
     },
     "armored_orc": {
       "cost": 6,
@@ -331,7 +327,7 @@
       "rarity": 2
     },
     "bone_king": {
-      "cost": 9,
+      "cost": 8,
       "rarity": 3
     },
     "bone_scavenger": {
@@ -344,8 +340,7 @@
     },
     "catfolk_rogue": {
       "cost": 3,
-      "rarity": 0,
-      "art": "/media/cards/catfolk_rogue.webp"
+      "rarity": 0
     },
     "corpse_eater": {
       "cost": 6,
@@ -437,8 +432,7 @@
     },
     "domain_fairy_forest": {
       "cost": 3,
-      "rarity": 2,
-      "art": "/media/cards/domain_fairy_forest.webp"
+      "rarity": 2
     },
     "domain_orc_warcamp": {
       "cost": 3,
@@ -454,8 +448,7 @@
     },
     "dwarf_smith": {
       "cost": 3,
-      "rarity": 1,
-      "art": "/media/cards/dwarf_smith.webp"
+      "rarity": 1
     },
     "elite_orc": {
       "cost": 7,
@@ -483,8 +476,7 @@
     },
     "equip_mithril_plate": {
       "cost": 2,
-      "rarity": 0,
-      "art": "/media/cards/equip_mithril_plate.webp"
+      "rarity": 0
     },
     "equip_titan_starcore": {
       "cost": 9,
@@ -508,8 +500,7 @@
     },
     "frost_witch": {
       "cost": 3,
-      "rarity": 1,
-      "art": "/media/cards/frost_witch.webp"
+      "rarity": 1
     },
     "funeral_acolyte": {
       "cost": 3,
@@ -517,8 +508,7 @@
     },
     "gargoyle_sentinel": {
       "cost": 4,
-      "rarity": 1,
-      "art": "/media/cards/gargoyle_sentinel.webp"
+      "rarity": 1
     },
     "ghostfire": {
       "cost": 2,
@@ -541,13 +531,12 @@
       "rarity": 1
     },
     "halfling_scout": {
-      "cost": 2,
+      "cost": 3,
       "rarity": 0
     },
     "harpy_hunter": {
       "cost": 3,
-      "rarity": 0,
-      "art": "/media/cards/harpy_hunter.webp"
+      "rarity": 0
     },
     "hellbat": {
       "cost": 2,
@@ -583,8 +572,7 @@
     },
     "knight": {
       "cost": 4,
-      "rarity": 1,
-      "art": "/media/cards/knight.webp"
+      "rarity": 1
     },
     "knight_templar": {
       "cost": 6,
@@ -604,8 +592,7 @@
     },
     "lizard_warrior": {
       "cost": 4,
-      "rarity": 0,
-      "art": "/media/cards/lizard_warrior.webp"
+      "rarity": 0
     },
     "mage_destiny_guard": {
       "cost": 3,
@@ -685,13 +672,11 @@
     },
     "mushroom_mage": {
       "cost": 2,
-      "rarity": 0,
-      "art": "/media/cards/mushroom_mage.webp"
+      "rarity": 0
     },
     "necromancer": {
       "cost": 5,
-      "rarity": 1,
-      "art": "/media/cards/necromancer.webp"
+      "rarity": 1
     },
     "orc": {
       "cost": 3,
@@ -703,8 +688,7 @@
     },
     "pirate_captain": {
       "cost": 5,
-      "rarity": 1,
-      "art": "/media/cards/pirate_captain.webp"
+      "rarity": 1
     },
     "priest": {
       "cost": 3,
@@ -724,8 +708,7 @@
     },
     "quick_reversal_edict": {
       "cost": 2,
-      "rarity": 1,
-      "art": "/media/cards/quick_reversal_edict.webp"
+      "rarity": 1
     },
     "quick_royal_decree": {
       "cost": 5,
@@ -741,13 +724,11 @@
     },
     "quick_void_rebuke": {
       "cost": 2,
-      "rarity": 1,
-      "art": "/media/cards/quick_void_rebuke.webp"
+      "rarity": 1
     },
     "ratfolk_plague_doctor": {
       "cost": 3,
-      "rarity": 1,
-      "art": "/media/cards/ratfolk_plague_doctor.webp"
+      "rarity": 1
     },
     "red_obsidian_ancient_dragon": {
       "cost": 13,
@@ -871,8 +852,7 @@
     },
     "treant_guardian": {
       "cost": 4,
-      "rarity": 0,
-      "art": "/media/cards/treant_guardian.webp"
+      "rarity": 0
     },
     "tribal_dragon_ashguard": {
       "cost": 3,
@@ -932,13 +912,11 @@
     },
     "wandering_bard": {
       "cost": 3,
-      "rarity": 0,
-      "art": "/media/cards/wandering_bard.webp"
+      "rarity": 0
     },
     "ward_blast_sigil": {
       "cost": 2,
-      "rarity": 1,
-      "art": "/media/cards/ward_blast_sigil.webp"
+      "rarity": 1
     },
     "ward_bloodthorn_array": {
       "cost": 5,
@@ -965,7 +943,7 @@
       "rarity": 1
     },
     "ward_mirror_prison": {
-      "cost": 4,
+      "cost": 3,
       "rarity": 2
     },
     "ward_reincarnation_sigil": {
@@ -982,8 +960,7 @@
     },
     "ward_thorn_sigil": {
       "cost": 1,
-      "rarity": 0,
-      "art": "/media/cards/ward_thorn_sigil.webp"
+      "rarity": 0
     },
     "warlock": {
       "cost": 4,
