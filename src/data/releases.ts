@@ -3,7 +3,7 @@
  * 公開附件的檔名、大小與檢查碼核對後才部署；各平台驗證範圍另載於版本說明。
  * RELEASE_BASE 可指向公開 GitHub Release 的 /releases/download/<tag>。
  */
-export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30";
+export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31";
 
 /** suspended：附件仍在，但已知嚴重問題，官網與版本 API 暫停提供下載。 */
 export type BuildStatus = "available" | "suspended" | "preparing" | "planned";
@@ -83,23 +83,23 @@ export const BUILDS: Build[] = [
     "platform": "Windows",
     "en": "ZIP · x86_64",
     "status": "available",
-    "file": "TwilightCodex-Windows-20261127-R30.zip",
-    "version": "2026.11.27-R30",
-    "size": "83.6 MiB",
-    "bytes": 87693748,
-    "updated": "2026-11-27",
-    "sha256": "552a716b3dc12868cf44f6a69b68316ebdbe3610a0acdd3126181a96ed5c3854",
-    "build": 2026112701,
+    "file": "TwilightCodex-Windows-20261129-R31.zip",
+    "version": "2026.11.29-R31",
+    "size": "83.7 MiB",
+    "bytes": 87749668,
+    "updated": "2026-11-29",
+    "sha256": "1b2b8fb09b71b836f0cf6663fe9f3aba6879bdc1ef5ba3d6504239007c5c0472",
+    "build": 2026112901,
     "minimumBuild": 2026112701,
     "protocol": 38,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Windows-20261127-R30.pck",
+      "filename": "TwilightCodex-Content-Windows-20261129-R31.pck",
       "bytes": 393249876,
-      "sha256": "81ede731727f05044d571f9f799a05a7f4c9eee08ee53b29636d241b6aa18958",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30/TwilightCodex-Content-Windows-20261127-R30.pck"
+      "sha256": "60c06489ad13561fee940b37c7f54a1b47be441b3088d6d11f6e0c0ceacc2f0a",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31/TwilightCodex-Content-Windows-20261129-R31.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31",
     "requirement": "Windows 10／11 · x86_64 · 滑鼠與鍵盤"
   },
   {
@@ -110,23 +110,23 @@ export const BUILDS: Build[] = [
     "platform": "macOS",
     "en": "ZIP · Universal",
     "status": "available",
-    "file": "TwilightCodex-macOS-20261127-R30.zip",
-    "version": "2026.11.27-R30",
-    "size": "104.5 MiB",
-    "bytes": 109596521,
-    "updated": "2026-11-27",
-    "sha256": "88fd1ba37014e05f15de1eed2ecc0465625b4363b944ee4cadee6778ca328f6d",
-    "build": 2026112701,
+    "file": "TwilightCodex-macOS-20261129-R31.zip",
+    "version": "2026.11.29-R31",
+    "size": "104.6 MiB",
+    "bytes": 109650396,
+    "updated": "2026-11-29",
+    "sha256": "07293e4af96f7f30685b0ad4113cdad4f9f761a75f63ab6a535850047aebf746",
+    "build": 2026112901,
     "minimumBuild": 2026112701,
     "protocol": 38,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-macOS-20261127-R30.pck",
+      "filename": "TwilightCodex-Content-macOS-20261129-R31.pck",
       "bytes": 393249876,
-      "sha256": "186ee25de35f2e78fb7cafeab21c68359fc18b12a8053e759cccbb5b643ff7eb",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30/TwilightCodex-Content-macOS-20261127-R30.pck"
+      "sha256": "9de3fb3c161cf511e8fea2123770c538630a4988d9f80e796a633dcfa6800c38",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31/TwilightCodex-Content-macOS-20261129-R31.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31",
     "requirement": "macOS 13.0+ · Apple Silicon／Intel · 滑鼠與鍵盤",
     "downloadNotice": {
       "zh": "本版尚未完成 macOS 原生驗收；啟動、操作與完整對局待驗。",
@@ -141,23 +141,23 @@ export const BUILDS: Build[] = [
     "platform": "Linux",
     "en": "ZIP · x86_64",
     "status": "available",
-    "file": "TwilightCodex-Linux-20261127-R30.zip",
-    "version": "2026.11.27-R30",
+    "file": "TwilightCodex-Linux-20261129-R31.zip",
+    "version": "2026.11.29-R31",
     "size": "86.0 MiB",
-    "bytes": 90168730,
-    "updated": "2026-11-27",
-    "sha256": "186d9e5b841570b865f40f71d95be8731520952404689fc8181797a147b7dbe6",
-    "build": 2026112701,
+    "bytes": 90225744,
+    "updated": "2026-11-29",
+    "sha256": "693f3460b22c60986ac3952de7284491345a37d254ceef4d2aaa88f1e9366c40",
+    "build": 2026112901,
     "minimumBuild": 2026112701,
     "protocol": 38,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Linux-20261127-R30.pck",
+      "filename": "TwilightCodex-Content-Linux-20261129-R31.pck",
       "bytes": 393249876,
-      "sha256": "f0a2749abae6efc1d32d9950c7593d00adb8306c652e20aac651332ba9cd7a5f",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30/TwilightCodex-Content-Linux-20261127-R30.pck"
+      "sha256": "1c773805000d4a4fac08745a34d35b7d5f327f96cfdefea4b548378c778d351c",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31/TwilightCodex-Content-Linux-20261129-R31.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31",
     "requirement": "Linux x86_64 · glibc 2.39+（Ubuntu 24.04+）· Vulkan 或 OpenGL 3.3",
     "downloadNotice": {
       "zh": "Linux 實體顯示卡、操作與完整對局仍待驗。",
@@ -172,23 +172,23 @@ export const BUILDS: Build[] = [
     "platform": "Android",
     "en": "APK · arm64",
     "status": "available",
-    "file": "TwilightCodex-Android-20261127-R30.apk",
-    "version": "2026.11.27-R30",
-    "size": "78.1 MiB",
-    "bytes": 81923739,
-    "updated": "2026-11-27",
-    "sha256": "12aa11e4ef6dcaf04c545c52534aeb220eb936c6276a3272007a04d60a2a0e10",
-    "build": 2026112701,
+    "file": "TwilightCodex-Android-20261129-R31.apk",
+    "version": "2026.11.29-R31",
+    "size": "78.2 MiB",
+    "bytes": 81981665,
+    "updated": "2026-11-29",
+    "sha256": "7f1347d5996e21a5d2ec2c88bc48b9b3c19c74033a039b5cca8e12014b001797",
+    "build": 2026112901,
     "minimumBuild": 2026112701,
     "protocol": 38,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Android-20261127-R30.pck",
-      "bytes": 123407528,
-      "sha256": "0daf8dc25457537da14f480cf4f097aaf264e5c3ca9344e6505d776f58ff750b",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30/TwilightCodex-Content-Android-20261127-R30.pck"
+      "filename": "TwilightCodex-Content-Android-20261129-R31.pck",
+      "bytes": 123407544,
+      "sha256": "425059b267c4bbe4eaba8393a3b5377f4563d5485232e05b97f1019a702220b7",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31/TwilightCodex-Content-Android-20261129-R31.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.27-r30",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.11.29-r31",
     "requirement": "Android 7.0+ · arm64-v8a · Vulkan 相容裝置",
     "downloadNotice": {
       "zh": "這是新 App，需要另外安裝。確認新版正常後，舊版可以移除。遊客與本機進度不會自動轉移；使用原本的帳號登入，可恢復雲端收藏與錢包。 本版尚未完成 Android 實機驗證；安裝、觸控與持續效能待驗。",
@@ -268,6 +268,18 @@ export interface ReleaseNote {
 
 /** 依目前程式與版本化驗收整理；歷史開發更新不代表另有可下載的執行檔。 */
 export const RELEASE_NOTES: ReleaseNote[] = [
+{
+  "version": "2026.11.29-R31",
+  "date": "2026-11-29",
+  "title": "R31",
+  "changes": [
+    "Windows／macOS／Linux／Android：2026.11.29-R31。",
+    "BUILD：2026112901；最低線上 BUILD：2026112701；protocol：38；Godot：4.7.2。",
+    "更新反制卡片衝突演出、場景光影、介面閱讀與攻擊回饋。",
+    "修正召喚初期行動後角色縮小、清場波紋透明度，以及探索連線入口的翻譯和長文字排版。",
+    "已知限制：部分卡牌文案的多語系翻譯檢查仍未通過；macOS／Linux 原生、Android 真機、真人完整外網對局及持續效能尚未驗收。"
+  ]
+},
 {
   "version": "2026.11.27-R30",
   "date": "2026-11-27",
