@@ -12,8 +12,8 @@ let releasePath;
 let helpPath;
 let androidReleasePath;
 let androidReleaseSha256;
-const originalManifestSha256 = "22bba646e466483344f81ea736e3cfc28b941a47e8b832a56537433f66f5f469";
-const sourceRevision = "85d131bc64079a1a724b9a2e73ddc44d7be042aa";
+const originalManifestSha256 = "8762e92762d0414a78b913e1d475a449a3bd5899b00a81dd3656fc568aac595d";
+const sourceRevision = "535a8b41e9a49e3ac3a88ddbd236f7e378510b9c";
 for (let index = 2; index < process.argv.length; index += 1) {
   const argument = process.argv[index];
   if (argument === "--install-help") {
@@ -33,7 +33,7 @@ for (let index = 2; index < process.argv.length; index += 1) {
   }
 }
 assert.equal(Boolean(androidReleasePath), Boolean(androidReleaseSha256), "The Android manifest and its SHA-256 pin must be supplied together");
-assert.equal(Boolean(androidReleasePath), Boolean(releasePath), "Final-artifact validation requires both the R31 desktop manifest and pinned Android manifest");
+assert.equal(Boolean(androidReleasePath), Boolean(releasePath), "Final-artifact validation requires both the R32 desktop manifest and pinned Android manifest");
 const load = (file, imports) => loadTsModule(new URL(file, import.meta.url), imports);
 const shine = await loadTsModule(new URL("../src/components/download-shine.tsx", import.meta.url), {}, { allowNodeModules: true });
 const releases = await load("../src/data/releases.ts");
@@ -58,19 +58,19 @@ const latestBuild = latestDesktop[0].build;
 assert.ok(Number.isSafeInteger(latestBuild) && latestBuild >= 2026102801);
 assert.ok(latestDesktop.every((build) => build.version === GAME_FACTS.version && build.build === latestBuild),
   "Windows and macOS share the current release while retained platforms keep their accepted packages");
-assert.equal(GAME_FACTS.protocol, 38);
-assert.equal(GAME_FACTS.version, "2026.11.29-R31");
-assert.equal(latestBuild, 2026112901);
+assert.equal(GAME_FACTS.protocol, 39);
+assert.equal(GAME_FACTS.version, "2026.12.02-R32");
+assert.equal(latestBuild, 2026120201);
 const stableNotes = releases.RELEASE_NOTES.find((note) => note.version === GAME_FACTS.version);
 assert.ok(stableNotes, "Current online release keeps its own release notes");
 const latestNotes = stableNotes.changes.join("\n");
-assert.ok(latestNotes.includes("Windows／macOS／Linux／Android：2026.11.29-R31。") && !latestNotes.includes("Linux 保留 R19"),
-  "Latest news identifies the same R31 on all four platforms");
+assert.ok(latestNotes.includes("Windows／macOS／Linux／Android：2026.12.02-R32。") && !latestNotes.includes("Linux 保留 R19"),
+  "Latest news identifies the same R32 on all four platforms");
 assert.ok(!latestNotes.includes("Linux／Android 保留 R19") && !latestNotes.includes("Linux and Android remain on R19"),
   "Latest news cannot retain the obsolete shared Linux/Android R19 announcement");
 assert.ok(panel.includes('id="download"') && panel.includes('id="download-windows"'), "Existing download anchors remain available");
 assert.equal((panel.match(/href="https:\/\/wuharry\.itch\.io\/deckmarch#download"/g) ?? []).length, 4,
-  "Each R31 platform offers the itch page after all four public packages passed full download and hash verification");
+  "Each R32 platform offers the itch page after all four public packages passed full download and hash verification");
 assert.ok(panel.includes("新手教學") && panel.includes("60 張起始牌組") && !panel.includes("引導練習"), "R15 onboarding does not depend on the old install-help paragraph");
 assert.ok(panel.includes("Read the built-in rulebook while it downloads") && panel.includes("下載時可以先看內建說明書"), "The waiting-time activity is visible in both languages");
 assert.ok(panel.includes("同一版素材下載完成後，下次不用重載") && panel.includes("same version stays cached"), "Cache explanation is scoped to the same content version");
@@ -80,7 +80,7 @@ for (const build of downloads) {
   assert.equal(build.delivery, "streamed");
   assert.equal(compatible.version, GAME_FACTS.version, `${build.id} retains the current online release`);
   assert.equal(compatible.build, latestBuild);
-  assert.equal(compatible.minimumBuild, 2026112701, `${build.id} matches the current official online compatibility gate`);
+  assert.equal(compatible.minimumBuild, 2026120201, `${build.id} matches the current official online compatibility gate`);
   assert.equal(compatible.protocol, GAME_FACTS.protocol);
   assert.equal(build.size, `${(build.bytes / 1024 ** 2).toFixed(1)} MiB`);
   assert.ok(Number.isSafeInteger(build.content.bytes) && build.content.bytes > 0);
@@ -183,9 +183,9 @@ if (releasePath) {
   assert.equal(final.protocol, GAME_FACTS.protocol);
   assert.equal(final.delivery, "streamed");
   assert.equal(final.source_revision, sourceRevision);
-  assert.equal(final.tag, "v2026.11.29-r31");
-  assert.equal(final.minimum_build, 2026112701);
-  assert.deepEqual(final.artifacts.map((item) => item.platform).sort(), ["linux", "macos", "windows"], "R31 desktop manifest includes Linux");
+  assert.equal(final.tag, "v2026.12.02-r32");
+  assert.equal(final.minimum_build, 2026120201);
+  assert.deepEqual(final.artifacts.map((item) => item.platform).sort(), ["linux", "macos", "windows"], "R32 desktop manifest includes Linux");
   for (const build of latestDesktop) {
     const artifact = final.artifacts.find((item) => item.platform === build.id);
     matchesArtifact(build, artifact);
@@ -201,10 +201,10 @@ if (androidReleasePath) {
   assert.equal(supplement.schema, "paper-raven-android-release/v1");
   assert.equal(supplement.version, GAME_FACTS.version);
   assert.equal(supplement.build, latestBuild);
-  assert.equal(supplement.minimum_build, 2026112701);
+  assert.equal(supplement.minimum_build, 2026120201);
   assert.equal(supplement.protocol, GAME_FACTS.protocol);
   assert.equal(supplement.source_revision, sourceRevision);
-  assert.equal(supplement.tag, "v2026.11.29-r31");
+  assert.equal(supplement.tag, "v2026.12.02-r32");
   assert.equal(supplement.delivery, "streamed");
   assert.equal(supplement.protection_mode, "encrypted");
   assert.equal(supplement.android_signing.same_update_signer, true);
@@ -221,4 +221,4 @@ if (androidReleasePath) {
     await verifyArtifact(dirname(resolve(androidReleasePath)), file);
   }
 }
-console.log(`PASS streamed downloads: all four online channels R31, pinned packages/content and explicit native limitations, schema1/${Buffer.byteLength(JSON.stringify(update), "utf8")} bytes${releasePath ? "; desktop manifest, checksums and real ZIP/content bytes matched" : ""}${androidReleasePath ? "; Android manifest, signer and real APK/content bytes matched" : ""}${helpPath ? "; exported HEAD install-help matched" : ""}`);
+console.log(`PASS streamed downloads: all four online channels R32, pinned packages/content and explicit native limitations, schema1/${Buffer.byteLength(JSON.stringify(update), "utf8")} bytes${releasePath ? "; desktop manifest, checksums and real ZIP/content bytes matched" : ""}${androidReleasePath ? "; Android manifest, signer and real APK/content bytes matched" : ""}${helpPath ? "; exported HEAD install-help matched" : ""}`);
