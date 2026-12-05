@@ -26,21 +26,17 @@ export function CardTypeShowcase() {
     <section id="cards" className="grain relative border-t border-rule-soft bg-ink py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5">
         <header className="max-w-2xl">
-          <p className="eyebrow">III — The Cards</p>
+          <p className="eyebrow">III — Card Types</p>
           <h2 className="section-title mt-4 text-3xl sm:text-4xl">
-            場上的一個單位，是三張牌疊出來的
+            六種卡牌類型
           </h2>
-          <p className="body-cjk mt-5 text-[0.98rem]">
-            六種卡型；場上一個單位可以疊到三張：從者 + 靈裝 + 伏印。
-          </p>
         </header>
 
         <div className="mt-14 grid gap-16 lg:grid-cols-2 lg:gap-12 xl:gap-20">
-          {/* ============ A: 從者三重武裝生態 (含 3D 空間拆解檢視) ============ */}
+          {/* ============ A: 從者與附加卡牌 ============ */}
           <div>
-            <SubHead mark="A" title="從者三重武裝生態" tag="3D 空間立體檢視" />
+            <SubHead mark="A" title="從者、靈裝與伏印" tag="同格疊加" />
 
-            {/* 3D 空間卡片舞台 */}
             <Exploded3DCardStage
               minion={minion}
               equip={equip}
@@ -49,20 +45,18 @@ export function CardTypeShowcase() {
               onToggleWard={() => setWardRevealed((v) => !v)}
             />
 
-            {/* 三種卡型條列說明 */}
             <div className="mt-10 space-y-4">
-              <CardRule card={minion} icon="👤" layer="中層" frame="border-l-brass" timingTone="text-brass-hi" />
-              <CardRule card={equip} icon="🗡️" layer="頂層" frame="border-l-brass-dim" timingTone="text-quill" />
-              <CardRule card={ward} icon="💣" layer="底層" frame="border-l-crimson" tone="text-crimson-hi" timingTone="text-crimson-hi" />
+              <CardRule card={minion} layer="中層" frame="border-l-brass" timingTone="text-brass-hi" />
+              <CardRule card={equip} layer="頂層" frame="border-l-brass-dim" timingTone="text-quill" />
+              <CardRule card={ward} layer="底層" frame="border-l-crimson" tone="text-crimson-hi" timingTone="text-crimson-hi" />
             </div>
           </div>
 
-          {/* ============ B: 兩張法術，兩個時機 ============ */}
+          {/* ============ B: 秘術與瞬咒 ============ */}
           <div>
-            <SubHead mark="B" title="兩張法術，兩個時機" tag="主動與反制" />
+            <SubHead mark="B" title="秘術與瞬咒" tag="主動與反制" />
 
             <div className="relative mx-auto mt-8 aspect-[20/19] w-[min(20rem,86vw)] lg:mx-0">
-              {/* 秘術 */}
               <div className="absolute top-0 left-0 z-10 w-[52%]">
                 <GameCard
                   art={arcana.art}
@@ -74,7 +68,6 @@ export function CardTypeShowcase() {
                 />
               </div>
 
-              {/* 瞬咒 */}
               <div className="absolute top-[20%] left-[44%] z-20 w-[48%] rotate-[8deg]">
                 <GameCard
                   art={quick.art}
@@ -89,33 +82,28 @@ export function CardTypeShowcase() {
               <span
                 className="absolute bottom-[2%] left-0 border border-steel bg-ink px-2.5 py-1 text-[0.68rem] tracking-[0.16em] text-steel font-bold uppercase shadow-sm font-hud"
               >
-                ⚡ 守方反制窗口
+                守方反制時機
               </span>
             </div>
 
-            {/* 反制窗口說明 */}
             <div className="plate notch mt-8 p-4 border-l-2 border-l-steel">
-              <span className="hud-label text-steel">反制時序概念</span>
-              <div className="mt-2 flex items-center justify-between text-xs text-parchment/80">
-                <span className="rounded bg-panel px-2 py-1">對手出牌宣告</span>
-                <span>➔</span>
-                <span className="rounded border border-steel bg-steel/20 px-2 py-1 font-bold text-steel">⚡ 反制窗口開啟</span>
-                <span>➔</span>
-                <span className="rounded bg-panel px-2 py-1">結算／反制失效</span>
+              <div className="flex items-center justify-between text-xs text-parchment/80">
+                <span className="rounded bg-panel px-2 py-1">對手施法或行動</span>
+                <span>→</span>
+                <span className="rounded border border-steel bg-steel/20 px-2 py-1 font-bold text-steel">檢查留存魔力</span>
+                <span>→</span>
+                <span className="rounded bg-panel px-2 py-1">手動反制／自動發動</span>
               </div>
-              <p className="mt-2.5 text-[0.78rem] text-quill">
-                瞬咒只能在「守方反制窗口」打出，消耗留存的魔力。能打斷對手的秘術、攻擊或特殊技能！
-              </p>
             </div>
 
             <div className="mt-6 space-y-4">
-              <CardRule card={arcana} icon="📜" frame="border-l-brass-dim" timingTone="text-brass-hi" />
-              <CardRule card={quick} icon="⚡" frame="border-l-steel" tone="text-steel" timingTone="text-steel" />
+              <CardRule card={arcana} frame="border-l-brass-dim" timingTone="text-brass-hi" />
+              <CardRule card={quick} frame="border-l-steel" tone="text-steel" timingTone="text-steel" />
             </div>
           </div>
         </div>
 
-        {/* ============ C: 結界領域 ============ */}
+        {/* ============ C: 結界 ============ */}
         <div className="mt-16 grid gap-8 border-t border-rule-soft pt-10 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-10">
           <div className="mx-auto w-40 sm:mx-0">
             <GameCard
@@ -128,13 +116,10 @@ export function CardTypeShowcase() {
             />
           </div>
           <div className="self-center">
-            <SubHead mark="C" title="全場結界，種族連攜核心" tag="領域光環" />
+            <SubHead mark="C" title="場地結界" tag="每側一張" />
             <div className="mt-4 max-w-2xl">
               <CardNote zh={domain.zh} en={domain.en} rule={domain.rule} />
             </div>
-            <p className="body-cjk mt-3 max-w-2xl text-[0.86rem] text-faint">
-              💡 每側最多一張，打出新的會把舊的送進墓地。
-            </p>
           </div>
         </div>
       </div>
@@ -187,10 +172,10 @@ function Exploded3DCardStage({
 
   return (
     <div className="mt-8">
-      {/* 3D 控制列 */}
+      {/* 預覽控制列 */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule-soft pb-2.5">
         <div className="flex items-center gap-1.5">
-          <span className="hud-label text-[0.62rem] text-brass">3D Mode</span>
+          <span className="hud-label text-[0.62rem] text-brass">View</span>
           <button
             type="button"
             onClick={() => setIsExploded(false)}
@@ -200,7 +185,7 @@ function Exploded3DCardStage({
                 : "border-rule text-quill hover:border-brass-dim"
             } font-hud`}
           >
-            堆疊模式
+            堆疊預覽
           </button>
           <button
             type="button"
@@ -211,7 +196,7 @@ function Exploded3DCardStage({
                 : "border-rule text-quill hover:border-brass-dim"
             } font-hud`}
           >
-            ⚡ 3D 空間拆解
+            分層預覽
           </button>
         </div>
 
@@ -220,7 +205,7 @@ function Exploded3DCardStage({
           onClick={onToggleWard}
           className="press-button border border-crimson-dim bg-ink px-2.5 py-1 text-[0.7rem] text-crimson-hi hover:border-crimson hover:bg-crimson/10 cursor-pointer transition-colors font-hud"
         >
-          {wardRevealed ? "⟲ 蓋回伏印" : "👁 翻開伏印"}
+          {wardRevealed ? "蓋回伏印" : "翻開伏印"}
         </button>
       </div>
 
@@ -279,7 +264,7 @@ function Exploded3DCardStage({
               <span
                 className="absolute -bottom-6 left-0 border border-crimson-dim bg-ink/90 px-1.5 py-0.5 text-[0.62rem] text-crimson-hi whitespace-nowrap font-hud"
               >
-                底層 01 · 隱秘伏印 (Z: -80px)
+                底層 · 伏印（陷阱）
               </span>
             )}
           </div>
@@ -312,7 +297,7 @@ function Exploded3DCardStage({
               <span
                 className="absolute -top-6 left-0 border border-brass-dim bg-ink/90 px-1.5 py-0.5 text-[0.62rem] text-brass-hi whitespace-nowrap font-hud"
               >
-                中層 02 · 站場從者 (Z: 0px)
+                中層 · 從者（單位）
               </span>
             )}
           </div>
@@ -343,23 +328,19 @@ function Exploded3DCardStage({
             <span
               className="absolute -right-1 -bottom-2 border border-brass bg-ink px-1.5 py-0.5 text-[0.66rem] tabular-nums font-bold text-brass-hi shadow-md font-hud"
             >
-              🛡️ +0 / +2
+              +0 / +2
             </span>
 
             {isExploded && (
               <span
                 className="absolute -bottom-6 right-0 border border-brass-dim bg-ink/90 px-1.5 py-0.5 text-[0.62rem] text-brass-hi whitespace-nowrap font-hud"
               >
-                頂層 03 · 穿戴靈裝 (Z: +80px)
+                頂層 · 靈裝（裝備）
               </span>
             )}
           </div>
         </div>
       </div>
-
-      <p className="mt-2 text-center text-[0.68rem] text-faint">
-        🖱️ 移動滑鼠可全方位旋轉 3D 視角；點擊「3D 空間拆解」即可以深度（Z 軸）分離三層卡牌。
-      </p>
     </div>
   );
 }
@@ -393,14 +374,12 @@ function SubHead({
 /** 卡型規則條：卡型名、出牌時機與一句規則。 */
 function CardRule({
   card,
-  icon,
   layer,
   frame,
   tone = "text-parchment",
   timingTone,
 }: {
   card: CardType;
-  icon: string;
   /** 從者三層堆疊中的位置。 */
   layer?: string;
   frame: string;
@@ -411,7 +390,7 @@ function CardRule({
     <div className={`plate p-3.5 border-l-2 ${frame}`}>
       <div className="flex items-center justify-between">
         <span className={`text-sm font-bold ${tone}`}>
-          {icon} {card.zh} ({card.en}){layer && ` · ${layer}`}
+          {card.zh} ({card.en}){layer && ` · ${layer}`}
         </span>
         <span className={`hud-label ${timingTone}`}>{card.timing}</span>
       </div>

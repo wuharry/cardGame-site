@@ -82,21 +82,16 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .hero-game-preview img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .hero-game-preview > span { position: absolute; bottom: 16px; right: 16px; padding: 8px 14px; background: #0a1015ed; color: var(--gold-light); font-size: 11px; border: 1px solid var(--line); }
 .hero-game-preview > span span { margin-left: 14px; }
-.hero-capture-caption { color: #a9b3b5; font: 12px/1.7 var(--font-sans); margin: 12px 0 20px; }
-.hero-art-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.hero-art-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
 .hero-art-strip figure { border: 1px solid var(--line); background: #0a1015a8; }
 .hero-art-strip figure > div { position: relative; aspect-ratio: 2 / 1; overflow: hidden; }
 .hero-art-strip img { object-fit: cover; object-position: center 42%; }
 .hero-art-strip figcaption { padding: 8px; color: #d2cbbb; text-align: center; font: 12px/1.5 var(--font-serif); letter-spacing: .08em; }
-.hero-bottom { display: flex; justify-content: space-between; width: min(1320px, calc(100% - 112px)); margin: auto; padding-bottom: 24px; font: 10px/1.6 var(--font-sans); letter-spacing: .2em; color: #9da7a6; }
-.hero-bottom a { color: var(--gold); letter-spacing: .1em; }
-.hero-bottom a span { margin-left: 20px; }
-.world-facts { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 26px max(48px, calc((100vw - 1200px) / 2)); border-block: 1px solid var(--line); background: rgb(16 25 30 / 90%); }
-.world-facts > div { display: flex; justify-content: center; gap: 20px; align-items: center; border-right: 1px solid var(--line); }
+.world-facts { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 26px max(36px, calc((100vw - 1280px) / 2)); border-block: 1px solid var(--line); background: rgb(16 25 30 / 90%); }
+.world-facts > div { display: flex; justify-content: center; gap: 14px; align-items: center; padding-inline: 14px; border-right: 1px solid var(--line); text-align: center; }
 .world-facts > div:last-child { border: 0; }
-.world-facts strong { font: 400 42px/1.2 var(--font-display); color: var(--gold-light); }
-.world-facts span { font: 500 13px/1.8 var(--font-serif); }
-.world-facts small { display: block; font: 11px/1.7 var(--font-sans); color: #9eaaa9; }
+.world-facts span { font: 600 16px/1.6 var(--font-serif); color: var(--gold-light); letter-spacing: .05em; }
+.world-facts small { display: block; margin-top: 3px; font: 11px/1.7 var(--font-sans); color: #9eaaa9; letter-spacing: .02em; }
 .section-space { padding-block: 94px; }
 .section-heading { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 38px; }
 .section-heading h2 { font-weight: 500; font-size: clamp(26px, 2.7vw, 37px); letter-spacing: .07em; line-height: 1.5; margin-top: 12px; text-wrap: balance; }
@@ -139,9 +134,10 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .chapter-number { font: 100px/1 var(--font-display); color: rgb(211 181 122 / 7%); position: absolute; top: -30px; right: 0; pointer-events: none; }
 .battle-copy h3 { font-size: 29px; line-height: 1.7; letter-spacing: .06em; margin-top: 15px; }
 .battle-copy > p:not(.overline) { color: var(--muted); line-height: 2; font-size: 14px; margin: 18px 0 20px; }
-.tactics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 66px; padding-top: 40px; border-top: 1px solid var(--line); }
+.tactics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 60px; margin-top: 66px; padding-top: 40px; border-top: 1px solid var(--line); }
 .tactics-grid article { padding-right: 30px; }
-.tactics-grid article + article { border-left: 1px solid var(--line); padding-left: 50px; }
+.tactics-grid article:nth-child(even) { border-left: 1px solid var(--line); padding-left: 50px; padding-right: 0; }
+.tactics-grid article:nth-child(n+3) { border-top: 1px solid var(--line); padding-top: 40px; }
 .tactic-index { font: 11px/1.5 var(--font-sans); color: var(--gold); letter-spacing: .15em; }
 .tactics-grid h3 { margin: 18px 0; font-size: 25px; line-height: 1.6; letter-spacing: .04em; }
 .tactics-grid p { max-width: 440px; font-size: 14px; color: var(--muted); line-height: 2; margin-bottom: 16px; }
@@ -275,9 +271,9 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
   .hero-inner { padding-top: 60px; }
   .hero-copy h1 { font-size: 60px; }
   .hero-actions .codex-button { padding: 14px 20px; gap: 20px; }
-  .world-facts { padding-inline: 24px; }
-  .world-facts > div { gap: 12px; }
-  .world-facts strong { font-size: 32px; }
+  .world-facts { padding-inline: 20px; }
+  .world-facts > div { gap: 10px; padding-inline: 10px; }
+  .world-facts span { font-size: 14px; }
   .world-facts small { font-size: 10px; }
   .content-width { width: calc(100% - 64px); }
   .battle-feature { grid-template-columns: 1fr; }
@@ -294,9 +290,8 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
   .hero-showcase { width: 100%; padding-left: 0; margin: 30px 0 20px; }
   .hero-showcase-heading .overline { font-size: 9px; }
   .hero-showcase-heading > span:last-child { font-size: 10px; }
-  .hero-art-strip { gap: 8px; }
+  .hero-art-strip { gap: 8px; margin-top: 12px; }
   .hero-art-strip figcaption { padding: 7px 3px; font-size: 10px; }
-  .hero-capture-caption { margin-bottom: 14px; }
   .arena-selectors { gap: 8px; margin-bottom: 16px; }
   .arena-selectors button { padding: 3px; }
   .arena-thumbnail { aspect-ratio: 16 / 10; }
@@ -328,15 +323,12 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
   .hero-actions .codex-button { padding: 14px 19px; gap: 22px; font-size: 14px; min-height: 50px; }
   .hero-platforms { font-size: 11px; margin-top: 14px; }
   .hero-platforms span { font-size: 10px; }
-  .hero-bottom { width: calc(100% - 40px); padding-top: 12px; font-size: 8px; letter-spacing: .08em; }
-  .hero-bottom a span { margin-left: 8px; }
   .world-facts { grid-template-columns: 1fr 1fr; padding: 4px 20px; }
-  .world-facts > div { padding: 18px 0; gap: 16px; justify-content: flex-start; }
-  .world-facts > div:nth-child(even) { border-right: 0; padding-left: 20px; }
-  .world-facts > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .world-facts strong { min-width: 53px; font-size: 32px; }
-  .world-facts span { font-size: 11px; }
-  .world-facts small { font-size: 9px; }
+  .world-facts > div { padding: 16px 10px 16px 0; gap: 12px; justify-content: flex-start; text-align: left; border-bottom: 1px solid var(--line); }
+  .world-facts > div:nth-child(even) { border-right: 0; padding-left: 16px; padding-right: 0; }
+  .world-facts > div:last-child { grid-column: 1 / -1; border-bottom: 0; border-right: 0; padding-right: 0; }
+  .world-facts span { font-size: 13px; }
+  .world-facts small { font-size: 10px; }
   .section-space { padding-block: 60px; }
   .section-heading { gap: 18px; flex-wrap: wrap; margin-bottom: 28px; }
   .section-heading h2 { font-size: 27px; letter-spacing: .04em; }
@@ -352,8 +344,8 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
   .battle-copy h3 br { display: block; }
   .battle-copy > p:not(.overline) { font-size: 13px; }
   .tactics-grid { grid-template-columns: 1fr; gap: 26px; margin-top: 35px; padding-top: 28px; }
-  .tactics-grid article { padding-right: 0; }
-  .tactics-grid article + article { border-left: 0; border-top: 1px solid var(--line); padding: 28px 0 0; }
+  .tactics-grid article, .tactics-grid article:nth-child(even) { border-left: 0; padding: 0; }
+  .tactics-grid article + article, .tactics-grid article:nth-child(n+3) { border-top: 1px solid var(--line); padding-top: 28px; }
   .tactics-grid h3 { font-size: 24px; }
   .tactics-grid p { font-size: 13px; }
   .card-selectors { grid-template-columns: repeat(3, 1fr); }
@@ -392,9 +384,8 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
   .brand-mark { display: none; }
   .header-download { padding-inline: 10px; }
   .world-facts { padding-inline: 12px; }
-  .world-facts > div { gap: 9px; }
+  .world-facts > div { gap: 8px; }
   .world-facts > div:nth-child(even) { padding-left: 12px; }
-  .world-facts strong { min-width: 46px; font-size: 29px; }
 }
 /* Clip only the light layer, preserving the button's base and focus outline. */
 .download-shine-button { position: relative; }

@@ -23,9 +23,9 @@ export function GameModes() {
 
       <div className="relative z-10 mx-auto max-w-3xl px-5 py-20 md:py-28">
         <header className="text-center">
-          <p className="eyebrow">VII — The Table</p>
+          <p className="eyebrow">VI — Game Modes</p>
           <h2 className="section-title mt-4 text-3xl sm:text-4xl">
-            先練一局，再邀朋友對戰
+            遊玩模式與連線方式
           </h2>
         </header>
 

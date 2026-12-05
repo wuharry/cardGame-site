@@ -1,18 +1,18 @@
 import Image from "next/image";
 import { COLLECTION_FEATURES, GAME_FACTS, SPOILS_RULES } from "@/data/game";
-import { mediaCaptureCaption, mediaUrl } from "@/data/media";
+import { mediaUrl } from "@/data/media";
 
 export function CollectionPanel() {
   return (
     <section id="collection" className="grain border-t border-rule-soft bg-ink py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5">
         <header className="max-w-2xl">
-          <p className="eyebrow">V — Deck & Collection</p>
+          <p className="eyebrow">V — Deck &amp; Collection</p>
           <h2 className="section-title mt-4 text-3xl sm:text-4xl">
-            六十張卡，構築自己的打法
+            45 張牌組與卡牌收藏
           </h2>
           <p className="body-cjk mt-5 text-[0.98rem]">
-            {GAME_FACTS.cards} 種卡 + {GAME_FACTS.tokens} 種衍生物。完成新手教學後取得 60 張起始牌組，可以直接對戰。新帳號另有 150 次新手抽卡，可慢慢開，不必先抽完。
+            收錄 {GAME_FACTS.cards} 張可收藏卡與 {GAME_FACTS.tokens} 種衍生物。完成「新手教學」取得 60 張起始牌組即可對戰；新帳號另附 150 次免費抽卡，可分批開啟。
           </p>
         </header>
 
@@ -24,7 +24,6 @@ export function CollectionPanel() {
                 <span className="border border-brass bg-brass/20 px-2 py-0.5 text-[0.68rem] font-bold text-brass-hi font-hud">
                   奪牌暫停 · ANTE PAUSED
                 </span>
-                
               </div>
               <h3 className="section-title mt-2 text-2xl sm:text-3xl">
                 新的奪牌對局暫停開放
@@ -57,7 +56,7 @@ export function CollectionPanel() {
           </div>
 
           <p className="mt-4 text-[0.74rem] text-faint">
-            🔒 勝者已滿 3 張的卡不能再挑。
+            勝者已持有滿 3 張的同名卡不能重複挑選。
           </p>
         </div>
 
@@ -65,21 +64,21 @@ export function CollectionPanel() {
         <figure className="mt-14 max-w-4xl border border-rule bg-board p-1.5 shadow-md">
           <Image
             src={mediaUrl("/media/screens/main-menu.webp")}
-            alt="紙鴉牌主選單，包含教學、對戰、卡包與收藏入口"
+            alt="遊戲主選單畫面"
             width={1920}
             height={1080}
             sizes="(max-width: 1024px) 100vw, 896px"
             className="h-auto w-full object-cover"
           />
           <figcaption className="body-cjk px-3 py-3 text-[0.8rem] text-quill">
-            {mediaCaptureCaption("/media/screens/main-menu.webp")}。從主選單進入教學、組牌與對戰。
+            遊戲主選單：可進入新手教學、組牌、卡包與對戰模式。
           </figcaption>
         </figure>
 
         {/* 收藏與組牌規則速覽 */}
         <div className="mt-14 border-t border-rule pt-8">
           <h3 className="text-xl font-bold text-parchment font-serif">
-            牌庫構築準則
+            收藏與組牌規則
           </h3>
           <dl className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {COLLECTION_FEATURES.map((feature) => (

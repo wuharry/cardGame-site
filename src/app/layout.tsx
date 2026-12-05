@@ -62,11 +62,11 @@ export const metadata: Metadata = {
     "紙鴉牌",
     "Deckmarch",
     "卡牌遊戲",
-    "Godot",
+    "TCG",
+    "2DHD",
     "HD-2D",
-    "回合制",
+    "回合制對戰",
     "獨立遊戲",
-    "Windows 遊戲",
   ],
 };
 

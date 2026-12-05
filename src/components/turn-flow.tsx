@@ -7,22 +7,18 @@ interface TurnStep {
 }
 
 const TURN_STEPS: TurnStep[] = [
-  { num: "01", phase: "晨曦", en: "Dawn / Refill", badge: "回魔", action: "魔力回滿，缺錢可以燒手牌換。" },
-  { num: "02", phase: "佈陣", en: "Deploy / Equip", badge: "召喚", action: "召喚從者、掛裝備、埋陷阱。" },
-  { num: "03", phase: "征伐", en: "Combat / Strike", badge: "進攻", action: "跨路打前排；正面沒人就打臉。" },
-  { num: "04", phase: "守備", en: "Twilight / Counter", badge: "反制", action: "魔力別花光，對手回合插隊反制。" },
+  { num: "01", phase: "抽牌回魔", en: "Draw & Mana", badge: "準備", action: "上限 +1 並回滿；可棄一張牌換暫時魔力。" },
+  { num: "02", phase: "出牌部署", en: "Deploy", badge: "主要", action: "召喚從者、裝備靈裝、覆蓋伏印或展開結界。" },
+  { num: "03", phase: "指定攻擊", en: "Combat", badge: "戰鬥", action: "跨路打敵方前排；同路無阻擋可直接攻擊英雄。" },
+  { num: "04", phase: "留費反制", en: "Counter", badge: "回合外", action: "剩餘魔力保留至對手回合，觸發瞬咒與伏印。" },
 ];
 
-/**
- * Section 02 — 回合流程。
- * 一階段一行就好：細節（召喚失調、反制窗口、爆費）全在遊戲內的「新手教學」，
- * 官網重複講一次只會把人嚇走。
- */
 export function TurnFlow() {
   return (
     <section id="flow" className="grain relative border-t border-rule-soft bg-ink py-16 md:py-20">
       <div className="mx-auto max-w-6xl px-5">
-        <h2 className="section-title text-3xl sm:text-4xl">一回合四步</h2>
+        <p className="eyebrow">I — Turn Order</p>
+        <h2 className="section-title mt-4 text-3xl sm:text-4xl">回合流程</h2>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TURN_STEPS.map((step) => (

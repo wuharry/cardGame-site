@@ -15,8 +15,8 @@ export default function NewsPage() {
       <main id="main-content">
         <header className="subpage-heading content-width">
           <p className="overline">NEWS & UPDATES</p>
-          <h1>戰線新訊</h1>
-          <p>每一次調整，每一頁進展。歷史紀錄保留發行當時的資訊；目前可取得的平台請以下載區為準。</p>
+          <h1>最新消息與更新紀錄</h1>
+          <p>歷史紀錄保留發布當時的版本資訊；目前開放下載的檔案請以首頁下載區為準。</p>
           <Link className="text-link" href="/#download">查看目前下載版本 →</Link>
           {suspended.map((build) => (
             <aside className="platform-notice" key={build.id}>

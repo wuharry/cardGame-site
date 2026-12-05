@@ -7,11 +7,11 @@ import { DownloadLink } from "@/components/download-link";
 
 const NAV = [
   { href: "/#about", label: "遊戲介紹" },
-  { href: "/#cards", label: "卡牌秘典" },
-  { href: "/#arenas", label: "實機畫面" },
+  { href: "/#cards", label: "卡牌種類" },
+  { href: "/#arenas", label: "遊戲畫面" },
   { href: "/news", label: "最新消息" },
   { href: "/guide", label: "新手指南" },
-  { href: "/#support", label: "玩家回饋" },
+  { href: "/#support", label: "問題回報" },
 ];
 
 export function SiteHeader() {

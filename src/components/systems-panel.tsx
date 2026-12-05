@@ -11,13 +11,10 @@ export function SystemsPanel() {
     <section id="systems" className="border-t border-rule-soft bg-board">
       <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
         <header className="max-w-2xl">
-          <p className="eyebrow">IV — The Rules</p>
+          <p className="eyebrow">IV — Action &amp; Mana</p>
           <h2 className="section-title mt-4 text-3xl sm:text-4xl">
-            一回合能做的事，就這麼多
+            行動與魔力資源
           </h2>
-          <p className="body-cjk mt-5 text-[0.98rem]">
-            每個從者每回合一次普攻；強化攻擊和遠程法術與普攻擇一，技能仍需支付魔力。
-          </p>
         </header>
 
         <div className="plate notch mt-12 md:mt-14">

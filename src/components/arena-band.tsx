@@ -11,18 +11,17 @@ export function ArenaBand() {
   return (
     <section className="border-t border-rule-soft bg-ink">
       <div className="mx-auto max-w-6xl px-5 pt-20 md:pt-28">
-        <p className="eyebrow">VI — The Ground</p>
+        <p className="eyebrow">VI — Scenes</p>
         <h2 className="section-title mt-4 max-w-2xl text-3xl sm:text-4xl">
-          每一局的戰場都是抽出來的
+          對戰場景
         </h2>
         <p className="body-cjk mt-5 max-w-2xl text-[0.98rem]">
-          對局會從森林、洞窟與冰原抽選戰場。
-          像素角色站在立體地形上，搭配河流、霧氣、燈光與各場景的環境效果。
+          對局會在森林、洞窟與冰原等場景進行，2D 像素角色配置於立體地形上。
         </p>
       </div>
 
       <p className="body-cjk mx-auto mt-5 max-w-6xl px-5 text-[0.78rem]">
-        三個戰場均為遊戲原生展示配置；不同平台與畫質設定的效果可能不同。
+        實際顯示效果可能因平台與畫質設定而異。
       </p>
 
       {/* 滿版：讓圖跨出容器，打斷整站的欄寬節奏 */}
@@ -32,7 +31,7 @@ export function ArenaBand() {
             <div className="relative aspect-[16/10] md:aspect-[4/3]">
               <Image
                 src={mediaUrl(arena.image)}
-                alt={`${arena.zh}戰場的遊戲畫面`}
+                alt="遊戲畫面"
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
@@ -63,7 +62,7 @@ export function ArenaBand() {
           <h3
             className="text-lg text-parchment font-serif"
           >
-            站在上面的人
+            部分登場從者
           </h3>
           <p className="hud-label">{GAME_FACTS.cards} cards · {GAME_FACTS.tokens} tokens</p>
         </div>

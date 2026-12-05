@@ -13,25 +13,25 @@ const ROLE_STYLE: Record<Exclude<CellRole, "idle">, { frame: string; badge: stri
   attacker: {
     frame: "border-brass ring-2 ring-brass/40 shadow-[0_0_12px_rgba(200,162,60,0.5)] z-20",
     badge: "bg-brass text-ink",
-    label: "⚔️ 出手",
+    label: "攻擊方",
     marker: "attacker",
   },
   target: {
     frame: "border-crimson ring-2 ring-crimson/50 shadow-[0_0_12px_rgba(220,94,78,0.5)] z-20",
     badge: "bg-crimson text-parchment",
-    label: "🎯 目標",
+    label: "目標",
     marker: "target",
   },
   protected: {
     frame: "border-crimson-dim opacity-75",
     badge: "bg-steel-dim text-parchment",
-    label: "🔒 受保護",
+    label: "受掩護",
     marker: "target",
   },
   guardian: {
     frame: "border-steel ring-2 ring-steel/50 shadow-[0_0_10px_rgba(102,114,129,0.5)] z-20",
     badge: "bg-steel text-ink",
-    label: "🛡️ 阻擋",
+    label: "阻擋",
     marker: "guardian",
   },
 };
@@ -41,8 +41,8 @@ const EMPTY_FRAME: Record<Side, string> = { player: "border-brass-dim/35", enemy
 
 /** 沒有參與這一步的單位，只標出會影響攻擊路線的關鍵字。 */
 function keywordLabel(unit: LaneUnit): string | null {
-  if (unit.taunt) return "🧲 嘲諷";
-  if (unit.flying) return "🪽 飛行";
+  if (unit.taunt) return "嘲諷";
+  if (unit.flying) return "飛行";
   return null;
 }
 
@@ -119,16 +119,16 @@ export function HeroBar({
     >
       <div className="flex items-center gap-2">
         <span className="hud-label truncate text-[0.68rem]">
-          {enemy ? "Enemy 敵方英雄" : "Player 我方英雄"}
+          {enemy ? "敵方英雄" : "我方英雄"}
         </span>
         {hit && (
           <span className="animate-pulse border border-crimson bg-crimson px-1.5 py-0.2 text-[0.62rem] font-bold text-parchment font-hud">
-            💥 直擊 -3
+            直擊 -3
           </span>
         )}
         {blocked && (
           <span className="border border-steel bg-steel/20 px-1 py-0.2 text-[0.62rem] text-steel font-hud">
-            🛡️ 阻擋防護
+            前排阻擋
           </span>
         )}
       </div>

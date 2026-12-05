@@ -135,26 +135,26 @@ export function PixelDice() {
             </div>
           </div>
 
-          {/* 骰子狀態與數值反饋 */}
+          {/* 骰子狀態與數值回饋 */}
           <div>
             <div className="flex items-center gap-2">
-              <span className="hud-label text-[0.62rem] text-brass">3D 像素骰系統</span>
+              <span className="hud-label text-[0.62rem] text-brass">六面骰判定</span>
               {isCrit ? (
                 <span className="animate-pulse border border-brass bg-brass px-1.5 py-0.2 text-[0.62rem] font-bold text-ink">
-                  💥 6點爆擊 CRITICAL!
+                  6 點爆擊
                 </span>
               ) : isRolling ? (
                 <span className="text-[0.68rem] text-quill italic animate-pulse">
-                  翻滾判定中...
+                  擲骰中…
                 </span>
               ) : (
                 <span className="text-[0.68rem] text-quill">
-                  停穩結果：<strong className="text-parchment">{result} 點</strong>
+                  結果：<strong className="text-parchment">{result} 點</strong>
                 </span>
               )}
             </div>
             <p className="mt-1 text-[0.74rem] text-faint">
-              Godot 4.7 官方 3D 演出：投擲擲出 6 點將觸發特殊高光與致命爆發效果！
+              骰術流派卡牌可進行擲骰、改骰，擲出 6 點時觸發卡面爆擊效果。
             </p>
           </div>
         </div>
@@ -166,7 +166,7 @@ export function PixelDice() {
           disabled={isRolling}
           className="press-button shrink-0 border border-brass bg-brass/15 px-4 py-2 text-xs font-bold text-brass-hi transition-all hover:bg-brass/30 disabled:opacity-50 cursor-pointer shadow-sm font-hud"
         >
-          {isRolling ? "🎲 翻滾中..." : "🎲 點擊投擲 3D 像素骰"}
+          {isRolling ? "擲骰中…" : "試擲六面骰"}
         </button>
       </div>
     </div>

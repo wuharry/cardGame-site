@@ -137,7 +137,7 @@ assert.ok(starter?.value === "60 張" && starter.note.includes("直接對戰") &
 const collection = await readFile(new URL("../src/components/collection-panel.tsx", import.meta.url), "utf8");
 const guide = await readFile(new URL("../src/app/guide/page.tsx", import.meta.url), "utf8");
 assert.ok(!collection.includes("湊滿") && !collection.includes("引導練習") && collection.includes("起始牌組") && collection.includes("新手教學"), "The guide no longer presents free draws as the starting gate or uses the old tutorial name");
-assert.ok(collection.includes('mediaCaptureCaption("/media/screens/main-menu.webp")'), "Menu screenshot caption comes from actual capture provenance, not the current download version");
+assert.ok(!collection.includes(GAME_FACTS.version) && !collection.includes("原生展示畫面"), "Menu screenshot caption neither stamps the current download version nor leaks internal capture provenance");
 assert.ok(guide.includes("60 張起始牌組") && guide.includes("八章圖解說明書") && !guide.includes("八章圖解的「新手教學」"), "The guided tutorial and bundled illustrated rulebook are distinct");
 
 async function pinnedManifest(path, filename, expectedSha256) {

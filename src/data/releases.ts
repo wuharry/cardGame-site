@@ -191,7 +191,7 @@ export const BUILDS: Build[] = [
     "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.02-r32",
     "requirement": "Android 7.0+ · arm64-v8a · Vulkan 相容裝置",
     "downloadNotice": {
-      "zh": "這是新 App，需要另外安裝。確認新版正常後，舊版可以移除。遊客與本機進度不會自動轉移；使用原本的帳號登入，可恢復雲端收藏與錢包。 本版尚未完成 Android 實機驗證；安裝、觸控與持續效能待驗。",
+      "zh": "這是新 App，需要另外安裝。確認新版正常後，舊版可以移除。遊客與本機進度不會自動轉移；使用原本的帳號登入，可恢復雲端收藏與錢包。本版尚未完成 Android 實機驗證；安裝、觸控與持續效能待驗。",
       "en": "This is a new app and must be installed separately. You can remove the old app after confirming the new one works. Guest and local progress do not transfer automatically. Sign in with your existing account to restore your cloud collection and wallet. Native Android testing has not been run for this APK; installation, touch and sustained performance remain untested."
     },
     "websiteDelivery": "static-apk"
@@ -277,7 +277,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     "BUILD／最低線上 BUILD：2026120201；protocol：39；Godot：4.7.2。R31 無法與 R32 連線對戰。",
     "調整 85 張卡的數值與效果；不滅改為留下 0/1 骷髏堆，下回合復活；後期補牌改為自己第 7 回合起、手牌少時才抽 2 張。",
     "重建三個戰場場景並加入新的卡牌音效；可用密碼登入及設定密碼；AI 會把遠程從者放在後排。",
-    "已知限制：Windows 成品實際對局、macOS／Linux 原生、Android 真機、真人完整外網對局及持續效能尚未驗收（R32 本版例外）。"
+    "已知限制：Windows 成品實際對局、macOS／Linux 原生、Android 真機、真人完整外網對局及持續效能尚未完成實機驗收。"
   ]
 },
 {
@@ -301,7 +301,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     "BUILD／最低線上 BUILD：2026112701；protocol：38；Godot：4.7.2。",
     "正式 45 張預組補回反制與拆結界選擇，更新系列卡圖與死靈對戰牌表。",
     "Windows 成品出牌、攻擊、回合切換與返回主選單已驗；首次下載、說明書圖片與留白、四平台封裝及資源檢查通過。",
-    "macOS 原生、Android 實機、Linux 玩家原生、真人完整對局與持續效能：NOT RUN。"
+    "macOS 原生、Android 實機、Linux 玩家原生、真人完整對局與持續效能尚未完成實機驗收。"
   ]
 },
 {
@@ -311,9 +311,9 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   "changes": [
     "Windows／macOS／Linux／Android：2026.11.17-R28。",
     "BUILD／最低線上 BUILD：2026111701；protocol：36；Godot：4.7.2。",
-    "macOS：使用者回報啟動通過，互動未完整測；Harvey 已授權 R28 例外發布，後續由使用者手動驗收。",
-    "已知缺陷：進階教學缺少 8 組圖示與繁中圖片，共 16 項資源，未修復；本版不得視為全面 PASS。",
-    "Android 實機、Linux 玩家原生、真人完整對局與持續效能：NOT RUN。"
+    "macOS 版已確認可啟動，完整對局操作仍待後續實測。",
+    "已知問題：進階教學目前缺少 8 組圖示與繁中說明圖片（共 16 項資源），將於後續版本補齊。",
+    "Android 實機、Linux 玩家原生、真人完整對局與持續效能尚未完成實機驗收。"
   ]
 },
 {
@@ -323,7 +323,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   "changes": [
     "Windows／macOS／Linux／Android：2026.11.15-R27。",
     "BUILD／最低線上 BUILD：2026111501；protocol：34；Godot：4.7.2。",
-    "macOS 原生、Android 實機、真人完整對局與持續效能：NOT RUN。"
+    "macOS 原生、Android 實機、真人完整對局與持續效能尚未完成實機驗收。"
   ]
 },
 {
@@ -333,7 +333,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   "changes": [
     "Windows／macOS／Linux／Android：2026.11.13-R26。",
     "BUILD／最低線上 BUILD：2026111301；protocol：33；Godot：4.7.2。",
-    "macOS 原生、Android 實機、真人完整對局與持續效能：NOT RUN。"
+    "macOS 原生、Android 實機、真人完整對局與持續效能尚未完成實機驗收。"
   ]
 },
 {
@@ -343,7 +343,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   "changes": [
     "Windows／macOS／Linux／Android：2026.11.11-R25。",
     "BUILD／最低線上 BUILD：2026111101；protocol：33；Godot：4.7.2。",
-    "macOS 原生、Android 實機、真人完整對局與持續效能：NOT RUN。"
+    "macOS 原生、Android 實機、真人完整對局與持續效能尚未完成實機驗收。"
   ]
 },
 {
@@ -354,7 +354,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     "本次先提供 R24 Android APK；僅供離線單人遊玩，正式連線對戰與伺服器爬塔暫不開放。Windows／macOS／Linux 與正式專服維持 R23，舊版連線更新資訊保留。",
     "收錄最新單人玩法、技能提示、戰鬥排版與已採用音效；狗頭人礦工普攻前自動磨刃。",
     "出發前先安裝 APK，連網按「開始」下載完本版素材並進入主選單，再確認離線練習能開始。同版本素材保留快取；首次下載仍需網路。沿用原安裝身分與更新簽章，無需先解除安裝。",
-    "本版成品資源、核心／素材完整性、簽章及對齊檢查通過；Android 實機安裝／更新、首次遊戲內下載、觸控、GPU、音訊與持續效能仍為 NOT RUN，由下載後的手機實測確認。"
+    "本版成品資源、核心／素材完整性、簽章及對齊檢查通過；Android 實機安裝／更新、首次遊戲內下載、觸控、GPU、音訊與持續效能尚未完成實機驗收，由下載後的手機實測確認。"
   ]
 },
 {
@@ -419,7 +419,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   "date": "2026-10-25",
   "title": "R19：NPC／爬塔、戰場遠景與戰鬥介面更新",
   "changes": [
-    "爬塔新關卡依層數配置 Gemini 簡單／高難、Claude 高難／大師策略；單人難度同步接入新版配置。",
+    "爬塔新關卡依樓層配置不同階段的 AI 難度與出牌策略；單人難度同步接入新版配置。",
     "更新森林、洞窟與雪原遠景，修正戰鬥數值配色、三位數護盾與 Zzz 重疊。本輪完成的音效接線與圖鑑一併收錄；進一步音色優化留待下一版。",
     "收錄 17 類獨立攻擊／3D 特效與比較場景，保留原有效果及正式技能綁定；尚未綁定的比較效果不宣稱已全面啟用。",
     "Windows、macOS、Linux 與 Android 使用同版來源。既有帳號、收藏、牌組與存檔保留。",

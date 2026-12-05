@@ -5,10 +5,10 @@ import { Cell, HeroBar, type CellRole } from "./units";
 
 type Outcome = "blocked" | "hit" | "strike";
 
-const OUTCOME_STYLE: Record<Outcome, { frame: string; icon: string; text: string }> = {
-  blocked: { frame: "border-l-4 border-l-crimson", icon: "🛡️", text: "text-crimson-hi" },
-  hit: { frame: "border-l-4 border-l-brass bg-brass/10", icon: "💥", text: "text-brass-hi" },
-  strike: { frame: "border-l-4 border-l-brass", icon: "⚔️", text: "text-parchment" },
+const OUTCOME_STYLE: Record<Outcome, { frame: string; badge: string; text: string }> = {
+  blocked: { frame: "border-l-4 border-l-crimson", badge: "阻擋", text: "text-crimson-hi" },
+  hit: { frame: "border-l-4 border-l-brass bg-brass/10", badge: "直擊", text: "text-brass-hi" },
+  strike: { frame: "border-l-4 border-l-brass", badge: "攻擊", text: "text-parchment" },
 };
 
 const LANE_GRID = "grid grid-cols-[2.8rem_repeat(4,minmax(0,1fr))]";
@@ -103,35 +103,32 @@ export function Board({
         <HeroBar side="player" hp={GAME_FACTS.heroHp} />
       </div>
 
-      {/* 底部醒目反饋橫條 */}
-      <div aria-live="polite" className={`plate mt-3 flex items-start gap-3 p-3.5 ${outcome.frame}`}>
-        <span className="text-lg">{outcome.icon}</span>
-        <div className="flex-1">
-          <p className={`text-[0.84rem] font-bold ${outcome.text}`}>{step.notice}</p>
-          <p className="mt-0.5 text-[0.72rem] text-faint">{step.summary}</p>
-        </div>
+      {/* 底部狀態橫條 */}
+      <div aria-live="polite" className={`plate mt-3 flex items-center gap-3 p-3.5 ${outcome.frame}`}>
+        <span className="border border-rule px-2 py-0.5 text-[0.65rem] text-quill font-hud">{outcome.badge}</span>
+        <p className={`flex-1 text-[0.84rem] font-semibold ${outcome.text}`}>{step.notice}</p>
 
-        <div className="flex shrink-0 items-center gap-1.5 self-center">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={onPrev}
             className="press-button border border-rule px-2 py-1 text-[0.68rem] text-quill hover:border-brass hover:text-parchment cursor-pointer font-hud"
           >
-            ◀ 上一步
+            ‹ 上一項
           </button>
           <button
             type="button"
             onClick={onNext}
             className="press-button border border-brass bg-brass/10 px-2 py-1 text-[0.68rem] text-brass-hi hover:bg-brass/20 cursor-pointer font-hud"
           >
-            下一步 ▶
+            下一項 ›
           </button>
         </div>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between text-[0.65rem] text-faint">
-        <span>金框：出手方 ｜ 紅框：攻擊目標 ｜ 銀框：阻擋掩護</span>
-        <span>卡片左下：攻擊 ｜ 右下：生命值</span>
+        <span>金框：攻擊方 ｜ 紅框：目標 ｜ 銀框：阻擋</span>
+        <span>左下：攻擊力 ｜ 右下：生命值</span>
       </div>
     </div>
   );

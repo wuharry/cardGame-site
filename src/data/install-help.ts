@@ -39,7 +39,7 @@ export function installationHelp(build: Build): HelpItem[] {
     case "linux":
       return [{ title: "Linux ZIP 怎麼開啟？", body: "需要 x86_64 處理器，適用 Ubuntu 24.04 或以上，或其他使用 glibc 2.39 或以上的 Linux 發行版。將 ZIP 完整解壓到自己的資料夾，保留執行檔與同包資源。若遊戲執行檔無法啟動，到檔案內容的權限頁允許「作為程式執行」；不同桌面的名稱可能不同。若仍無法開啟，從終端機執行並保留錯誤訊息。" }];
     case "android":
-      return [{ title: "Android APK 怎麼安裝？", body: "本次支援基準為 Android 9 或以上及 arm64（64 位元 ARM）裝置。在裝置下載並開啟 APK，依系統提示允許此次使用的瀏覽器或檔案管理員安裝應用程式，安裝後可關閉該來源權限。更新請使用本頁同一套簽章的新版，保留既有資料。若裝置政策或 Play 安全防護阻擋，請保留完整訊息回報，不要關閉防護；APK 不能安裝在 iPhone。" }];
+      return [{ title: "Android APK 怎麼安裝？", body: "支援 Android 7.0 或以上之 arm64（64 位元 ARM）與 Vulkan 相容裝置。在手機下載並開啟 APK，依系統提示允許本次使用的瀏覽器或檔案管理員安裝應用程式，完成後可關閉該來源權限。新版為獨立應用程式，需另外安裝；登入原有帳號即可同步雲端收藏與錢包。若裝置政策或 Play 安全防護阻擋，請保留完整訊息回報，不要關閉防護；APK 不能安裝在 iPhone。" }];
     default:
       return [];
   }

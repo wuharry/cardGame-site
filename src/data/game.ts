@@ -62,63 +62,63 @@ const KNIGHT_POSITION: LanePosition = { side: "player", row: "front", lane: 0 };
 
 export const LANE_STEPS: LaneStep[] = [
   {
-    id: "field", index: "01", tag: "戰場架構", heading: "四條路線，每路都有前後排",
-    summary: "雙方共有 4 路 × 前後 2 排（共 16 卡槽），前排負責迎敵阻擋、後排安全輸出發育。",
+    id: "field", index: "01", tag: "場地配置", heading: "四條路線，每路分前後兩排",
+    summary: "雙方各有 4 條路線 × 前後 2 排（每側 8 格）。前排負責阻擋攻擊，後排可在掩護下維持效果或使用遠程技能。",
     playerFront: EMPTY, playerBack: EMPTY, enemyFront: EMPTY, enemyBack: EMPTY,
     attacker: null, target: null, guardian: null, blocked: false, hitHero: false,
-    notice: "雙方各有四路 × 前後兩排。", enemyHp: 20,
+    notice: "雙方場地各有四條路線、前後兩排。", enemyHp: 20,
   },
   {
-    id: "cross-lane", index: "02", tag: "跨路自由", heading: "敵方前排，可以跨路選目標",
-    summary: "攻擊敵方前排不必拘泥正前方！第一路的騎士可自由斜切攻擊第三路的石像鬼哨兵。",
+    id: "cross-lane", index: "02", tag: "跨路攻擊", heading: "攻擊敵方前排不受路線限制",
+    summary: "指定敵方前排時不必對準正前方，第 1 路的騎士可以直接攻擊第 3 路的石像鬼哨兵。",
     playerFront: PLAYER_FRONT, playerBack: EMPTY,
     enemyFront: [null, null, GARGOYLE, null], enemyBack: [null, null, MUSHROOM, null],
     attacker: KNIGHT_POSITION, target: { side: "enemy", row: "front", lane: 2 },
     guardian: null, blocked: false, hitHero: false,
-    notice: "騎士（第 1 路） → 石像鬼哨兵（第 3 路）：跨路攻擊，雙方互換傷害。", enemyHp: 20,
+    notice: "第 1 路騎士攻擊第 3 路石像鬼哨兵，雙方互相造成傷害。", enemyHp: 20,
   },
   {
-    id: "back-guard", index: "03", tag: "前排掩護", heading: "前排保護自己那一路的後排",
-    summary: "只要同路前排仍在場，後面的蘑菇術士就處於絕對掩護中，敵方普攻無法直接鎖定！",
+    id: "back-guard", index: "03", tag: "前排掩護", heading: "同路前排會保護後排單位",
+    summary: "只要敵方同路前排仍在場上，後排的蘑菇術士就不會被普通攻擊指定。",
     playerFront: PLAYER_FRONT, playerBack: EMPTY,
     enemyFront: [null, null, GARGOYLE, null], enemyBack: [null, null, MUSHROOM, null],
     attacker: KNIGHT_POSITION, target: { side: "enemy", row: "back", lane: 2 },
     guardian: { side: "enemy", row: "front", lane: 2 }, blocked: true, hitHero: false,
-    notice: "後排受同路前排庇護：必須先擊破前排石像鬼哨兵！", enemyHp: 20,
+    notice: "同路前排仍在場上，需先擊破石像鬼哨兵才能攻擊後排。", enemyHp: 20,
   },
   {
-    id: "hero-blocked", index: "04", tag: "英雄防禦", heading: "打英雄，檢查攻擊者自己的路線",
-    summary: "想直擊敵方英雄？先檢查你自己這條路正前方有沒有敵方前排擋路！",
+    id: "hero-blocked", index: "04", tag: "英雄防線", heading: "攻擊英雄時，檢查攻擊者所在路線",
+    summary: "想直接攻擊敵方英雄，需先確認攻擊者自己這一路的正前方沒有敵方前排阻擋。",
     playerFront: PLAYER_FRONT, playerBack: EMPTY,
     enemyFront: [null, null, null, TREANT], enemyBack: EMPTY,
     attacker: { side: "player", row: "front", lane: 3 }, target: "hero",
     guardian: { side: "enemy", row: "front", lane: 3 }, blocked: true, hitHero: false,
-    notice: "同路有敵方前排樹靈守衛：直擊路徑被完全擋下！", enemyHp: 20,
+    notice: "第 4 路正前方有樹靈守衛阻擋，無法直接攻擊敵方英雄。", enemyHp: 20,
   },
   {
-    id: "open-lane", index: "05", tag: "破路直擊", heading: "前排空了，後排不替英雄擋傷害",
-    summary: "敵方第一路前排空缺！即便後排有蘑菇術士，騎士仍可長驅直入痛擊敵方英雄本體！",
+    id: "open-lane", index: "05", tag: "突破防線", heading: "前排清空後，後排不會替英雄擋下攻擊",
+    summary: "敵方第 1 路前排沒有單位時，即使後排仍有蘑菇術士，第 1 路的騎士也能直接攻擊敵方英雄。",
     playerFront: PLAYER_FRONT, playerBack: EMPTY,
     enemyFront: EMPTY, enemyBack: [MUSHROOM, null, null, null],
     attacker: KNIGHT_POSITION, target: "hero", guardian: null, blocked: false, hitHero: true,
-    notice: "前排無阻擋！騎士破路直取敵方英雄（20 → 17 HP），不收反擊！", enemyHp: 17,
+    notice: "正前方無前排阻擋，騎士直接攻擊敵方英雄（20 → 17 HP），且不受反擊。", enemyHp: 17,
   },
   {
-    id: "taunt", index: "06", tag: "嘲諷護衛", heading: "前排嘲諷，守住自己與相鄰路線",
-    summary: "第二路重甲斧兵發動【嘲諷】，形成保護網籠罩第 1、2、3 路，強制騎士必須先打它！",
+    id: "taunt", index: "06", tag: "嘲諷範圍", heading: "前排【嘲諷】可一併保護相鄰路線",
+    summary: "位於第 2 路前排的重甲斧兵具有【嘲諷】，保護範圍涵蓋第 1、2、3 路，該範圍內的攻擊者必須優先攻擊它。",
     playerFront: PLAYER_FRONT, playerBack: EMPTY,
     enemyFront: [null, AXEMAN, null, null], enemyBack: EMPTY,
     attacker: KNIGHT_POSITION, target: "hero", guardian: { side: "enemy", row: "front", lane: 1 },
     blocked: true, hitHero: false,
-    notice: "相鄰嘲諷牽引：受重甲斧兵護衛影響，必須優先攻擊嘲諷者！", enemyHp: 20,
+    notice: "受第 2 路【嘲諷】影響，第 1 路騎士必須優先攻擊重甲斧兵。", enemyHp: 20,
   },
   {
-    id: "flying", index: "07", tag: "飛行特權", heading: "飛行直擊英雄，可以越過阻擋",
-    summary: "石像鬼哨兵具備【飛行】，攻擊敵方英雄時能振翅高飛越過地面阻擋與嘲諷，直接爆頭！",
+    id: "flying", index: "07", tag: "飛行單位", heading: "【飛行】攻擊英雄時可越過地面阻擋",
+    summary: "具有【飛行】的石像鬼哨兵在直接攻擊敵方英雄時，可無視地面前排阻擋與【嘲諷】。",
     playerFront: [GARGOYLE, null, null, ROGUE], playerBack: EMPTY,
     enemyFront: [TREANT, AXEMAN, null, null], enemyBack: EMPTY,
     attacker: KNIGHT_POSITION, target: "hero", guardian: null, blocked: false, hitHero: true,
-    notice: "【飛行】越過地面阻擋與嘲諷！英雄受擊（20 → 17 HP）！", enemyHp: 17,
+    notice: "【飛行】越過地面前排與【嘲諷】，直接對敵方英雄造成傷害（20 → 17 HP）。", enemyHp: 17,
   },
 ];
 
@@ -139,33 +139,33 @@ export interface CardType {
 export const CARD_TYPES: CardType[] = [
   {
     id: "minion", zh: "從者", en: "Minion",
-    rule: "站上前後排的戰鬥單位，有攻擊力與生命值。",
-    timing: "主要階段召喚", art: "/media/cards/knight.webp", artAlt: "從者卡「騎士」的卡圖",
+    rule: "派上場戰鬥的單位，有攻擊力與生命值，能放前排阻擋或放後排輸出。",
+    timing: "主要階段召喚", art: "/media/cards/knight.webp", artAlt: "騎士",
   },
   {
     id: "arcana", zh: "秘術", en: "Arcana",
-    rule: "自己回合施放的主動法術，依卡文結算後入墓。",
-    timing: "自己的主要階段", art: "/media/cards/arcana_fireblast.webp", artAlt: "秘術卡「火焰爆裂」的卡圖",
+    rule: "在自己回合施放的主動法術，結算完效果後送入墓地。",
+    timing: "自己的主要階段", art: "/media/cards/arcana_fireblast.webp", artAlt: "火焰爆裂",
   },
   {
     id: "quick", zh: "瞬咒", en: "Quick",
-    rule: "對手施放秘術時，可選擇是否使用瞬咒反制；對攻擊、召喚等事件的瞬咒，在第一次符合卡牌條件且魔力足夠時自動發動。",
-    timing: "守方 · 符合卡文的反應時機", art: "/media/cards/quick_void_rebuke.webp", artAlt: "瞬咒卡「虛空反噬」的卡圖",
+    rule: "留魔力在對手回合用的反應法術。對手施放秘術時可手動選擇是否反制；對應攻擊、召喚等事件的瞬咒則會在首次符合條件時自動發動。",
+    timing: "守方 · 符合條件的反制時機", art: "/media/cards/quick_void_rebuke.webp", artAlt: "虛空反噬",
   },
   {
     id: "equip", zh: "靈裝", en: "Equip",
-    rule: "附著在我方從者身上的裝備，持續提供加成。",
-    timing: "主要階段附著", art: "/media/cards/equip_mithril_plate.webp", artAlt: "靈裝卡「秘銀胸鎧」的卡圖",
+    rule: "裝在我方從者身上的武器或防具，持續提升攻血或賦予額外能力。",
+    timing: "主要階段裝備", art: "/media/cards/equip_mithril_plate.webp", artAlt: "秘銀胸鎧",
   },
   {
     id: "ward", zh: "伏印", en: "Ward",
-    rule: "蓋在從者底下的陷阱，不佔卡槽，符合條件才觸發。",
-    timing: "主要階段埋設 · 依卡文觸發", art: "/media/cards/ward_thorn_sigil.webp", artAlt: "伏印卡「荊棘伏印」的卡圖",
+    rule: "蓋在我方從者底下的陷阱牌，不額外佔格子，對手看不見內容，踩到條件才觸發。",
+    timing: "主要階段覆蓋 · 符合條件時觸發", art: "/media/cards/ward_thorn_sigil.webp", artAlt: "荊棘伏印",
   },
   {
     id: "domain", zh: "結界", en: "Domain",
-    rule: "持續存在的領域卡，依種族與卡文支援我方戰場。",
-    timing: "主要階段設置 · 依卡文持續觸發", art: "/media/cards/domain_fairy_forest.webp", artAlt: "結界卡「妖精之森」的卡圖",
+    rule: "放在場上的環境卡，依職業種族與牌面效果持續提供場地支援。",
+    timing: "主要階段配置 · 持續生效", art: "/media/cards/domain_fairy_forest.webp", artAlt: "妖精之森",
   },
 ];
 
@@ -185,7 +185,7 @@ export interface SystemRule {
 export const ACTION_RULES: SystemRule[] = [
   { label: "Attack", value: "1 / turn", note: "每個從者每回合一次普攻，免費。" },
   { label: "Active skill", value: "1 / turn", note: "技能要花魔力；強化攻擊和遠程法術與普攻擇一。" },
-  { label: "Ranged spell", value: "普攻擇一", note: "限明列的五項從者技能，不受目標反擊；仍需魔力，與普攻共用一次行動，受召喚暈眩、目標限制與反制規則。不算秘術，也不計連奏。" },
+  { label: "Ranged spell", value: "普攻擇一", note: "指定遠程法術技能不受目標反擊，需耗魔力並與普攻擇一；屬從者技能，不計入秘術。" },
   { label: "Summoning sickness", value: "1 turn", note: "召喚當回合不能普攻或使用攻擊型技能，【衝鋒】除外。" },
   { label: "Hero HP", value: "20", note: "歸零落敗。打英雄不受反擊。" },
   { label: "PvE turn", value: "不限時", note: "對 AI 沒有倒數，可以慢慢讀卡。" },
@@ -229,17 +229,17 @@ export interface GameMode {
 export const GAME_MODES: GameMode[] = [
   {
     zh: "單人練習", en: "AI Practice",
-    body: "使用教學送的起始牌組或自組 45 張，和 AI 對戰；回合不限時。",
+    body: "用教學送的起始牌組或自組的 45 張牌跟電腦對戰，沒有回合時間限制，方便慢慢試牌。",
     meta: "離線 · 訪客可玩 · 19 副 AI 預組",
   },
   {
     zh: "區網對戰", en: "Local Network",
-    body: "同一個網路，一人開房、另一人輸入房主位址加入。",
+    body: "在同一個網路下由一人開房，另一人輸入房主位址就能直接連進來對打。",
     meta: "同網路 · 玩家開房 · 不列正式戰績",
   },
   {
     zh: "外網配對與房間", en: "Online Lobby",
-    body: "登入後進大廳，開公開房或用房碼開私人房。",
+    body: "登入帳號後進入線上大廳，可以開公開房等對手，或用房碼跟朋友私下約戰。",
     meta: "兩人一房 · 每回合 100 秒",
   },
 ];
@@ -259,9 +259,9 @@ export interface Arena {
 }
 
 export const ARENAS: Arena[] = [
-  { zh: "森林", en: "Forest", note: "溪流穿過河床，草坡、岩台與樹叢沿著兩側延伸。", image: "/media/screens/arena-forest.webp" },
-  { zh: "洞窟", en: "Caverns", note: "發光蘑菇、鐘乳石與起伏岩台，薄霧與暖光交錯。", image: "/media/screens/arena-caverns.webp" },
-  { zh: "冰原", en: "Frostlands", note: "結冰河面、雪堤與雪松，冷光落在冰稜之間。", image: "/media/screens/arena-frostlands.webp" },
+  { zh: "森林", en: "Forest", note: "溪流穿過河床，兩側連接草坡、岩台與樹叢。", image: "/media/screens/arena-forest.webp" },
+  { zh: "洞窟", en: "Caverns", note: "地底鐘乳石與發光蕈菇地形，分出高低岩台。", image: "/media/screens/arena-caverns.webp" },
+  { zh: "冰原", en: "Frostlands", note: "結冰河面與覆雪松林，兩側圍繞雪堤與冰岩。", image: "/media/screens/arena-frostlands.webp" },
 ];
 
 export const ROSTER = [

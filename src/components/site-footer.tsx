@@ -12,7 +12,7 @@ export function SiteFooter() {
             <Image className="brand-mark" src="/apple-icon.png" alt="" width={40} height={40} sizes="40px" />
             <span>紙鴉牌<small>DECKMARCH</small></span>
           </Link>
-          <p>四路交鋒，每張牌都是機會。</p>
+          <p>2DHD 回合制卡牌對戰遊戲</p>
           <a className="back-top" href="#main-content" aria-label="回到頁面頂端">↑</a>
         </div>
         <div className="footer-bottom">
