@@ -58,7 +58,7 @@ export function GameIntroduction() {
       <div className="content-width">
         <header id="flow" className="section-heading centered">
           <p className="overline">GAMEPLAY</p>
-          <h2>蓋一張牌，等對手自己打過來</h2>
+          <h2><span className="inline-block">蓋一張牌，</span><span className="inline-block">等對手自己打過來</span></h2>
           <p>想做出經典卡牌對決那種先佈局騙招、等對手打過來再翻牌反殺的過癮感。</p>
         </header>
         <div id="lanes" className="battle-feature">
