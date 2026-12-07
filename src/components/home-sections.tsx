@@ -62,7 +62,7 @@ export function GameIntroduction() {
           <p>想做出經典卡牌對決那種先佈局騙招、等對手打過來再翻牌反殺的過癮感。</p>
         </header>
         <div id="lanes" className="battle-feature">
-          <figure className="battle-image"><div className="battle-screenshot"><ScreenshotViewer source="/media/screens/hero-battlefield.webp" alt="遊戲畫面"
+          <figure className="battle-image"><div className="battle-screenshot"><ScreenshotViewer source="/media/screens/hero-battlefield.webp" alt="紙鴉牌對戰畫面：森林場景，雙方從者分前後排站位，下方是六張手牌"
             caption="遊戲畫面" sizes="(max-width: 1000px) calc(100vw - 40px), 650px" /></div></figure>
           <div className="battle-copy">
             <span className="chapter-number" aria-hidden="true">01</span>

@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Referrer-Policy", value: "no-referrer" },
+        // The site never asks for device features; deny them to any injected or embedded script.
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'" },
       ],
     }, ...BUILDS.flatMap((build) => {

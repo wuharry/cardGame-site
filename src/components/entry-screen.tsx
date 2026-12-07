@@ -33,7 +33,7 @@ export function EntryScreen() {
         <div className="hero-showcase">
           <div className="hero-showcase-heading"><span className="overline">2DHD TCG</span></div>
           <a className="hero-game-preview" href="#arenas" aria-label="查看最新遊戲畫面">
-            <Image src={mediaUrl("/media/screens/hero-battlefield.webp")} alt="遊戲畫面"
+            <Image src={mediaUrl("/media/screens/hero-battlefield.webp")} alt="紙鴉牌對戰畫面：森林場景，雙方從者分前後排站位，下方是六張手牌"
               width={1920} height={1080} sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1400px) 54vw, 720px" loading="eager" />
             <span>查看畫面 <span aria-hidden="true">↗</span></span>
           </a>

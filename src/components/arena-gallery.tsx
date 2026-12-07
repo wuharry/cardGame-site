@@ -20,7 +20,7 @@ export function ArenaGallery() {
           </button>
         ))}</div>
         <figure id="arena-preview"><div className="arena-preview-image"><ScreenshotViewer key={arena.en} source={arena.image}
-          alt="遊戲畫面" caption={`${arena.zh}場景。實際顯示效果可能因平台與畫質設定而異。`}
+          alt={`${arena.zh}場景的對戰畫面`} caption={`${arena.zh}場景。實際顯示效果可能因平台與畫質設定而異。`}
           sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 64px), (max-width: 1296px) calc(100vw - 96px), 1200px" /></div>
           <figcaption aria-live="polite"><div><strong>{arena.zh}</strong><span>{arena.note}</span></div><small>實際顯示效果可能因平台與畫質設定而異。</small></figcaption></figure>
       </div>

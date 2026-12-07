@@ -13,7 +13,7 @@ const check = (ok, label) => { assert.ok(ok, label); checks++; console.log("PASS
 const meta = (html, key) => [...html.matchAll(/<meta\s[^>]*>/g)].map(m => m[0])
   .find(tag => tag.includes(`name="${key}"`) || tag.includes(`property="${key}"`))?.match(/content="([^"]*)"/)?.[1];
 const canonical = html => html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/)?.[1];
-const paths = ["/", "/guide", "/news", "/credits", "/install/android"];
+const paths = ["/", "/guide", "/news", "/credits", "/install/android", "/privacy", "/account/delete"];
 let home;
 for (const path of paths) {
   const r = await fetch(base + path); const html = await r.text();

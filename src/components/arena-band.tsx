@@ -31,7 +31,7 @@ export function ArenaBand() {
             <div className="relative aspect-[16/10] md:aspect-[4/3]">
               <Image
                 src={mediaUrl(arena.image)}
-                alt="遊戲畫面"
+                alt={`${arena.zh}場景的對戰畫面`}
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover"
