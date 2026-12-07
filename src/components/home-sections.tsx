@@ -58,8 +58,8 @@ export function GameIntroduction() {
       <div className="content-width">
         <header id="flow" className="section-heading centered">
           <p className="overline">GAMEPLAY</p>
-          <h2>不只算費用換怪，還能蓋牌設局、翻牌逆轉</h2>
-          <p>想做出經典卡牌對決那種先佈局騙招、等對手打過來再翻牌反殺的過癮感。結合前後排站位、場地效果、裝備強化與各職業專屬機制，每一局都有讀牌與算計的空間。</p>
+          <h2>蓋一張牌，等對手自己打過來</h2>
+          <p>想做出經典卡牌對決那種先佈局騙招、等對手打過來再翻牌反殺的過癮感。</p>
         </header>
         <div id="lanes" className="battle-feature">
           <figure className="battle-image"><div className="battle-screenshot"><ScreenshotViewer source="/media/screens/hero-battlefield.webp" alt="遊戲畫面"
@@ -67,8 +67,8 @@ export function GameIntroduction() {
           <div className="battle-copy">
             <span className="chapter-number" aria-hidden="true">01</span>
             <p className="overline">POSITIONING</p>
-            <h3>站位會影響戰術布局，<br />就跟出哪張牌一樣</h3>
-            <p>近距離交戰的從者適合放在前排，保護後排遠距離攻擊的從者。攻擊時也不一定要打正前方，可以跨過去攻擊其他路線的敵人。</p>
+            <h3>站位會影響布局，<br />跟出哪張牌一樣重要</h3>
+            <p>前排還在，同一路的後排就不會被普攻點到。攻擊也不用打正前方，第 1 路的騎士可以直接去打第 3 路的石像鬼哨兵。</p>
             <Link className="text-link arrow-relay-link" href="/guide#lanes" prefetch={false}>查看盤面圖解 <ArrowRelay /></Link>
           </div>
         </div>

@@ -63,7 +63,7 @@ const KNIGHT_POSITION: LanePosition = { side: "player", row: "front", lane: 0 };
 export const LANE_STEPS: LaneStep[] = [
   {
     id: "field", index: "01", tag: "場地配置", heading: "四條路線，每路分前後兩排",
-    summary: "雙方各有 4 條路線 × 前後 2 排（每側 8 格）。前排負責阻擋攻擊，後排可在掩護下維持效果或使用遠程技能。",
+    summary: "雙方各有 4 條路線 × 前後 2 排（每側 8 格）。前排負責阻擋攻擊，後排躲在後面放遠程技能。",
     playerFront: EMPTY, playerBack: EMPTY, enemyFront: EMPTY, enemyBack: EMPTY,
     attacker: null, target: null, guardian: null, blocked: false, hitHero: false,
     notice: "雙方場地各有四條路線、前後兩排。", enemyHp: 20,
@@ -259,9 +259,9 @@ export interface Arena {
 }
 
 export const ARENAS: Arena[] = [
-  { zh: "森林", en: "Forest", note: "溪流穿過河床，兩側連接草坡、岩台與樹叢。", image: "/media/screens/arena-forest.webp" },
-  { zh: "洞窟", en: "Caverns", note: "地底鐘乳石與發光蕈菇地形，分出高低岩台。", image: "/media/screens/arena-caverns.webp" },
-  { zh: "冰原", en: "Frostlands", note: "結冰河面與覆雪松林，兩側圍繞雪堤與冰岩。", image: "/media/screens/arena-frostlands.webp" },
+  { zh: "森林", en: "Forest", note: "一條溪從中間流過。", image: "/media/screens/arena-forest.webp" },
+  { zh: "洞窟", en: "Caverns", note: "鐘乳石和會發光的蕈菇。", image: "/media/screens/arena-caverns.webp" },
+  { zh: "冰原", en: "Frostlands", note: "河面結冰，兩岸是積雪的松林。", image: "/media/screens/arena-frostlands.webp" },
 ];
 
 export const ROSTER = [

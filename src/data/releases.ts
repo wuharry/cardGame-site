@@ -274,10 +274,10 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   "title": "R32",
   "changes": [
     "Windows／macOS／Linux／Android：2026.12.02-R32。",
-    "BUILD／最低線上 BUILD：2026120201；protocol：39；Godot：4.7.2。R31 無法與 R32 連線對戰。",
+    "R31 不能跟 R32 連線，兩邊都要更新。",
     "調整 85 張卡的數值與效果；不滅改為留下 0/1 骷髏堆，下回合復活；後期補牌改為自己第 7 回合起、手牌少時才抽 2 張。",
     "重建三個戰場場景並加入新的卡牌音效；可用密碼登入及設定密碼；AI 會把遠程從者放在後排。",
-    "已知限制：Windows 成品實際對局、macOS／Linux 原生、Android 真機、真人完整外網對局及持續效能尚未完成實機驗收。"
+    "還沒在 Mac、Linux、Android 實機上完整打過一局，遇到問題請回報。"
   ]
 },
 {

@@ -21,7 +21,7 @@ export function EntryScreen() {
           <h1 id="hero-title">紙鴉牌</h1>
           <div className="hero-rule" aria-hidden="true"><span>✦</span></div>
           <h2>有前後排站位與回合外反制的<br />1 對 1 卡牌對戰遊戲</h2>
-          <p className="hero-description">不同職業各有專屬機制，能幫從者穿裝備、蓋陷阱、展開場地效果。<br className="desktop-break" />先打電腦練熟牌組，再跟朋友連線對決。</p>
+          <p className="hero-description">幫從者穿裝備、在牠底下蓋陷阱、放結界改場地。<br className="desktop-break" />先打電腦，再跟朋友連線。</p>
           <div className="hero-actions">
             {available.length ? <DownloadLink className="codex-button download-shine-button">下載試玩 <span aria-hidden="true">↓</span><DownloadShine /></DownloadLink>
               : <button type="button" disabled className="codex-button">{paused ? buildStatusText(paused) : "版本準備中"}</button>}
@@ -53,7 +53,7 @@ export function EntryScreen() {
       </div>
       <div className="world-facts">
         <div><span>8 格槽位<small>前後兩排站位配置</small></span></div>
-        <div><span>職業區分<small>不同職業各有專屬機制</small></span></div>
+        <div><span>職業流派<small>死靈・鍊金・占星・幻術・骰術</small></span></div>
         <div><span>{GAME_FACTS.cards} 張卡牌<small>構築自己的四十五張</small></span></div>
         <div><span>6 種卡牌類型<small>從者・法術・靈裝・伏印・結界</small></span></div>
         <div><span>多種不同場景<small>像素角色與立體地形</small></span></div>
