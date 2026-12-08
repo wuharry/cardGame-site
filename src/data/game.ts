@@ -2,7 +2,7 @@
 export const GAME_FACTS = {
   nameZh: "紙鴉牌",
   nameEn: "Deckmarch",
-  version: "2026.12.02-R32",
+  version: "2026.12.03-R33",
   engine: "Godot 4.7.2",
   lanes: 4,
   heroHp: 20,
@@ -11,7 +11,7 @@ export const GAME_FACTS = {
   cards: 244,
   tokens: 23,
   aiPresets: 19,
-  protocol: 39,
+  protocol: 40,
 } as const;
 
 export interface LaneUnit {
