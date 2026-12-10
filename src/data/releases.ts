@@ -266,6 +266,15 @@ export interface ReleaseNote {
   changes: string[];
 }
 
+/**
+ * 首頁消息卡的一句摘要：跳過前兩行（平台版本、能否互連），也不拿「還沒在…實機上…」
+ * 這類驗收說明當重點；全文照樣留在 /news。字型子集（scripts/prepare-site-font.mjs）用同一個函式取字。
+ */
+export function newsSummary(note: ReleaseNote): string {
+  return note.changes.slice(2).find((line) => !line.includes("實機"))
+    ?? note.changes[0] ?? "查看各平台下載與本次更新內容。";
+}
+
 /** 依目前程式與版本化驗收整理；歷史開發更新不代表另有可下載的執行檔。 */
 export const RELEASE_NOTES: ReleaseNote[] = [
 {

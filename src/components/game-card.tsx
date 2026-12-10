@@ -1,99 +1,38 @@
 import Image from "next/image";
-import { mediaUrl } from "@/data/media";
+import { mediaDimensions, mediaUrl } from "@/data/media";
+
+const CARD_BACK = "/media/guide/card-back.webp";
 
 /**
- * 一張實體卡。比例、卡圖窗、費用菱形、攻血四角都照遊戲裡的卡面來。
+ * 一張實體卡：遊戲 Card 場景實際算繪的卡面（scripts/capture-guide-media.gd 擷取）。
+ * 卡名、費用、攻血、卡型章都在圖裡，網站不再用 CSS 另畫一份。
  * 這是全站唯一的「卡片」元件——其他區塊不准長成卡片的樣子。
  */
 export function GameCard({
-  art,
+  face,
   alt,
-  name,
-  cost,
-  atk,
-  hp,
-  stamp,
   faceDown = false,
   className = "",
   sizes = "(max-width: 1024px) 60vw, 320px",
 }: {
-  art?: string;
+  /** /media/guide/ 底下的卡面；faceDown 時改用遊戲預設卡背。 */
+  face?: string;
   alt?: string;
-  name?: string;
-  cost?: number;
-  atk?: number;
-  hp?: number;
-  /** 非從者卡的卡型印章 */
-  stamp?: string;
   faceDown?: boolean;
   className?: string;
   sizes?: string;
 }) {
-  if (faceDown) {
-    return (
-      <div
-        className={`card-frame rest-on-table relative aspect-[5/7] overflow-hidden bg-panel-hi ${className}`}
-      >
-        {/* 卡背：同心細框，中央一枚封印。沒有圖案就不要用漸層填空。 */}
-        <div className="absolute inset-3 border border-brass-dim/60" />
-        <div className="absolute inset-6 border border-brass-dim/30" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="block h-9 w-9 rotate-45 border border-brass-dim bg-ink" />
-        </div>
-      </div>
-    );
-  }
-
+  const source = faceDown || !face ? CARD_BACK : face;
+  const { width, height } = mediaDimensions(source);
   return (
-    <figure
-      className={`card-frame rest-on-table relative flex aspect-[5/7] flex-col overflow-hidden ${className}`}
-    >
-      <div className="relative m-[5px] mb-0 flex-1 overflow-hidden border border-rule-soft bg-ink">
-        {art && (
-          <Image src={mediaUrl(art)} alt={alt ?? ""} fill sizes={sizes} className="object-cover" />
-        )}
-      </div>
-
-      <figcaption className="px-[7px] pt-1.5 pb-2">
-        <p
-          className="truncate text-center text-[0.8rem] leading-tight text-parchment font-serif"
-        >
-          {name}
-        </p>
-        {stamp && (
-          <p
-            className="mt-1 text-center text-[0.6rem] tracking-[0.22em] text-faint uppercase font-hud"
-          >
-            {stamp}
-          </p>
-        )}
-      </figcaption>
-
-      {typeof cost === "number" && (
-        <span className="absolute top-2 left-2 flex h-6 w-6 rotate-45 items-center justify-center border border-brass-dim bg-ink">
-          <span
-            className="-rotate-45 text-[0.72rem] tabular-nums text-brass-hi font-hud"
-          >
-            {cost}
-          </span>
-        </span>
-      )}
-
-      {typeof atk === "number" && (
-        <span
-          className="absolute bottom-1.5 left-2 text-sm tabular-nums text-brass-hi font-hud"
-        >
-          {atk}
-        </span>
-      )}
-      {typeof hp === "number" && (
-        <span
-          className="absolute right-2 bottom-1.5 text-sm tabular-nums text-crimson-hi font-hud"
-        >
-          {hp}
-        </span>
-      )}
-    </figure>
+    <Image
+      src={mediaUrl(source)}
+      alt={faceDown ? "" : (alt ?? "")}
+      width={width}
+      height={height}
+      sizes={sizes}
+      className={`block h-auto w-full drop-shadow-[5px_8px_0_rgb(0_0_0/0.45)] ${className}`}
+    />
   );
 }
 

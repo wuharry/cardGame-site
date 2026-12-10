@@ -2,28 +2,30 @@
 
 /* ============================================================
    紙鴉牌 — Design System
-   來源：遊戲本身。主選單是暗色城鎮 + 羊皮紙色明體文字選單，
+   來源：遊戲本身。主選單是夜色天文台 + 紙白明體文字選單，
    卡框是黃銅金屬，伏印警戒是暗紅脈動。網站直接沿用這套語言。
+   色票與首頁 marketing.css 的 --night／--paper／--gold 是同一套；
+   改其中一邊時兩邊一起改，指南、下載區和首頁才不會變成兩種顏色。
    ============================================================ */
 
 @theme {
-  /* --- 地：暖調暗木／石板，不是純黑 --------------------------- */
-  --color-ink: #0d0b09;
-  --color-board: #15120e;
-  --color-panel: #1c1813;
-  --color-panel-hi: #241f18;
-  --color-rule: #382f22;
-  --color-rule-soft: #262019;
+  /* --- 地：夜色藍黑，不是純黑 --------------------------------- */
+  --color-ink: #0a1015;
+  --color-board: #0d151a;
+  --color-panel: #10191e;
+  --color-panel-hi: #17232a;
+  --color-rule: rgb(211 181 122 / 26%);
+  --color-rule-soft: rgb(211 181 122 / 13%);
 
-  /* --- 字：羊皮紙，不是白 ------------------------------------ */
-  --color-parchment: #e8dec8;
-  --color-quill: #ab9f88;
-  --color-faint: #766b5c;
+  /* --- 字：紙白，不是白 -------------------------------------- */
+  --color-parchment: #f0eadc;
+  --color-quill: #aab3b5;
+  --color-faint: #808b8e;
 
   /* --- 主色：暗金／黃銅（卡框、魔力、我方陣線） --------------- */
-  --color-brass: #c8a23c;
-  --color-brass-hi: #e8cd77;
-  --color-brass-dim: #6b5720;
+  --color-brass: #d3b57a;
+  --color-brass-hi: #f0d8a3;
+  --color-brass-dim: #8c7650;
 
   /* --- 輔助色：暗紅（伏印警戒、攻擊、危險） ------------------- */
   --color-crimson: #b0362b;
@@ -113,40 +115,14 @@
     background-color: var(--color-panel);
     border: 1px solid var(--color-rule);
     box-shadow:
-      inset 0 1px 0 rgb(232 222 200 / 0.07),
+      inset 0 1px 0 rgb(240 234 220 / 0.07),
       inset 0 -1px 0 rgb(0 0 0 / 0.5);
   }
 
   .plate-deep {
     background-color: var(--color-board);
     border: 1px solid var(--color-rule-soft);
-    box-shadow: inset 0 1px 0 rgb(232 222 200 / 0.04);
-  }
-
-  /* 卡框：外框＋內線的雙線，像實體卡的印刷邊。 */
-  .card-frame {
-    border: 1px solid var(--color-rule);
-    outline: 1px solid rgb(13 11 9 / 0.9);
-    outline-offset: -4px;
-    border-radius: var(--radius-card);
-    background-color: var(--color-panel);
-  }
-
-  /* 切角金屬牌。用 clip-path 而非圓角，維持硬質感。 */
-  .notch {
-    clip-path: polygon(
-      10px 0,
-      100% 0,
-      100% calc(100% - 10px),
-      calc(100% - 10px) 100%,
-      0 100%,
-      0 10px
-    );
-  }
-
-  /* 實體卡落在桌上的硬投影：位移大、模糊小。 */
-  .rest-on-table {
-    box-shadow: 5px 8px 0 rgb(0 0 0 / 0.45);
+    box-shadow: inset 0 1px 0 rgb(240 234 220 / 0.04);
   }
 
   /* 主選單那條髮絲線——歧路旅人式選單的骨架。 */
@@ -181,7 +157,7 @@
     background: radial-gradient(
       120% 90% at 50% 42%,
       transparent 30%,
-      rgb(13 11 9 / 0.55) 72%,
+      rgb(10 16 21 / 0.55) 72%,
       var(--color-ink) 100%
     );
   }
@@ -235,23 +211,6 @@
      動作 —— 每一個都對應一條遊戲規則
      ============================================================ */
 
-  /* 伏印警戒：埋設後我方整排卡槽紅色脈動（§7 宿主制） */
-  @keyframes ward-alert {
-    0%,
-    100% {
-      border-color: var(--color-crimson-dim);
-      background-color: rgb(176 54 43 / 0.05);
-    }
-    50% {
-      border-color: var(--color-crimson);
-      background-color: rgb(176 54 43 / 0.16);
-    }
-  }
-
-  .ward-alert {
-    animation: ward-alert 1.9s ease-in-out infinite;
-  }
-
   /* 卡牌出手：從手牌抬起、落到卡槽 */
   @keyframes card-play {
     from {
@@ -272,7 +231,6 @@
     html {
       scroll-behavior: auto;
     }
-    .ward-alert,
     .animate-card-play {
       animation: none !important;
     }
@@ -280,27 +238,6 @@
     *::before,
     *::after {
       transition-duration: 0.01ms !important;
-    }
-  }
-
-  /* 魔力成長：每秒一階填滿十格再歸零。示範規則，不是裝飾。 */
-  @keyframes mana-fill {
-    from {
-      width: 0%;
-    }
-    to {
-      width: 100%;
-    }
-  }
-
-  .animate-mana-fill {
-    animation: mana-fill 10s steps(10, end) infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .animate-mana-fill {
-      animation: none !important;
-      width: 60%;
     }
   }
 }

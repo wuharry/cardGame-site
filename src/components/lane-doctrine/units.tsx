@@ -11,7 +11,7 @@ const CELL_BOX = "relative h-15 min-w-0 overflow-hidden sm:h-20 md:h-20 lg:h-24"
 
 const ROLE_STYLE: Record<Exclude<CellRole, "idle">, { frame: string; badge: string; label: string; marker: string }> = {
   attacker: {
-    frame: "border-brass ring-2 ring-brass/40 shadow-[0_0_12px_rgba(200,162,60,0.5)] z-20",
+    frame: "border-brass ring-2 ring-brass/40 shadow-[0_0_12px_rgba(211,181,122,0.5)] z-20",
     badge: "bg-brass text-ink",
     label: "攻擊方",
     marker: "attacker",

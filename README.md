@@ -6,19 +6,21 @@
 
 網站只放介紹、下載資料與 WebP 預覽。大型遊戲 ZIP／APK 放公開 GitHub Releases，勿加入 `public/`。網站卡圖與原生場景截圖的實際來源及擷取版本，保存在 `public/media/import-manifest.json`；改下載 UI 不會更新圖片或宣稱重拍。
 
-### 2026-10-28 官網圖片同步
+### 2026-12-10 官網圖片同步
 
-主選單、首頁戰場、森林／洞窟／冰原與封面背景已同步 R19 發布來源 `44784e3c9eea18b20ff2fdd0831c95d54882fe01`。擷取日期為 2026-10-28，平台 macOS／Forward+、1920×1080；戰場使用六名從者與六張手牌的展示配置，沒有當成真人自然對局或 Android 驗收。來源程式與卡牌資料使用發布 commit，圖片沿用本機對應素材；不混入遊戲工作目錄尚未提交的 UI 與卡牌修改。
+主選單、首頁戰場、森林／洞窟／冰原與城鎮背景已同步 `2026.12.10-R35`，來源 commit `f9a56a181f443196b979251188c9213879be667e`（與 R35 發布 commit `22fbb3c87` 之間沒有 `src`／`scenes`／`data`／`assets`／`project.godot` 改動）。擷取日期 2026-12-10，平台 Windows／Forward+、1920×1080；戰場使用六名從者與六張手牌的展示配置，不是真人自然對局，也不是 Android 驗收。
+
+`/guide` 的卡面、卡背、骰子與手牌魔力表也改成同一來源的實機算圖，放在 `public/media/guide/`：卡面與卡背沿用 `tools/export_card_faces.gd` 的燈光與正交鏡頭；骰子由遊戲的 `dice_roll_presenter.gd` 停在 6 點；手牌魔力表從同一張 hero-battlefield 裁出，未後製。分享圖 `public/og/home.jpg` 由新的 hero-battlefield 縮到 1200×675、從上方第 22 px 起裁 630 高，`src/data/seo.ts` 的 `SHARE_IMAGE` 版本碼跟著更新。
 
 首頁優先展示實機畫面；戰場圖集提供縮圖選擇、可用鍵盤與 Escape 操作的原生放大視窗，以及原圖入口。一般頁面仍使用 Next/Image 的響應式尺寸與延後載入，放大圖只在開啟時載入。截圖說明與分享圖尺寸讀取素材清單，不再硬寫舊版名稱；此次不變更下載版本、附件、校驗碼或平台狀態。
 
-之後先在隔離 Godot 專案使用 `scripts/capture-game-media.gd`（外部 `--script` 路徑）產出六張 PNG 與 `capture-manifest.json`，再同步：
+之後在隔離 Godot 專案分別執行 `scripts/capture-game-media.gd`（六張場景 PNG）與 `scripts/capture-guide-media.gd`（八張指南 PNG），兩者都用外部 `--script` 路徑，參數為 `<輸出目錄> <來源 commit> <擷取日期>`，各自寫出清單；再一起同步：
 
 ```bash
-node scripts/import-assets.mjs <game-path> --screens-dir <capture-directory>
+node scripts/import-assets.mjs <game-path> --screens-dir <screens-capture-directory> --guide-dir <guide-capture-directory>
 ```
 
-擷取工具使用背景 SubViewport、暫存帳戶與關閉的匿名回報，並拒絕非 `CodexUiChecks/` 的使用者資料目錄；隔離專案的 `application/config/version` 應先透過 Godot API 對齊 `ReleaseInfo.VERSION`。卡圖匯入同時支援舊 `art = ExtResource(...)` 與新版 `deferred_art_path`。普通匯入或 `--cards-only` 會保留已部署場景圖及其來源清單，不再從寫死的舊 QA 圖回填。圖片網址沿用內容雜湊，更新後 Next/image 與瀏覽器會取得新圖。
+擷取工具使用背景 SubViewport、暫存帳戶與關閉的匿名回報，拒絕 headless 與非 `CodexUiChecks/` 的使用者資料目錄；隔離專案的 `application/config/version` 應先透過 Godot API 對齊 `ReleaseInfo.VERSION`。匯入會核對兩份清單的版本、commit、日期與張數。卡圖匯入同時支援舊 `art = ExtResource(...)` 與新版 `deferred_art_path`。普通匯入或 `--cards-only` 會保留已部署的場景圖、指南圖及其來源清單，不再從寫死的舊 QA 圖回填。圖片網址沿用內容雜湊，更新後 Next/image 與瀏覽器會取得新圖。
 
 ---
 
@@ -221,7 +223,7 @@ node scripts/shoot.mjs          out/                 # 含四路戰場的逐步�
 
 ### 維護位置
 
-- `src/app/marketing.css`：官網首頁、導覽、頁尾與新子頁標題。樣式以公開網站 class 限定；保留 `globals.css` 的原規則圖解與後台基底。
+- `src/app/marketing.css`：官網首頁、導覽、頁尾與新子頁標題。樣式以公開網站 class 限定；保留 `globals.css` 的原規則圖解與後台基底。兩份檔案共用同一套夜色天文台配色（2026-12-10 起），改其中一邊的色票要同步另一邊。
 - `EntryScreen`、`home-sections.tsx`：Server Components，組合既有遊戲和版本資料。
 - `SiteHeader`、`CardDiscovery`、`ArenaGallery`：分別管理手機選單、卡型、戰場的切換；指南沿用原本的互動元件。
 - `src/data/site.ts`：公開 Google 試玩表單連結。頁面只提供連結，不另蒐集回饋或登入資料。

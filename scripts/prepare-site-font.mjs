@@ -18,11 +18,11 @@ const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(i + 32)).
 // The hero button and news notice also render release data. Take every
 // buildStatusText label plus the current hotfix notes and top 3 news summaries.
 const { loadTsModule } = await import("./lib/load-ts-module.mjs");
-const { BUILDS, RELEASE_NOTES } = await loadTsModule(new URL("../src/data/releases.ts", import.meta.url));
+const { BUILDS, RELEASE_NOTES, newsSummary } = await loadTsModule(new URL("../src/data/releases.ts", import.meta.url));
 const releases = await readFile("src/data/releases.ts", "utf8");
 const statusLabels = releases.match(/export function buildStatusText[\s\S]*?\r?\n\}\r?\n/)?.[0];
 if (!statusLabels) throw new Error("buildStatusText not found; update the first-screen glyph source");
-const topNews = RELEASE_NOTES.slice(0, 3).map(note => `${note.version}${note.date}${note.changes[2] ?? note.changes[0] ?? ""}`).join("");
+const topNews = RELEASE_NOTES.slice(0, 3).map(note => `${note.version}${note.date}${newsSummary(note)}`).join("");
 const priorityText = await readFile("src/components/entry-screen.tsx", "utf8")
   + await readFile("src/components/site-header.tsx", "utf8")
   + (await readFile("src/components/home-sections.tsx", "utf8")).split("export function GameIntroduction")[0]

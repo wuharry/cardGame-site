@@ -16,12 +16,13 @@ export function CollectionPanel() {
           </p>
         </header>
 
-        {/* Current availability and preserved historical settlement rules. */}
-        <div className="plate notch mt-12 border-2 border-brass bg-panel p-6 sm:p-8 md:p-10 shadow-[0_0_24px_rgba(200,162,60,0.15)]">
+        {/* Current availability and preserved historical settlement rules.
+            暫停中的功能用一般面板，不用金框或光暈搶走整頁的焦點。 */}
+        <div className="plate mt-12 p-6 sm:p-8 md:p-10">
           <div className="flex flex-col gap-4 border-b border-rule pb-6 md:flex-row md:items-center md:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="border border-brass bg-brass/20 px-2 py-0.5 text-[0.68rem] font-bold text-brass-hi font-hud">
+                <span className="border border-rule px-2 py-0.5 text-[0.68rem] font-bold text-quill font-hud">
                   奪牌暫停 · ANTE PAUSED
                 </span>
               </div>

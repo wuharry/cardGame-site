@@ -59,7 +59,7 @@ export function GameModes() {
         </ul>
 
         {/* 連線規格：只列事實，不吹功能 */}
-        <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-3 border-t border-rule-soft pt-6 sm:grid-cols-4">
+        <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-3 border-t border-rule-soft pt-6 sm:grid-cols-3">
           {NETWORK_NOTES.map((note) => (
             <div key={note.label}>
               <dt className="hud-label">{note.label}</dt>

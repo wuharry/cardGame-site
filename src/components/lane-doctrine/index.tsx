@@ -72,7 +72,7 @@ export function LaneDoctrine() {
                     onClick={() => setIs3DView((v) => !v)}
                     className={`press-button border px-2 py-0.5 text-[0.62rem] transition-colors cursor-pointer ${
                       is3DView
-                        ? "border-brass bg-brass text-ink font-bold shadow-[0_0_8px_rgba(200,162,60,0.4)]"
+                        ? "border-brass bg-brass text-ink font-bold shadow-[0_0_8px_rgba(211,181,122,0.4)]"
                         : "border-rule text-quill hover:border-brass-dim hover:text-parchment"
                     } font-hud`}
                     title="切換盤面視角"

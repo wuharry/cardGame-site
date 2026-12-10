@@ -134,6 +134,8 @@ export interface CardType {
   timing: string;
   art: string;
   artAlt: string;
+  /** 遊戲 Card 場景實際算繪的完整卡面（scripts/capture-guide-media.gd）。 */
+  face: string;
 }
 
 export const CARD_TYPES: CardType[] = [
@@ -141,31 +143,37 @@ export const CARD_TYPES: CardType[] = [
     id: "minion", zh: "從者", en: "Minion",
     rule: "派上場戰鬥的單位，有攻擊力與生命值，能放前排阻擋或放後排輸出。",
     timing: "主要階段召喚", art: "/media/cards/knight.webp", artAlt: "騎士",
+    face: "/media/guide/face-knight.webp",
   },
   {
     id: "arcana", zh: "秘術", en: "Arcana",
     rule: "在自己回合施放的主動法術，結算完效果後送入墓地。",
     timing: "自己的主要階段", art: "/media/cards/arcana_fireblast.webp", artAlt: "火焰爆裂",
+    face: "/media/guide/face-arcana_fireblast.webp",
   },
   {
     id: "quick", zh: "瞬咒", en: "Quick",
     rule: "留魔力在對手回合用的反應法術。對手施放秘術時可手動選擇是否反制；對應攻擊、召喚等事件的瞬咒則會在首次符合條件時自動發動。",
     timing: "守方 · 符合條件的反制時機", art: "/media/cards/quick_void_rebuke.webp", artAlt: "虛空反噬",
+    face: "/media/guide/face-quick_void_rebuke.webp",
   },
   {
     id: "equip", zh: "靈裝", en: "Equip",
     rule: "裝在我方從者身上的武器或防具，持續提升攻血或賦予額外能力。",
     timing: "主要階段裝備", art: "/media/cards/equip_mithril_plate.webp", artAlt: "秘銀胸鎧",
+    face: "/media/guide/face-equip_mithril_plate.webp",
   },
   {
     id: "ward", zh: "伏印", en: "Ward",
     rule: "蓋在我方從者底下的陷阱牌，不額外佔格子，對手看不見內容，踩到條件才觸發。",
     timing: "主要階段覆蓋 · 符合條件時觸發", art: "/media/cards/ward_thorn_sigil.webp", artAlt: "荊棘伏印",
+    face: "/media/guide/face-ward_thorn_sigil.webp",
   },
   {
     id: "domain", zh: "結界", en: "Domain",
     rule: "放在場上的環境卡，依職業種族與牌面效果持續提供場地支援。",
     timing: "主要階段配置 · 持續生效", art: "/media/cards/domain_fairy_forest.webp", artAlt: "妖精之森",
+    face: "/media/guide/face-domain_fairy_forest.webp",
   },
 ];
 
@@ -246,7 +254,6 @@ export const GAME_MODES: GameMode[] = [
 
 export const NETWORK_NOTES = [
   { label: "Protocol", value: `${GAME_FACTS.protocol} · 雙方需相容版本` },
-  { label: "LAN", value: "ENet · UDP 8910" },
   { label: "Online", value: "專用伺服器主持" },
   { label: "On disconnect", value: "斷線結束該局" },
 ];

@@ -214,7 +214,6 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .marketing-home #download .section-title { color: var(--paper); letter-spacing: .08em; font-weight: 500; }
 .marketing-home #download .plate { background: #142129; border-color: #526060; box-shadow: none; }
 .marketing-home #download .plate:target { outline: 2px solid var(--gold); outline-offset: 4px; }
-.marketing-home #download .notch { clip-path: none; }
 .marketing-home #download :is(.border-rule, .border-rule-soft, .border-brass-dim) { border-color: rgb(211 181 122 / 25%); }
 .marketing-home #download .bg-brass { background: var(--gold); border-color: var(--gold); }
 .marketing-home #download .bg-brass:hover { background: var(--gold-light); }

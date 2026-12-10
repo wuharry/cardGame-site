@@ -1,12 +1,18 @@
-import { ACTION_RULES, GAME_FACTS, RESOURCE_RULES, type SystemRule } from "@/data/game";
-import { PixelDice } from "./pixel-dice";
+import Image from "next/image";
+import { ACTION_RULES, RESOURCE_RULES, type SystemRule } from "@/data/game";
+import { mediaDimensions, mediaUrl } from "@/data/media";
+
+const HUD = "/media/guide/hud-hand-mana.webp";
+const DICE = "/media/guide/dice-six.webp";
 
 /**
  * Section 04 — 規則帳。
- * 版面照遊戲 HUD 排：上面是回合與魔力，中間兩欄是規則書內文，
- * 下面把「手牌上限 8」畫成真的八個槽位，並提供官方 3D 像素骰子互動體驗。
+ * 上面是實機對戰畫面的手牌與魔力表，中間兩欄是規則書內文，
+ * 下面是對戰骰盤停在六點的實機畫面。圖都從遊戲擷取，網站不另畫 HUD。
  */
 export function SystemsPanel() {
+  const hud = mediaDimensions(HUD);
+  const dice = mediaDimensions(DICE);
   return (
     <section id="systems" className="border-t border-rule-soft bg-board">
       <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
@@ -17,25 +23,22 @@ export function SystemsPanel() {
           </h2>
         </header>
 
-        <div className="plate notch mt-12 md:mt-14">
-          {/* --- HUD 上緣：回合與魔力 ---------------------------------- */}
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-b border-rule px-5 py-4 md:px-8">
-            <div className="flex items-baseline gap-3">
-              <span className="hud-label">Turn</span>
-              <span className="hud-value text-xl">06</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="hud-label">Mana</span>
-              <ManaTrack />
-            </div>
-
-            <p
-              className="ml-auto text-[0.78rem] text-quill font-serif"
-            >
-              每回合 +1 並回滿，沒用完的不留到下回合。
-            </p>
-          </div>
+        <div className="plate mt-12 md:mt-14">
+          {/* --- 實機 HUD：手牌、魔力表與結束回合鈕 -------------------- */}
+          <figure className="border-b border-rule">
+            <Image
+              src={mediaUrl(HUD)}
+              alt="對戰畫面：下方六張手牌，右側魔力表與結束回合鈕"
+              width={hud.width}
+              height={hud.height}
+              sizes="(max-width: 1152px) calc(100vw - 42px), 1110px"
+              className="block h-auto w-full"
+            />
+            <figcaption className="flex flex-wrap gap-x-8 gap-y-1 px-5 py-4 text-[0.78rem] text-quill font-serif md:px-8">
+              <span>每回合 +1 並回滿，沒用完的不留到下回合。</span>
+              <span>滿手時抽到的第 9 張直接入墓。</span>
+            </figcaption>
+          </figure>
 
           {/* --- 規則書內文：兩欄帳 ------------------------------------ */}
           <div className="grid md:grid-cols-2">
@@ -44,66 +47,32 @@ export function SystemsPanel() {
               <RuleColumn title="資源" en="Resources" rules={RESOURCE_RULES} />
             </div>
           </div>
+        </div>
 
-          {/* --- HUD 下緣：手牌上限 8 ---------------------------------- */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule px-5 py-4 md:px-8">
-            <span className="hud-label">Hand</span>
-            <div className="flex items-end gap-1.5">
-              {Array.from({ length: GAME_FACTS.handLimit }, (_, i) => (
-                <span key={i} className="block h-8 w-5 rounded-card border border-brass-dim bg-panel-hi sm:h-10 sm:w-7" />
-              ))}
-              <span className="mx-1 self-center text-faint">|</span>
-              <span className="relative block h-8 w-5 rounded-card border border-crimson-dim bg-crimson-dim/20 sm:h-10 sm:w-7">
-                <span className="absolute inset-0 flex items-center justify-center text-crimson-hi">
-                  ✕
-                </span>
+        {/* --- 骰術：對戰骰盤實機畫面 --------------------------------- */}
+        <figure className="plate mt-8 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
+          <Image
+            src={mediaUrl(DICE)}
+            alt="對戰骰盤上停在六點的骰子"
+            width={dice.width}
+            height={dice.height}
+            sizes="(max-width: 640px) calc(100vw - 74px), 288px"
+            className="block h-auto w-full sm:w-72"
+          />
+          <figcaption>
+            <div className="flex items-center gap-2">
+              <span className="hud-label text-[0.62rem] text-brass">六面骰判定</span>
+              <span className="border border-brass px-1.5 text-[0.62rem] font-bold text-brass-hi">
+                6 點爆擊
               </span>
             </div>
-            <p
-              className="text-[0.78rem] text-quill font-serif"
-            >
-              滿手時抽到的第 9 張直接入墓。
+            <p className="mt-1 text-[0.74rem] text-faint">
+              骰術流派卡牌可進行擲骰、改骰，擲出 6 點時觸發卡面爆擊效果。
             </p>
-          </div>
-        </div>
-
-        {/* 3D 像素骰子互動區 */}
-        <div className="mt-8">
-          <PixelDice />
-        </div>
+          </figcaption>
+        </figure>
       </div>
     </section>
-  );
-}
-
-/** 十顆魔力菱形，以每秒一階的節奏填滿再歸零：示範「每回合 +1、上限 10」。 */
-function ManaTrack() {
-  const pips = Array.from({ length: GAME_FACTS.manaCap });
-  return (
-    <span className="relative flex" aria-label={`魔力上限 ${GAME_FACTS.manaCap}`}>
-      <span className="flex gap-1">
-        {pips.map((_, i) => (
-          <ManaPip key={i} lit={false} />
-        ))}
-      </span>
-      <span className="animate-mana-fill absolute inset-y-0 left-0 overflow-hidden">
-        <span className="flex gap-1">
-          {pips.map((_, i) => (
-            <ManaPip key={i} lit />
-          ))}
-        </span>
-      </span>
-    </span>
-  );
-}
-
-function ManaPip({ lit }: { lit: boolean }) {
-  return (
-    <span
-      className={`block h-2.5 w-2.5 shrink-0 rotate-45 border ${
-        lit ? "border-brass-hi bg-brass" : "border-brass-dim/70 bg-transparent"
-      }`}
-    />
   );
 }
 

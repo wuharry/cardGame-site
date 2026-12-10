@@ -10,7 +10,7 @@ export interface Trajectory {
   viewBox: { w: number; h: number };
 }
 
-const GOLD = "#e8cd77";
+const GOLD = "#f0d8a3";
 const RED = "#dc5e4e";
 const NO_TRAJECTORY: Trajectory = { start: null, end: null, guard: null, viewBox: { w: 400, h: 300 } };
 
@@ -103,7 +103,7 @@ export function AttackOverlay({ trajectory, step }: { trajectory: Trajectory; st
             strokeDasharray="6 4"
             markerEnd={`url(#arrow-red-${id})`}
           />
-          <circle cx={guard.x} cy={guard.y} r="14" fill="#15120e" stroke={RED} strokeWidth="2" />
+          <circle cx={guard.x} cy={guard.y} r="14" fill="#0d151a" stroke={RED} strokeWidth="2" />
           <text x={guard.x} y={guard.y + 4} textAnchor="middle" fill={RED} fontSize="11" fontWeight="bold">
             ✕
           </text>

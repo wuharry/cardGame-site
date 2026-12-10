@@ -1,5 +1,5 @@
 // 從指定的 Godot 專案匯入真實素材；不下載 LFS，也不改動遊戲資源。
-// 用法：node scripts/import-assets.mjs <game-path> [--cards-only] [--screens-dir <capture-directory>]
+// 用法：node scripts/import-assets.mjs <game-path> [--cards-only] [--screens-dir <capture-directory>] [--guide-dir <capture-directory>]
 import sharp from "sharp";
 import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -21,9 +21,33 @@ const CARD_ART = [
 
 // New captures are explicit; an ordinary card sync must never restore legacy screenshots.
 const SCREEN_SLUGS = ["hero-battlefield", "arena-forest", "arena-caverns", "arena-frostlands", "main-menu", "town"];
+// 新手指南的實機算繪（scripts/capture-guide-media.gd）：六種卡型的正式卡面、卡背、骰盤。
+const GUIDE_FACES = ["knight", "equip_mithril_plate", "ward_thorn_sigil",
+  "arcana_fireblast", "quick_void_rebuke", "domain_fairy_forest"];
+const GUIDE_SLUGS = [...GUIDE_FACES.map((id) => "face-" + id), "card-back", "dice-six"];
+// 指南「行動與魔力」用的實機 HUD：從同一次 hero-battlefield 擷取（1920×1080）裁出手牌、魔力表與結束回合鈕。
+// HUD 版面改動時先看裁切結果再匯入。
+const HUD_CROP = { slug: "hud-hand-mana", from: "hero-battlefield", left: 380, top: 560, width: 1540, height: 520 };
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest("hex");
+}
+
+/** 不透明像素的外框；卡面與卡背用同一個框裁掉透明留白，排在一起時大小一致。 */
+async function alphaBounds(buffer) {
+  const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let left = info.width, top = info.height, right = -1, bottom = -1;
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (data[(y * info.width + x) * info.channels + 3] === 0) continue;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  if (right < 0) throw new Error("指南卡面是全透明圖片");
+  return { left, top, right, bottom };
 }
 
 async function main() {
@@ -36,6 +60,7 @@ async function main() {
   let menuPath;
   let cavernsPath;
   let screensDirectory;
+  let guideDirectory;
   for (let index = 1; index < args.length; index++) {
     if (args[index] === "--cards-only") cardsOnly = true;
     else if (args[index] === "--menu" && args[index + 1] && !args[index + 1].startsWith("--")) {
@@ -44,6 +69,8 @@ async function main() {
       cavernsPath = path.resolve(args[++index]);
     } else if (args[index] === "--screens-dir" && args[index + 1] && !args[index + 1].startsWith("--")) {
       screensDirectory = path.resolve(args[++index]);
+    } else if (args[index] === "--guide-dir" && args[index + 1] && !args[index + 1].startsWith("--")) {
+      guideDirectory = path.resolve(args[++index]);
     } else throw new Error("未知或不完整的參數：" + args[index]);
   }
   if (!(await stat(path.join(game, "project.godot")).catch(() => null))?.isFile()) {
@@ -53,8 +80,8 @@ async function main() {
   const release = await readFile(path.join(game, "src/release/release_info.gd"), "utf8").catch(() => "");
   const sourceVersion = release.match(/^const VERSION := "([^"]+)"/m)?.[1]
     ?? project.match(/^config\/version="([^"]+)"/m)?.[1] ?? "未標記版本";
-  if (screensDirectory && (cardsOnly || menuPath || cavernsPath)) {
-    throw new Error("--screens-dir 不可與 --cards-only、--menu 或 --caverns 同時使用");
+  if ((screensDirectory || guideDirectory) && (cardsOnly || menuPath || cavernsPath)) {
+    throw new Error("--screens-dir、--guide-dir 不可與 --cards-only、--menu 或 --caverns 同時使用");
   }
 
   let commonGitDir;
@@ -135,6 +162,36 @@ async function main() {
         note: matches[0].note, buffer: await readFile(file),
       });
     }
+    const { slug: hudSlug, from, ...region } = HUD_CROP;
+    const hud = inputs.find((input) => input.kind === "screens" && input.slug === from);
+    const size = await sharp(hud.buffer).metadata();
+    if (size.width !== 1920 || size.height !== 1080) throw new Error("HUD 裁切需要 1920×1080 的 " + from);
+    inputs.push({
+      ...hud, kind: "guide", slug: hudSlug, region,
+      note: "從同一張 " + from + " 擷取裁出手牌、魔力表與結束回合鈕；未後製。",
+    });
+  }
+  if (guideDirectory) {
+    const capture = JSON.parse(await readFile(path.join(guideDirectory, "guide-manifest.json"), "utf8"));
+    if (capture.sourceVersion !== sourceVersion || !/^[a-f0-9]{8,40}$/.test(capture.sourceCommit)
+        || !/^\d{4}-\d{2}-\d{2}$/.test(capture.capturedOn)
+        || capture.errors?.length || capture.captures.length !== GUIDE_SLUGS.length) {
+      throw new Error("指南擷取清單的版本、來源 commit、日期、錯誤或圖片數不符");
+    }
+    for (const slug of GUIDE_SLUGS) {
+      const matches = capture.captures.filter((item) => item.slug === slug);
+      if (matches.length !== 1 || matches[0].source !== slug + ".png") {
+        throw new Error("指南擷取清單缺少、重複或使用非預期的圖片路徑：" + slug);
+      }
+      const { slug: _slug, source: _source, note, ...card } = matches[0];
+      void _slug; void _source;
+      inputs.push({
+        kind: "guide", slug, source: slug + ".png",
+        sourceRoot: "capture-directory", sourceVersion, sourceCommit: capture.sourceCommit,
+        capturedOn: capture.capturedOn, renderer: capture.renderer, platform: capture.platform,
+        note, ...card, buffer: await readFile(path.join(guideDirectory, slug + ".png")),
+      });
+    }
   }
   if (menuPath) {
     inputs.push({
@@ -155,11 +212,33 @@ async function main() {
     });
   }
 
+  // 指南卡面與卡背共用一個裁切框：取所有圖不透明範圍的聯集。
+  const tableCards = inputs.filter((input) => input.kind === "guide"
+    && (input.slug.startsWith("face-") || input.slug === "card-back"));
+  let cardBox;
+  for (const input of tableCards) {
+    const bounds = await alphaBounds(input.buffer);
+    cardBox = cardBox ? {
+      left: Math.min(cardBox.left, bounds.left), top: Math.min(cardBox.top, bounds.top),
+      right: Math.max(cardBox.right, bounds.right), bottom: Math.max(cardBox.bottom, bounds.bottom),
+    } : bounds;
+  }
+
   // 先確認所有來源與壓縮都成功，再覆寫既有網站素材。
   const outputs = [];
   for (const { buffer, ...input } of inputs) {
-    const output = await sharp(buffer)
-      .resize({ width: input.kind === "cards" ? 720 : 1920, withoutEnlargement: true })
+    const tableCard = tableCards.some((card) => card.slug === input.slug);
+    let image = sharp(buffer);
+    if (tableCard) {
+      image = image.extract({ left: cardBox.left, top: cardBox.top,
+        width: cardBox.right - cardBox.left + 1, height: cardBox.bottom - cardBox.top + 1 });
+    } else if (input.region) {
+      image = image.extract(input.region);
+    }
+    const width = input.kind === "cards" || input.slug === "dice-six" ? 720
+      : tableCard ? 480 : input.region ? 1200 : 1920;
+    const output = await image
+      .resize({ width, withoutEnlargement: true })
       .webp({ quality: input.kind === "cards" ? 82 : (input.slug === "town" ? 78 : 84) })
       .toBuffer({ resolveWithObject: true });
     outputs.push({
@@ -169,7 +248,7 @@ async function main() {
     });
   }
 
-  // Existing screens are retained unless a new explicit capture replaces that exact output.
+  // Existing screens and guide renders are retained unless a new explicit capture replaces that exact output.
   const townPath = path.join(OUT, "screens/town.webp");
   const town = await readFile(townPath).catch(() => {
     throw new Error("缺少網站既有背景：" + townPath +
@@ -183,7 +262,7 @@ async function main() {
     throw new Error("保留背景與來源清單不符：/media/screens/town.webp");
   }
   for (const entry of previous) {
-    if (!entry.output.startsWith("/media/screens/") || entry.output === "/media/screens/town.webp" ||
+    if (!/^\/media\/(screens|guide)\//.test(entry.output) || entry.output === "/media/screens/town.webp" ||
         outputs.some((output) => output.output === entry.output)) continue;
     const retained = await readFile(path.join(SITE, "public", entry.output));
     if (sha256(retained) !== entry.outputSha256) throw new Error("保留截圖與來源清單不符：" + entry.output);
@@ -192,9 +271,10 @@ async function main() {
 
   await mkdir(path.join(OUT, "cards"), { recursive: true });
   await mkdir(path.join(OUT, "screens"), { recursive: true });
+  await mkdir(path.join(OUT, "guide"), { recursive: true });
   for (const output of outputs) {
     await writeFile(path.join(OUT, output.kind, output.slug + ".webp"), output.data);
-    console.log((output.kind === "cards" ? "card" : "shot") + " -> " +
+    console.log(({ cards: "card", screens: "shot", guide: "guide" })[output.kind] + " -> " +
       output.output + " (" + output.width + "x" + output.height + ")");
   }
   const manifest = outputs.map(({ data, ...entry }) => ({

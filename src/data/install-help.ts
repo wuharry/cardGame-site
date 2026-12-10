@@ -13,7 +13,7 @@ export const FIRST_MATCH_HELP: HelpItem = {
 
 export const CONNECTION_HELP: HelpItem = {
   title: "連不上朋友？",
-  body: "先確認兩邊都已更新至本頁提供的最新玩家包。區網從「進階／區網」進入，兩台電腦要在同一個網路，房主要允許遊戲通過防火牆。",
+  body: "先確認兩邊都已更新至本頁提供的最新玩家包。區網從「進階／區網」進入，兩台電腦要在同一個網路，房主要允許遊戲通過防火牆（ENet · UDP 8910）。",
 };
 
 /** 改名為 Deckmarch 之前的玩家包，macOS 的 .app 仍是舊檔名。 */

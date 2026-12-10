@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { cardType, type CardType } from "@/data/game";
 import { CardNote, GameCard } from "./game-card";
 
 /**
- * Section 03 — 六種卡型。
+ * Section 03 — 六種卡型。卡面全部是遊戲 Card 場景實際算繪的圖。
  *
  * 包含：
- * 1. 【3D 空間立體層次檢視器】：可自由旋轉、一鍵 3D 空間拆解（從者+靈裝+伏印三層分離）
- * 2. 兩張法術與反制窗口時序軸
+ * 1. 同一格的三層：伏印蓋在底下、從者在中間、靈裝裝在從者身上；伏印可翻開
+ * 2. 秘術與瞬咒的反制時機
  * 3. 種族領域結界
  */
 export function CardTypeShowcase() {
@@ -37,7 +37,7 @@ export function CardTypeShowcase() {
           <div>
             <SubHead mark="A" title="從者、靈裝與伏印" tag="同格疊加" />
 
-            <Exploded3DCardStage
+            <CardStack
               minion={minion}
               equip={equip}
               ward={ward}
@@ -58,25 +58,11 @@ export function CardTypeShowcase() {
 
             <div className="relative mx-auto mt-8 aspect-[20/19] w-[min(20rem,86vw)] lg:mx-0">
               <div className="absolute top-0 left-0 z-10 w-[52%]">
-                <GameCard
-                  art={arcana.art}
-                  alt={arcana.artAlt}
-                  name="火焰爆裂"
-                  cost={3}
-                  stamp="Arcana"
-                  sizes="(max-width: 1024px) 46vw, 175px"
-                />
+                <GameCard face={arcana.face} alt={arcana.artAlt} sizes="(max-width: 1024px) 46vw, 175px" />
               </div>
 
-              <div className="absolute top-[20%] left-[44%] z-20 w-[48%] rotate-[8deg]">
-                <GameCard
-                  art={quick.art}
-                  alt={quick.artAlt}
-                  name="虛空反噬"
-                  cost={2}
-                  stamp="Quick"
-                  sizes="(max-width: 1024px) 42vw, 160px"
-                />
+              <div className="absolute top-[12%] left-[46%] z-20 w-[48%] rotate-[8deg]">
+                <GameCard face={quick.face} alt={quick.artAlt} sizes="(max-width: 1024px) 42vw, 160px" />
               </div>
 
               <span
@@ -86,7 +72,7 @@ export function CardTypeShowcase() {
               </span>
             </div>
 
-            <div className="plate notch mt-8 p-4 border-l-2 border-l-steel">
+            <div className="plate mt-8 p-4 border-l-2 border-l-steel">
               <div className="flex items-center justify-between text-xs text-parchment/80">
                 <span className="rounded bg-panel px-2 py-1">對手施法或行動</span>
                 <span>→</span>
@@ -106,14 +92,7 @@ export function CardTypeShowcase() {
         {/* ============ C: 結界 ============ */}
         <div className="mt-16 grid gap-8 border-t border-rule-soft pt-10 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-10">
           <div className="mx-auto w-40 sm:mx-0">
-            <GameCard
-              art={domain.art}
-              alt={domain.artAlt}
-              name="妖精之森"
-              cost={3}
-              stamp="Domain"
-              sizes="160px"
-            />
+            <GameCard face={domain.face} alt={domain.artAlt} sizes="160px" />
           </div>
           <div className="self-center">
             <SubHead mark="C" title="場地結界" tag="每側一張" />
@@ -128,11 +107,10 @@ export function CardTypeShowcase() {
 }
 
 /**
- * 3D 空間立體層次檢視器 (Exploded 3D Card Stage)
- * 允許使用者切換「3D 空間拆解」檢視，在 Z 軸（深度）上展開從者、靈裝與伏印三層關係，
- * 並支援游標/觸控 3D 視差傾斜。
+ * 同一格的三層，位置照 CardRule 的「底層／中層／頂層」排。
+ * 伏印預設蓋著（遊戲預設卡背），翻開後移到最上面讓人看得到卡面。
  */
-function Exploded3DCardStage({
+function CardStack({
   minion,
   equip,
   ward,
@@ -145,200 +123,38 @@ function Exploded3DCardStage({
   wardRevealed: boolean;
   onToggleWard: () => void;
 }) {
-  const [isExploded, setIsExploded] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const stageRef = useRef<HTMLDivElement | null>(null);
-
-  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    // 計算最大 18 度的 3D 旋轉傾角
-    const rx = -(y / (rect.height / 2)) * 18;
-    const ry = (x / (rect.width / 2)) * 18;
-    setTilt({ rx, ry });
-  }
-
-  function handlePointerLeave() {
-    setTilt({ rx: 0, ry: 0 });
-  }
-
-  // 拆解模式下的基準 3D 姿態
-  const baseRx = isExploded ? 24 : 0;
-  const baseRy = isExploded ? -18 : 0;
-  const currentRx = baseRx + tilt.rx;
-  const currentRy = baseRy + tilt.ry;
-
   return (
     <div className="mt-8">
-      {/* 預覽控制列 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule-soft pb-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="hud-label text-[0.62rem] text-brass">View</span>
-          <button
-            type="button"
-            onClick={() => setIsExploded(false)}
-            className={`press-button border px-2.5 py-1 text-xs cursor-pointer transition-colors ${
-              !isExploded
-                ? "border-brass bg-brass text-ink font-bold"
-                : "border-rule text-quill hover:border-brass-dim"
-            } font-hud`}
-          >
-            堆疊預覽
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsExploded(true)}
-            className={`press-button border px-2.5 py-1 text-xs cursor-pointer transition-colors ${
-              isExploded
-                ? "border-brass bg-brass text-ink font-bold shadow-[0_0_12px_rgba(200,162,60,0.4)]"
-                : "border-rule text-quill hover:border-brass-dim"
-            } font-hud`}
-          >
-            分層預覽
-          </button>
-        </div>
-
+      <div className="flex justify-end border-b border-rule-soft pb-2.5">
         <button
           type="button"
           onClick={onToggleWard}
+          aria-pressed={wardRevealed}
           className="press-button border border-crimson-dim bg-ink px-2.5 py-1 text-[0.7rem] text-crimson-hi hover:border-crimson hover:bg-crimson/10 cursor-pointer transition-colors font-hud"
         >
           {wardRevealed ? "蓋回伏印" : "翻開伏印"}
         </button>
       </div>
 
-      {/* 3D 透視舞臺容器 */}
-      <div
-        ref={stageRef}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        className="relative mx-auto mt-6 aspect-[20/22] w-[min(20rem,86vw)] select-none lg:mx-0 cursor-grab active:cursor-grabbing"
-        style={{
-          perspective: "1200px",
-        }}
-      >
-        {/* 3D 剛體骨架 */}
-        <div
-          className="relative h-full w-full transition-transform duration-300 ease-out"
-          style={{
-            transformStyle: "preserve-3d",
-            transform: `rotateX(${currentRx}deg) rotateY(${currentRy}deg)`,
-          }}
-        >
-          {/* ============ 底層 01: 伏印 (Ward) ============ */}
-          <div
-            className="absolute transition-all duration-500 ease-out"
-            style={{
-              width: "42%",
-              top: isExploded ? "60%" : "47%",
-              left: isExploded ? "2%" : "3%",
-              transformStyle: "preserve-3d",
-              transform: isExploded
-                ? "translate3d(0, 0, -80px) rotateZ(-6deg)"
-                : "translate3d(0, 0, -10px) rotateZ(-6deg)",
-              zIndex: wardRevealed ? 30 : 5,
-            }}
-          >
-            <button
-              type="button"
-              onClick={onToggleWard}
-              className="w-full cursor-pointer transition-transform hover:scale-105"
-            >
-              {wardRevealed ? (
-                <GameCard
-                  art={ward.art}
-                  alt={ward.artAlt}
-                  name="荊棘伏印"
-                  cost={1}
-                  stamp="Ward"
-                  sizes="(max-width: 1024px) 34vw, 130px"
-                />
-              ) : (
-                <GameCard faceDown />
-              )}
-            </button>
+      <div className="relative mx-auto mt-6 aspect-[20/22] w-[min(20rem,86vw)] lg:mx-0">
+        {/* 底層：伏印 */}
+        <div className={`absolute top-[38%] left-[2%] w-[42%] -rotate-6 ${wardRevealed ? "z-30" : "z-0"}`}>
+          <GameCard
+            face={ward.face}
+            alt={ward.artAlt}
+            faceDown={!wardRevealed}
+            sizes="(max-width: 1024px) 34vw, 130px"
+          />
+        </div>
 
-            {isExploded && (
-              <span
-                className="absolute -bottom-6 left-0 border border-crimson-dim bg-ink/90 px-1.5 py-0.5 text-[0.62rem] text-crimson-hi whitespace-nowrap font-hud"
-              >
-                底層 · 伏印（陷阱）
-              </span>
-            )}
-          </div>
+        {/* 中層：從者 */}
+        <div className="absolute top-0 left-[20%] z-10 w-[50%]">
+          <GameCard face={minion.face} alt={minion.artAlt} sizes="(max-width: 1024px) 46vw, 175px" />
+        </div>
 
-          {/* ============ 中層 02: 從者本體 (Minion) ============ */}
-          <div
-            className={`absolute top-0 left-0 transition-all duration-500 ease-out border p-1 ${
-              wardRevealed ? "border-transparent" : "ward-alert"
-            }`}
-            style={{
-              width: "54%",
-              transformStyle: "preserve-3d",
-              transform: isExploded
-                ? "translate3d(15%, 8%, 0px)"
-                : "translate3d(0, 0, 0px)",
-              zIndex: 15,
-            }}
-          >
-            <GameCard
-              art={minion.art}
-              alt={minion.artAlt}
-              name="騎士"
-              cost={4}
-              atk={3}
-              hp={5}
-              sizes="(max-width: 1024px) 46vw, 175px"
-            />
-
-            {isExploded && (
-              <span
-                className="absolute -top-6 left-0 border border-brass-dim bg-ink/90 px-1.5 py-0.5 text-[0.62rem] text-brass-hi whitespace-nowrap font-hud"
-              >
-                中層 · 從者（單位）
-              </span>
-            )}
-          </div>
-
-          {/* ============ 頂層 03: 靈裝 (Equip) ============ */}
-          <div
-            className="absolute transition-all duration-500 ease-out"
-            style={{
-              width: "40%",
-              top: isExploded ? "2%" : "8%",
-              left: isExploded ? "60%" : "54%",
-              transformStyle: "preserve-3d",
-              transform: isExploded
-                ? "translate3d(0, 0, 80px) rotateZ(3deg)"
-                : "translate3d(0, 0, 20px)",
-              zIndex: 25,
-            }}
-          >
-            <span className="absolute top-[22%] -left-4 h-px w-4 bg-brass-dim" />
-            <GameCard
-              art={equip.art}
-              alt={equip.artAlt}
-              name="秘銀胸鎧"
-              cost={2}
-              stamp="Equip"
-              sizes="(max-width: 1024px) 34vw, 130px"
-            />
-            <span
-              className="absolute -right-1 -bottom-2 border border-brass bg-ink px-1.5 py-0.5 text-[0.66rem] tabular-nums font-bold text-brass-hi shadow-md font-hud"
-            >
-              +0 / +2
-            </span>
-
-            {isExploded && (
-              <span
-                className="absolute -bottom-6 right-0 border border-brass-dim bg-ink/90 px-1.5 py-0.5 text-[0.62rem] text-brass-hi whitespace-nowrap font-hud"
-              >
-                頂層 · 靈裝（裝備）
-              </span>
-            )}
-          </div>
+        {/* 頂層：靈裝 */}
+        <div className="absolute top-0 left-[60%] z-20 w-[40%] rotate-3">
+          <GameCard face={equip.face} alt={equip.artAlt} sizes="(max-width: 1024px) 34vw, 130px" />
         </div>
       </div>
     </div>

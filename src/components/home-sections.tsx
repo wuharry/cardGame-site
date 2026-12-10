@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { GAME_MODES } from "@/data/game";
 import { mediaUrl } from "@/data/media";
-import { BUILDS, RELEASE_NOTES, buildStatusText } from "@/data/releases";
+import { BUILDS, RELEASE_NOTES, buildStatusText, newsSummary } from "@/data/releases";
 import { FEEDBACK_URL } from "@/data/site";
 import { ScreenshotViewer } from "@/components/screenshot-viewer";
 import { ArrowRelay } from "@/components/arrow-relay";
@@ -19,7 +19,7 @@ export function LatestNews() {
     tag: "版本更新",
     date: note.date,
     title: `${note.version} 版本更新`,
-    text: note.changes[2] ?? note.changes[0] ?? "查看各平台下載與本次更新內容。",
+    text: newsSummary(note),
     href: index === 0 ? "/news" : "/news#changelog",
     image: NEWS_SCREENS[index % NEWS_SCREENS.length],
   }));

@@ -97,9 +97,11 @@ function FeaturedBuild({ build }: { build: Build }) {
   const firstStep = firstSteps[build.id];
   const contentSize = build.delivery === "streamed" && build.content && build.content.bytes > 0
     ? `${Math.round(build.content.bytes / 1_000_000)} MB` : null;
+  // Android 的主下載是本站的 APK；同一份檔案的 GitHub 連結只當備用，收進細節。
+  const androidFallback = href && build.id === "android" && href !== downloadUrl(build) ? downloadUrl(build) : null;
 
   return (
-    <div id={`download-${build.id}`} className="plate notch min-w-0 scroll-mt-24">
+    <div id={`download-${build.id}`} className="plate min-w-0 scroll-mt-24">
       <div className="flex flex-col gap-6 border-b border-rule px-6 py-7">
         <div>
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -128,7 +130,7 @@ function FeaturedBuild({ build }: { build: Build }) {
           <a
             href={href}
             download={build.file ?? undefined}
-            className="press-button press-button-primary download-shine-button notch border border-brass bg-brass px-6 py-4 text-center text-ink transition-colors hover:bg-brass-hi"
+            className="press-button press-button-primary download-shine-button border border-brass bg-brass px-6 py-4 text-center text-ink transition-colors hover:bg-brass-hi"
           >
             <span
               className="block text-lg tracking-[0.2em] uppercase font-hud font-bold"
@@ -139,7 +141,7 @@ function FeaturedBuild({ build }: { build: Build }) {
             <DownloadShine />
           </a>
         ) : (
-          <div aria-disabled="true" className="notch border border-brass-dim px-6 py-4 text-center">
+          <div aria-disabled="true" className="border border-brass-dim px-6 py-4 text-center">
             <span
               className="block text-lg tracking-[0.2em] text-brass-dim uppercase font-hud font-bold"
             >
@@ -159,31 +161,8 @@ function FeaturedBuild({ build }: { build: Build }) {
             <p lang="en" className="text-xs text-quill">{firstStep.en}</p>
           </div>
         )}
-        {contentSize && (
-          <div className="body-cjk border-t border-rule-soft pt-4 text-sm leading-7">
-            <p className="text-parchment">首次另下載約 {contentSize} 的美術與音效。</p>
-            <p lang="en" className="text-xs text-quill">First launch adds about {contentSize} of art and audio.</p>
-            <p className="mt-2">開啟遊戲後按「開始」。下載時可以先看內建說明書；同一版素材下載完成後，下次不用重載。</p>
-            <p lang="en" className="mt-2 text-xs text-quill">Press Start in the game. Read the built-in rulebook while it downloads; the same version stays cached for next time.</p>
-          </div>
-        )}
-        {mirrorHref && (
-          <div className="body-cjk text-sm leading-7">
-            <a href={`${mirrorHref}#download`} target="_blank" rel="noopener noreferrer" className="text-brass-hi underline underline-offset-4 hover:text-parchment">
-              下載太慢？試試 itch.io 備用頁 ↗
-            </a>
-            <p className="mt-2 text-xs">另開分頁後，選擇 {build.platform} 的 <code className="break-all">{build.file}</code>。安裝說明會留在這裡。</p>
-            <p lang="en" className="mt-2 text-xs">Slow download? The itch.io backup page opens in a new tab. Choose the same {build.platform} {build.id === "android" ? "APK" : "ZIP"}.</p>
-          </div>
-        )}
-
         {href && build.id === "android" && (
           <div className="space-y-3">
-            {href !== downloadUrl(build) && <a
-              href={downloadUrl(build) ?? undefined}
-              download={build.file ?? undefined}
-              className="block text-center text-sm text-brass-hi underline underline-offset-4"
-            >GitHub 備用下載（同一份 APK）</a>}
             <Link
               href="/install/android"
               className="press-button block border border-brass-dim px-5 py-3 text-center text-base text-brass-hi transition-colors hover:border-brass hover:text-parchment"
@@ -210,19 +189,6 @@ function FeaturedBuild({ build }: { build: Build }) {
         </details>
       )}
 
-      {releaseHref && (
-        <details className="body-cjk border-t border-rule px-6 py-4 text-[0.82rem]">
-          <summary className="cursor-pointer text-brass-hi">查看 GitHub 版本頁與附件</summary>
-          <p className="mt-3">
-            到{" "}
-            <a href={releaseHref} className="text-brass-hi underline underline-offset-4 hover:text-parchment">
-              GitHub 版本頁
-            </a>
-            {" "}的 Assets 選擇 <code className="break-all">{build.file}</code>，勿選 Source code。
-          </p>
-        </details>
-      )}
-
       <dl className="grid grid-cols-2">
         <Spec label="版本 · Version" value={build.version ?? "—"} />
         <Spec label={build.delivery === "streamed" ? (build.id === "android" ? "程式 APK · Game APK" : "程式 ZIP · Game ZIP") : "大小 · Size"} value={build.size ?? "—"} />
@@ -230,20 +196,60 @@ function FeaturedBuild({ build }: { build: Build }) {
         <Spec label="狀態 · Status" value={buildStatusText(build)} />
       </dl>
 
-      {(build.note || build.noteEn) && (
+      {/* 下載鈕與第一步之外的細節都收在這裡：素材大小、備用載點、GitHub 附件、版本說明、校驗碼。 */}
+      {(contentSize || mirrorHref || androidFallback || releaseHref || build.note || build.noteEn || (href && build.sha256)) && (
         <details className="body-cjk border-t border-rule px-6 py-4 text-[0.82rem]">
-          <summary className="cursor-pointer text-parchment">
-            版本說明與驗收範圍 <span lang="en">· Release notes</span>
-          </summary>
-          <p className="mt-3 text-parchment font-serif">{GAME_FACTS.nameZh} · {GAME_FACTS.nameEn}</p>
-          {build.note && <p lang="zh-Hant" className="mt-3">{build.note}</p>}
-          {build.noteEn && <p lang="en" className="mt-3">{build.noteEn}</p>}
-        </details>
-      )}
-      {href && build.sha256 && (
-        <details className="body-cjk border-t border-rule px-6 py-4 text-[0.78rem]">
-          <summary className="cursor-pointer text-parchment">檔案校驗碼（SHA-256）</summary>
-          <p className="mt-3 break-all"><code>{build.sha256}</code></p>
+          <summary className="cursor-pointer text-parchment">備用下載、版本說明與校驗碼 <span lang="en">· More</span></summary>
+          {contentSize && (
+            <div className="mt-4 leading-7">
+              <p className="text-parchment">首次另下載約 {contentSize} 的美術與音效。</p>
+              <p lang="en" className="text-xs text-quill">First launch adds about {contentSize} of art and audio.</p>
+              <p className="mt-2">開啟遊戲後按「開始」。下載時可以先看內建說明書；同一版素材下載完成後，下次不用重載。</p>
+              <p lang="en" className="mt-2 text-xs text-quill">Press Start in the game. Read the built-in rulebook while it downloads; the same version stays cached for next time.</p>
+            </div>
+          )}
+          {mirrorHref && (
+            <div className="mt-4 border-t border-rule-soft pt-4 leading-7">
+              <a href={`${mirrorHref}#download`} target="_blank" rel="noopener noreferrer" className="text-brass-hi underline underline-offset-4 hover:text-parchment">
+                下載太慢？試試 itch.io 備用頁 ↗
+              </a>
+              <p className="mt-2 text-xs">另開分頁後，選擇 {build.platform} 的 <code className="break-all">{build.file}</code>。安裝說明會留在這裡。</p>
+              <p lang="en" className="mt-2 text-xs">Slow download? The itch.io backup page opens in a new tab. Choose the same {build.platform} {build.id === "android" ? "APK" : "ZIP"}.</p>
+            </div>
+          )}
+          {androidFallback && (
+            <a
+              href={androidFallback}
+              download={build.file ?? undefined}
+              className="mt-4 block text-sm text-brass-hi underline underline-offset-4"
+            >GitHub 備用下載（同一份 APK）</a>
+          )}
+          {releaseHref && (
+            <div className="mt-4 border-t border-rule-soft pt-4">
+              <h3 className="text-brass-hi">查看 GitHub 版本頁與附件</h3>
+              <p className="mt-2">
+                到{" "}
+                <a href={releaseHref} className="text-brass-hi underline underline-offset-4 hover:text-parchment">
+                  GitHub 版本頁
+                </a>
+                {" "}的 Assets 選擇 <code className="break-all">{build.file}</code>，勿選 Source code。
+              </p>
+            </div>
+          )}
+          {(build.note || build.noteEn) && (
+            <div className="mt-4 border-t border-rule-soft pt-4">
+              <h3 className="text-parchment">版本說明與驗收範圍 <span lang="en">· Release notes</span></h3>
+              <p className="mt-3 text-parchment font-serif">{GAME_FACTS.nameZh} · {GAME_FACTS.nameEn}</p>
+              {build.note && <p lang="zh-Hant" className="mt-3">{build.note}</p>}
+              {build.noteEn && <p lang="en" className="mt-3">{build.noteEn}</p>}
+            </div>
+          )}
+          {href && build.sha256 && (
+            <div className="mt-4 border-t border-rule-soft pt-4 text-[0.78rem]">
+              <h3 className="text-parchment">檔案校驗碼（SHA-256）</h3>
+              <p className="mt-3 break-all"><code>{build.sha256}</code></p>
+            </div>
+          )}
         </details>
       )}
     </div>
