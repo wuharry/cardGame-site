@@ -4,7 +4,7 @@
 
 遊戲本體使用 Godot 4.7.2；本機來源為 `E:\card-game-demo(4.5)`。各平台目前可取得的版本、大小、校驗碼與原生驗證限制，以 `src/data/releases.ts` 的 `BUILDS` 為準。下載 UI 依實際可用成品列出平台，不因加入 Linux／Android 說明就宣稱已有下載包；iPhone 暫未提供安裝入口。
 
-網站只放介紹、下載資料與 WebP 預覽。大型遊戲 ZIP／APK 放公開 GitHub Releases，勿加入 `public/`。網站卡圖與原生場景截圖的實際來源及擷取版本，保存在 `public/media/import-manifest.json`；改下載 UI 不會更新圖片或宣稱重拍。
+網站只放介紹、下載資料、WebP 預覽與首頁一段實機短片。大型遊戲 ZIP／APK 放公開 GitHub Releases，勿加入 `public/`。網站卡圖、原生場景截圖與首頁短片的實際來源及擷取版本，保存在 `public/media/import-manifest.json`；改下載 UI 不會更新圖片或宣稱重拍。
 
 ### 2026-12-10 官網圖片同步
 
@@ -21,6 +21,26 @@ node scripts/import-assets.mjs <game-path> --screens-dir <screens-capture-direct
 ```
 
 擷取工具使用背景 SubViewport、暫存帳戶與關閉的匿名回報，拒絕 headless 與非 `CodexUiChecks/` 的使用者資料目錄；隔離專案的 `application/config/version` 應先透過 Godot API 對齊 `ReleaseInfo.VERSION`。匯入會核對兩份清單的版本、commit、日期與張數。卡圖匯入同時支援舊 `art = ExtResource(...)` 與新版 `deferred_art_path`。普通匯入或 `--cards-only` 會保留已部署的場景圖、指南圖及其來源清單，不再從寫死的舊 QA 圖回填。圖片網址沿用內容雜湊，更新後 Next/image 與瀏覽器會取得新圖。
+
+### 2026-12-11 首頁實機短片
+
+首頁主視覺右側改放 6.5 秒的靜音實機短片。來源同樣是 `2026.12.10-R35`、commit `f9a56a181f443196b979251188c9213879be667e`，擷取日期 2026-12-11，Windows／Forward+、1920×1080、每秒 30 格，匯入時縮成 1280×720。內容是森林展示配置的我方第 5 回合，全程用遊戲真實的拖曳輸入：把槍兵從手牌拖上前排（1.4 秒）、衝鋒擊倒對面的弓箭手（2.1 秒起），再讓劍士攻擊冰霜女巫，翻開對手蓋著的血棘伏陣而倒下（3.7–5.3 秒）。動作由擷取腳本觸發，不是自然對局。
+
+| 檔案 | 用途 | 大小 |
+| --- | --- | --- |
+| `public/media/video/hero-battle.mp4` | H.264，瀏覽器優先使用 | 847 KiB |
+| `public/media/video/hero-battle.webm` | VP9，沒有 H.264 的瀏覽器才用 | 1.31 MiB |
+| `public/media/video/hero-battle-poster.webp` | 第一格封面；影片載入前、減少動態與省流量時顯示 | 201 KiB |
+
+重拍：在隔離 Godot 專案執行 `scripts/capture-hero-video.gd`，引擎參數加 `--rendering-method forward_plus --fixed-fps 30 --audio-driver Dummy`，腳本參數同樣是 `<輸出目錄> <來源 commit> <擷取日期>`。再用 ffmpeg 匯入（免安裝版不在 PATH 時給完整路徑）：
+
+```bash
+node scripts/import-assets.mjs <game-path> --video-dir <video-capture-directory> --ffmpeg <ffmpeg-executable>
+```
+
+- 要用 Forward+：Windows 預設的 Compatibility 在全新的隔離資料夾得從頭編譯著色器，超過擷取工具 30 秒的載入上限。
+- 腳本先完整排練一次不存檔，再重新載入牌桌正式錄，避開特效第一次出現的卡頓。每格遊戲時間固定 1/30 秒，真實時間也補滿 1/30 秒，因為傷害數字等表現用真實時間計時。
+- 匯入把最後 0.5 秒淡回第一格，循環播放不跳；不含音軌、移除中繼資料。這段畫面 H.264 比 VP9 小又清楚（同一批影格 SSIM 0.975 對 0.965），所以 MP4 排前面。
 
 ---
 
@@ -213,13 +233,14 @@ node scripts/shoot.mjs          out/                 # 含四路戰場的逐步�
 | `/guide` | 保留回合流程、四路互動演練、三層卡牌、資源、組牌與奪卡、對戰模式 |
 | `/news` | `RELEASE_NOTES` 的完整歷史；`BUILDS` 中暫停的平台另以目前狀態提示 |
 | `/credits` | 原作者、素材來源與完整授權聲明 |
+| 找不到的網址 | `src/app/not-found.tsx`：沿用子頁標題區版型，回應 HTTP 404 並標 noindex；提供回到首頁、新手指南、最新消息、下載試玩，卡背是指南同一張實機算圖 |
 
 ### 參考與設計取捨
 
 - [闇影詩章 WB 官方網站](https://shadowverse-wb.com/cht/?op=skip)：參考主視覺優先、最新消息、卡牌／角色展示與持續可見的遊玩入口。
 - [爐石戰記官方網站](https://hearthstone.blizzard.com/zh-tw)：參考簡短玩法賣點、各遊玩模式介紹與清楚的下載引導。
 - 使用遊戲現有卡圖與實機截圖，未搬用參考站的品牌、圖片、文案或程式。卡圖展示與實機畫面分別標明；畫廊保留各截圖的實際擷取版本，冰原舊圖不宣稱是現行四路畫面。
-- 深藍黑、書頁米白與金色交替建立段落層次。手機有可收合的完整導覽，卡型選擇排成兩列；沒有自動輪播或自動播放影片。按鈕可用鍵盤操作，選單支援 Escape，尊重減少動態設定。
+- 深藍黑、書頁米白與金色交替建立段落層次。手機有可收合的完整導覽，卡型選擇排成兩列；沒有自動輪播。唯一自動播放的是首頁主視覺的靜音實機短片（2026-12-11 起，Harvey 決定），附暫停鈕；系統開「減少動態」或瀏覽器要求省流量時只顯示封面圖、不下載影片。按鈕可用鍵盤操作，選單支援 Escape，尊重減少動態設定。
 
 ### 維護位置
 
@@ -227,6 +248,7 @@ node scripts/shoot.mjs          out/                 # 含四路戰場的逐步�
 - `EntryScreen`、`home-sections.tsx`：Server Components，組合既有遊戲和版本資料。
 - `SiteHeader`、`CardDiscovery`、`ArenaGallery`：分別管理手機選單、卡型、戰場的切換；指南沿用原本的互動元件。
 - `src/data/site.ts`：公開 Google 試玩表單連結。頁面只提供連結，不另蒐集回饋或登入資料。
+- 字型子集（`scripts/prepare-site-font.mjs`）只收掃描清單裡的字；改文案出現新字要重跑。清單包含 `src/components`、各子頁與 `src/app/not-found.tsx`。
 - 下載連結、平台顯示、系統需求與停用狀態沿用 `BUILDS`／`downloadUrl()`。不由視覺元件硬寫下載網址，Android 暫停時仍無 APK 下載或安裝入口。
 - 舊首頁 `#lanes`、`#cards`、`#systems`、`#collection`、`#modes`、`#download` 保留對應簡介；`#flow`、`#changelog` 指到玩法與新訊，完整內容由該區連入指南／更新頁。
 

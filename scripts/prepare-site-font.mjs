@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 // Only public UI copy is submitted to Google Fonts' documented text= subset API.
 // No environment files, private player data or credentials are read.
 const roots = ["src/components", "src/app/guide", "src/app/news", "src/app/credits", "src/app/install"];
-const files = ["src/app/page.tsx", "src/app/layout.tsx", "src/data/game.ts", "src/data/releases.ts", "src/data/credits.json"];
+const files = ["src/app/page.tsx", "src/app/layout.tsx", "src/app/not-found.tsx", "src/data/game.ts", "src/data/releases.ts", "src/data/credits.json"];
 for (const root of roots) {
   for (const path of await readdir(root, { recursive: true })) {
     if (/\.(tsx|ts|json)$/.test(path)) files.push(`${root}/${path.replaceAll("\\", "/")}`);

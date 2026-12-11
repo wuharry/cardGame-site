@@ -79,9 +79,14 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .hero-showcase-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .hero-showcase-heading > span:last-child { color: #bdc3c1; font-size: 11px; letter-spacing: .08em; }
 .hero-game-preview { position: relative; display: block; border: 1px solid var(--gold); padding: 6px; background: #0a1015; box-shadow: 0 22px 60px rgb(0 0 0 / 45%); }
-.hero-game-preview img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
-.hero-game-preview > span { position: absolute; bottom: 16px; right: 16px; padding: 8px 14px; background: #0a1015ed; color: var(--gold-light); font-size: 11px; border: 1px solid var(--line); }
-.hero-game-preview > span span { margin-left: 14px; }
+.hero-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0a1015; }
+.hero-video :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-video video { opacity: 0; transition: opacity .3s ease; }
+.hero-video video.is-shown { opacity: 1; }
+.hero-video-toggle { position: absolute; bottom: 10px; left: 10px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; background: #0a1015ed; color: var(--gold-light); border: 1px solid var(--line); cursor: pointer; }
+.hero-video-toggle svg { width: 13px; height: 13px; }
+.hero-game-preview > a { position: absolute; bottom: 16px; right: 16px; padding: 8px 14px; background: #0a1015ed; color: var(--gold-light); font-size: 11px; border: 1px solid var(--line); }
+.hero-game-preview > a span { margin-left: 14px; }
 .hero-art-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
 .hero-art-strip figure { border: 1px solid var(--line); background: #0a1015a8; }
 .hero-art-strip figure > div { position: relative; aspect-ratio: 2 / 1; overflow: hidden; }
@@ -190,7 +195,7 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .screenshot-full-image img { object-fit: contain; }
 .screenshot-dialog-inner > p { margin-top: 14px; color: #b1bdc2; font: 12px/1.8 var(--font-sans); }
 .screenshot-original { display: inline-block; margin-top: 10px; color: #f0d8a3; font-size: 12px; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; }
-:is(.screenshot-link, .hero-game-preview, .arena-selectors button, .screenshot-dialog a, .screenshot-dialog button):focus-visible { outline: 3px solid #f0d8a3; outline-offset: 4px; }
+:is(.screenshot-link, .hero-game-preview > a, .hero-video-toggle, .arena-selectors button, .screenshot-dialog a, .screenshot-dialog button):focus-visible { outline: 3px solid #f0d8a3; outline-offset: 4px; }
 .arena-gallery figcaption { margin-top: 20px; }
 .arena-gallery figcaption > div { display: flex; gap: 22px; align-items: baseline; }
 .arena-gallery figcaption strong { font: 500 21px/1.5 var(--font-serif); color: var(--gold-light); }
@@ -247,6 +252,11 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .subpage-heading > .text-link { margin-top: 25px; }
 .subpage-heading nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .subpage-heading nav a { padding: 10px 18px; border: 1px solid var(--line); color: var(--gold-light); font-size: 13px; }
+/* 404：文字在左、遊戲卡背在右；「回到首頁」是唯一的主要按鈕。 */
+.not-found { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; padding-block: 96px 88px; }
+.not-found > :not(.not-found-card) { grid-column: 1; }
+.not-found-card { grid-column: 2; grid-row: 1 / span 4; align-self: center; width: 180px; height: auto; box-shadow: 0 22px 60px rgb(0 0 0 / 45%); }
+.not-found nav a:first-child { border-color: var(--gold); background: var(--gold); color: var(--night-deep); font-weight: 600; }
 .platform-notice { margin-top: 32px; padding: 24px; border: 1px solid #846638; background: #221e16; color: #e6c47c; }
 .platform-notice p { font-size: 13px; color: #c9c1af; margin-top: 10px; line-height: 1.9; }
 @media (min-width: 1001px) { .mobile-nav:not([hidden]) { display: none; } }
@@ -376,6 +386,8 @@ html:has(.marketing-home) { scroll-behavior: auto; scroll-padding-top: 0; }
   .footer-bottom nav { gap: 16px 23px; font-size: 12px; }
   .subpage-heading { padding-block: 48px 32px; }
   .subpage-heading nav { gap: 8px; }
+  .not-found { grid-template-columns: minmax(0, 1fr); padding-block: 40px 56px; }
+  .not-found-card { grid-column: 1; grid-row: auto; order: -1; align-self: start; width: 96px; margin-bottom: 20px; }
   .subpage-heading nav a { padding: 10px 12px; font-size: 12px; }
 }
 @media (max-width: 370px) {

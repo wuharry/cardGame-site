@@ -2,10 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { BUILDS, buildStatusText, downloadUrl } from "@/data/releases";
 import { GAME_FACTS } from "@/data/game";
-import { mediaUrl } from "@/data/media";
+import { mediaDimensions, mediaUrl } from "@/data/media";
 import { DownloadLink } from "@/components/download-link";
 import { DownloadShine } from "@/components/download-shine";
 import { ArrowRelay } from "@/components/arrow-relay";
+import { HeroVideo } from "@/components/hero-video";
+
+/** 短片內容描述（scripts/capture-hero-video.gd 的實際動作順序改了要一起改）。 */
+const HERO_VIDEO_LABEL = "紙鴉牌實機對戰短片：森林場景，把槍兵從手牌拖上場、衝鋒擊倒對面的弓箭手；劍士接著攻擊，翻開對手蓋著的血棘伏陣而倒下";
 
 export function EntryScreen() {
   const available = BUILDS.filter((build) => downloadUrl(build));
@@ -32,11 +36,12 @@ export function EntryScreen() {
         </div>
         <div className="hero-showcase">
           <div className="hero-showcase-heading"><span className="overline">2DHD TCG</span></div>
-          <a className="hero-game-preview" href="#arenas" aria-label="查看最新遊戲畫面">
-            <Image src={mediaUrl("/media/screens/hero-battlefield.webp")} alt="紙鴉牌對戰畫面：森林場景，雙方從者分前後排站位，下方是六張手牌"
-              width={1920} height={1080} sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1400px) 54vw, 720px" loading="eager" />
-            <span>查看畫面 <span aria-hidden="true">↗</span></span>
-          </a>
+          <div className="hero-game-preview">
+            <HeroVideo poster={mediaUrl("/media/video/hero-battle-poster.webp")} {...mediaDimensions("/media/video/hero-battle-poster.webp")}
+              webm={mediaUrl("/media/video/hero-battle.webm")} mp4={mediaUrl("/media/video/hero-battle.mp4")}
+              label={HERO_VIDEO_LABEL} sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1400px) 54vw, 720px" />
+            <a href="#arenas" aria-label="查看最新遊戲畫面">查看畫面 <span aria-hidden="true">↗</span></a>
+          </div>
           <div className="hero-art-strip" aria-label="代表卡牌：樹靈守衛、死靈法師、冰霜女巫">
           {[
             { art: "treant_guardian", name: "樹靈守衛" },
