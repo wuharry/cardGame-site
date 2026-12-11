@@ -24,8 +24,10 @@ async function views(builds) {
     "@/components/download-shine": shine, "@/components/arrow-relay": arrow };
   const panel = await load("../src/components/download-panel.tsx", { ...shared, "@/data/install-help": help });
   const entry = await load("../src/components/entry-screen.tsx", {
-    ...shared, "next/image": image, "@/data/media": { mediaUrl: (url) => url, mediaCaptureCaption: () => "Recorded capture" },
+    ...shared, "next/image": image,
+    "@/data/media": { mediaUrl: (url) => url, mediaCaptureCaption: () => "Recorded capture", mediaDimensions: () => ({ width: 1280, height: 720 }) },
     "@/components/download-link": { DownloadLink: ({ children }) => createElement("a", { href: "/#download" }, children) },
+    "@/components/hero-video": { HeroVideo: () => null },
   });
   const patches = await load("../src/components/patch-notes.tsx", { "@/data/releases": data });
   const news = await load("../src/app/news/page.tsx", {
