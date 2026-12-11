@@ -24,12 +24,14 @@ node scripts/import-assets.mjs <game-path> --screens-dir <screens-capture-direct
 
 ### 2026-12-11 首頁實機短片
 
-首頁主視覺右側改放 6.5 秒的靜音實機短片。來源 `2026.12.10-R35`、commit `d5c62c4a85a14b92c27ab5041a97959cc447d05d`，擷取日期 2026-12-11，Windows／Forward+、1920×1080（介面照遊戲放大 1.5 倍）、每秒 30 格，匯入時縮成 1280×720。內容是森林展示配置的我方第 5 回合，全程用遊戲真實的拖曳輸入：把槍兵從手牌拖上前排（1.4 秒）、衝鋒擊倒對面的弓箭手（2.1 秒起），再讓劍士攻擊冰霜女巫，翻開對手蓋著的血棘伏陣而倒下（3.7–5.3 秒）。動作由擷取腳本觸發，不是自然對局。
+首頁主視覺右側改放 6.5 秒的靜音實機短片。來源 `2026.12.11-R36`、commit `61bc12b8fc12005e4f30da97463fd99cbc3a9cb2`（與 R36 升版 commit `0b260cd1a` 之間只多了發布紀錄文件），擷取日期 2026-12-11，Windows／Forward+、1920×1080（介面照遊戲放大 1.5 倍）、每秒 30 格，匯入時縮成 1280×720。內容是森林展示配置的我方第 5 回合，全程用遊戲真實的拖曳輸入：把槍兵從手牌拖上前排（1.4 秒）、衝鋒擊倒對面的弓箭手（2.1 秒起），再讓劍士攻擊冰霜女巫，翻開對手蓋著的血棘伏陣而倒下（3.7–5.3 秒）。動作由擷取腳本觸發，不是自然對局。
+
+短片同日改從 R36 重拍：R36 把伏印翻牌改成秘術宣告同款的 2D 小卡（`c5ac1ee21`），翻開的血棘伏陣現在完整顯示在「對手伏印觸發」橫幅下方。場景截圖與指南圖沒有翻牌畫面，仍是 R35 拍的；卡牌圖片內容沒變，清單上的版本跟著改記 R36。
 
 | 檔案 | 用途 | 大小 |
 | --- | --- | --- |
-| `public/media/video/hero-battle.mp4` | H.264，瀏覽器優先使用 | 834 KiB |
-| `public/media/video/hero-battle.webm` | VP9，沒有 H.264 的瀏覽器才用 | 1.28 MiB |
+| `public/media/video/hero-battle.mp4` | H.264，瀏覽器優先使用 | 843 KiB |
+| `public/media/video/hero-battle.webm` | VP9，沒有 H.264 的瀏覽器才用 | 1.29 MiB |
 | `public/media/video/hero-battle-poster.webp` | 第一格封面；影片載入前、減少動態與省流量時顯示 | 202 KiB |
 
 重拍：在隔離 Godot 專案執行 `scripts/capture-hero-video.gd`，引擎參數加 `--rendering-method forward_plus --fixed-fps 30 --audio-driver Dummy`，腳本參數同樣是 `<輸出目錄> <來源 commit> <擷取日期>`。再用 ffmpeg 匯入（免安裝版不在 PATH 時給完整路徑）：
@@ -44,7 +46,7 @@ node scripts/import-assets.mjs <game-path> --video-dir <video-capture-directory>
 
 ### 2026-12-11 重拍：新卡圖與 1.5 倍介面
 
-場景截圖、指南圖、分享圖與首頁短片在 2026-12-11 全部重拍，來源 commit `d5c62c4a85a14b92c27ab5041a97959cc447d05d`（與 R35 發布 commit `22fbb3c87` 之間只有文件與測試改動；12-10 記的 `f9a56a181` 已被 rebase 掉，不在 main 上），Windows／Forward+。重拍有兩個原因：
+場景截圖、指南圖、分享圖與首頁短片在 2026-12-11 全部重拍（首頁短片同日又改從 R36 重拍，見上一節），來源 commit `d5c62c4a85a14b92c27ab5041a97959cc447d05d`（與 R35 發布 commit `22fbb3c87` 之間只有文件與測試改動；12-10 記的 `f9a56a181` 已被 rebase 掉，不在 main 上），Windows／Forward+。重拍有兩個原因：
 
 - **舊卡圖**：工作區的 `.godot` 匯入快取沒更新 12-08 第三版重畫的 33 張卡圖，所以 12-10 的截圖和第一版短片畫的是舊的荊棘伏印、血棘伏陣、虛空反噬。卡牌圖庫直接讀原始 PNG，早已是新圖，同一張卡在網站上因此出現新舊兩版。
 - **介面太小**：遊戲以 1280×720 畫介面（`project.godot` 的 `canvas_items` 縮放），在 1920×1080 視窗會放大 1.5 倍。擷取用的 SubViewport 原本沒縮放，手牌魔力、攻血徽章、橫幅與主選單都只有玩家看到的 2/3 大。現在 `capture-game-media.gd` 與 `capture-hero-video.gd` 都設 `size_2d_override = 1280×720` 並開啟縮放，短片腳本的游標座標也改在 1280×720 空間。
