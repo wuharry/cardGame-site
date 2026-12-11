@@ -11,7 +11,7 @@ export const HOME_TITLE = `${SITE_NAME} — 四路前後排的回合制卡牌對
 const platforms = BUILDS.filter((build) => downloadUrl(build)).map((build) => build.platform);
 export const HOME_DESCRIPTION = `${SITE_NAME}：2DHD 回合制卡牌對戰遊戲，結合四路前後排站位與六種卡牌類型，收錄 ${GAME_FACTS.cards} 種可收藏卡牌。自由編組 45 張牌組，單人挑戰電腦或與好友連線對戰。${platforms.length ? `提供 ${platforms.join("／")} 免費試玩下載。` : "目前下載暫停，請查看各平台狀態與更新進度。"}`;
 
-const SHARE_IMAGE = "/og/home.jpg?v=3a3a9433bccc";
+const SHARE_IMAGE = "/og/home.jpg?v=b0b895c37f26";
 
 export const PUBLIC_PATHS = ["/", "/guide", "/news", "/credits", "/install/android", "/privacy", "/account/delete"] as const;
 export const siteUrl = (path: string) => new URL(path, `${SITE_ORIGIN}/`).href;

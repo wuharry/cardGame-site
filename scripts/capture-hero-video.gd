@@ -8,6 +8,9 @@ const PROBE := preload("res://tests/card_stat_readability_review.gd")
 const REVIEW := preload("res://tests/environment_art_review.gd")
 const RELEASE := preload("res://src/release/release_info.gd")
 const SIZE := Vector2i(1920, 1080)
+## 遊戲以 1280×720 畫介面（project.godot 的 canvas_items 縮放），1920×1080 視窗會放大 1.5 倍。
+## SubViewport 照樣縮放，橫幅、提示與攻血徽章才跟玩家看到的一樣大；腳本給的游標座標也在這個 1280×720 空間。
+const UI_SIZE := Vector2i(1280, 720)
 const FPS := 30
 ## 動作做完後再錄這麼多格：先停一下讓結果看得清楚，最後 0.5 秒由匯入腳本淡回第一格。
 const HOLD_FRAMES := 36
@@ -176,6 +179,8 @@ func _run() -> void:
 func _take(record: bool) -> void:
 	surface = SubViewport.new()
 	surface.size = SIZE
+	surface.size_2d_override = UI_SIZE
+	surface.size_2d_override_stretch = true
 	surface.own_world_3d = true
 	surface.gui_disable_input = true
 	surface.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -375,7 +380,7 @@ func _hand_point(cm: Node, card: Card) -> Vector2:
 	for y: float in [0.35, 0.5, 0.25, 0.65]:
 		for x: float in [0.5, 0.4, 0.6]:
 			var point := rect.position + rect.size * Vector2(x, y)
-			if Rect2(Vector2.ZERO, SIZE).has_point(point) and cm._raycast_card_at(point) == card: return point
+			if Rect2(Vector2.ZERO, UI_SIZE).has_point(point) and cm._raycast_card_at(point) == card: return point
 	return Vector2.INF
 
 

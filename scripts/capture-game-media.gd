@@ -5,6 +5,9 @@ const PROBE := preload("res://tests/card_stat_readability_review.gd")
 const REVIEW := preload("res://tests/environment_art_review.gd")
 const RELEASE := preload("res://src/release/release_info.gd")
 const SIZE := Vector2i(1920, 1080)
+## 遊戲以 1280×720 畫介面（project.godot 的 canvas_items 縮放），1920×1080 視窗會放大 1.5 倍；
+## SubViewport 照樣縮放，手牌魔力、攻血徽章與主選單才跟玩家看到的一樣大。
+const UI_SIZE := Vector2i(1280, 720)
 var surface: SubViewport
 var directory: String
 var captures: Array[Dictionary] = []
@@ -37,6 +40,8 @@ func _run() -> void:
 	root.get_node("AppSettings").anonymous_play_stats = false
 	surface = SubViewport.new()
 	surface.size = SIZE
+	surface.size_2d_override = UI_SIZE
+	surface.size_2d_override_stretch = true
 	surface.own_world_3d = true
 	surface.gui_disable_input = true
 	surface.render_target_update_mode = SubViewport.UPDATE_ALWAYS
