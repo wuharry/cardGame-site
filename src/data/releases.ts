@@ -3,7 +3,7 @@
  * 公開附件的檔名、大小與檢查碼核對後才部署；各平台驗證範圍另載於版本說明。
  * RELEASE_BASE 可指向公開 GitHub Release 的 /releases/download/<tag>。
  */
-export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36";
+export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37";
 
 /** suspended：附件仍在，但已知嚴重問題，官網與版本 API 暫停提供下載。 */
 export type BuildStatus = "available" | "suspended" | "preparing" | "planned";
@@ -83,23 +83,23 @@ export const BUILDS: Build[] = [
     "platform": "Windows",
     "en": "ZIP · x86_64",
     "status": "available",
-    "file": "TwilightCodex-Windows-20261211-R36.zip",
-    "version": "2026.12.11-R36",
+    "file": "TwilightCodex-Windows-20261213-R37.zip",
+    "version": "2026.12.13-R37",
     "size": "98.0 MiB",
-    "bytes": 102747303,
-    "updated": "2026-12-11",
-    "sha256": "09500fda0bb42ccee7d1ab5060878580534ab353f4996c9f52945dc11d678827",
-    "build": 2026121101,
+    "bytes": 102763067,
+    "updated": "2026-12-13",
+    "sha256": "7fb24e5cd832392c0eca015433143e7e9c6fc2922e74039451987932421a61c5",
+    "build": 2026121301,
     "minimumBuild": 2026120301,
     "protocol": 40,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Windows-20261211-R36.pck",
-      "bytes": 374254544,
-      "sha256": "1b2fac2ba5903d8ab23c14e91fc79c21440d41af170aa075f3b06ebb92ea7890",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36/TwilightCodex-Content-Windows-20261211-R36.pck"
+      "filename": "TwilightCodex-Content-Windows-20261213-R37.pck",
+      "bytes": 374352616,
+      "sha256": "cc9b80c7f22c1010e702bdfe381f6d8558bfbc9618ff87acbcc9c7abc4b9feb7",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37/TwilightCodex-Content-Windows-20261213-R37.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37",
     "requirement": "Windows 10／11 · x86_64 · 滑鼠與鍵盤"
   },
   {
@@ -110,23 +110,23 @@ export const BUILDS: Build[] = [
     "platform": "macOS",
     "en": "ZIP · Universal",
     "status": "available",
-    "file": "TwilightCodex-macOS-20261211-R36.zip",
-    "version": "2026.12.11-R36",
+    "file": "TwilightCodex-macOS-20261213-R37.zip",
+    "version": "2026.12.13-R37",
     "size": "118.9 MiB",
-    "bytes": 124648569,
-    "updated": "2026-12-11",
-    "sha256": "13ba1cb88db4f4fea2760135edeb43c5c05e0addaa3bfbd20076ad4322cbe686",
-    "build": 2026121101,
+    "bytes": 124663528,
+    "updated": "2026-12-13",
+    "sha256": "e01f985f93ab403eba20a1232776e76eaf98b4dff5ade5e3d99722f303b4fec4",
+    "build": 2026121301,
     "minimumBuild": 2026120301,
     "protocol": 40,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-macOS-20261211-R36.pck",
-      "bytes": 374254544,
-      "sha256": "bcf0d5fd77874bc2cc6d4a326de1a74edb49d411982bd47dd74fcaa6da9e8e79",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36/TwilightCodex-Content-macOS-20261211-R36.pck"
+      "filename": "TwilightCodex-Content-macOS-20261213-R37.pck",
+      "bytes": 374352616,
+      "sha256": "029e51a116ece3688c733468e133f202b574b992863c4570c66b0d4aadb796df",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37/TwilightCodex-Content-macOS-20261213-R37.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37",
     "requirement": "macOS 13.0+ · Apple Silicon／Intel · 滑鼠與鍵盤",
     "downloadNotice": {
       "zh": "本版尚未完成 macOS 原生驗收；啟動、操作與完整對局待驗。",
@@ -141,23 +141,23 @@ export const BUILDS: Build[] = [
     "platform": "Linux",
     "en": "ZIP · x86_64",
     "status": "available",
-    "file": "TwilightCodex-Linux-20261211-R36.zip",
-    "version": "2026.12.11-R36",
-    "size": "100.3 MiB",
-    "bytes": 105223634,
-    "updated": "2026-12-11",
-    "sha256": "59c1fab0a696a8ee581b664cb38ee6d27929ecb4f202351f7b901b6740a4368a",
-    "build": 2026121101,
+    "file": "TwilightCodex-Linux-20261213-R37.zip",
+    "version": "2026.12.13-R37",
+    "size": "100.4 MiB",
+    "bytes": 105238439,
+    "updated": "2026-12-13",
+    "sha256": "45c4c980d47463c7d3680671294f781d72bab5396095ef0bc05dc78a98a8204b",
+    "build": 2026121301,
     "minimumBuild": 2026120301,
     "protocol": 40,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Linux-20261211-R36.pck",
-      "bytes": 374254544,
-      "sha256": "73cc200b3810e03edc4e00006d9b6a0de1794da2955eb5df4ba4b90c91061e17",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36/TwilightCodex-Content-Linux-20261211-R36.pck"
+      "filename": "TwilightCodex-Content-Linux-20261213-R37.pck",
+      "bytes": 374352616,
+      "sha256": "7cf3e42eddd9ba0081b7d021dfaaf2fc101e7e0aec3b06261bd15cc186b6b3dd",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37/TwilightCodex-Content-Linux-20261213-R37.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37",
     "requirement": "Linux x86_64 · glibc 2.39+（Ubuntu 24.04+）· Vulkan 或 OpenGL 3.3",
     "downloadNotice": {
       "zh": "Linux 實體顯示卡、操作與完整對局仍待驗。",
@@ -172,23 +172,23 @@ export const BUILDS: Build[] = [
     "platform": "Android",
     "en": "APK · arm64",
     "status": "available",
-    "file": "TwilightCodex-Android-20261211-R36.apk",
-    "version": "2026.12.11-R36",
+    "file": "TwilightCodex-Android-20261213-R37.apk",
+    "version": "2026.12.13-R37",
     "size": "92.5 MiB",
-    "bytes": 96990493,
-    "updated": "2026-12-11",
-    "sha256": "031ebc336096218aa31ca6455c09cf734ad4df70f55c9a1251304aa42477b011",
-    "build": 2026121101,
+    "bytes": 97002867,
+    "updated": "2026-12-13",
+    "sha256": "b47f8087f8ed7404e01af9fce7d9b8f17b18a5da1d3f9dee49b1e037e1615d7f",
+    "build": 2026121301,
     "minimumBuild": 2026120301,
     "protocol": 40,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Android-20261211-R36.pck",
-      "bytes": 140108980,
-      "sha256": "b0fafd4af3164bef4da2f16eaa4e040e6595393fc7af07230362012ff5f1a346",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36/TwilightCodex-Content-Android-20261211-R36.pck"
+      "filename": "TwilightCodex-Content-Android-20261213-R37.pck",
+      "bytes": 140207020,
+      "sha256": "56cbe0ef2f9c12cb7be2e2308097d9fadc14e469816d66d56fc868bdca0555ab",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37/TwilightCodex-Content-Android-20261213-R37.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.11-r36",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37",
     "requirement": "Android 7.0+ · arm64-v8a · Vulkan 相容裝置",
     "downloadNotice": {
       "zh": "這是新 App，需要另外安裝。確認新版正常後，舊版可以移除。遊客與本機進度不會自動轉移；使用原本的帳號登入，可恢復雲端收藏與錢包。本版尚未完成 Android 實機驗證；安裝、觸控與持續效能待驗。",
@@ -277,6 +277,19 @@ export function newsSummary(note: ReleaseNote): string {
 
 /** 依目前程式與版本化驗收整理；歷史開發更新不代表另有可下載的執行檔。 */
 export const RELEASE_NOTES: ReleaseNote[] = [
+{
+  "version": "2026.12.13-R37",
+  "date": "2026-12-13",
+  "title": "R37",
+  "changes": [
+    "Windows／macOS／Linux／Android：2026.12.13-R37。",
+    "R33、R34、R35、R36 還能繼續連線對戰，不用急著更新。",
+    "遠程從者射出的東西照動畫分成火焰、冰、毒、暗影、聖光、自然與雷電；噴火、拉弓的從者改射火焰和箭，不再是藍色光球。",
+    "新增雷電、暗影、地面震波、箭雨的像素特效，雷系、暗系的技能和秘術打中時看得出屬性。",
+    "吐息、咆哮類技能改在原地施放；衝上前的技能不再在空格留下光圈；牧師普攻改成舉杖施法。",
+    "還沒在 Mac、Linux、Android 實機上完整打過一局，遇到問題請回報。"
+  ]
+},
 {
   "version": "2026.12.11-R36",
   "date": "2026-12-11",
