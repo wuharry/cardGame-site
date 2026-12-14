@@ -352,6 +352,74 @@ try {
   await assert.rejects(() => interruptedRetry, error => error.uncertain && error.message.includes("取消舊請求"));
   Date.now = originalNow;
   check(true, "Cancellation during a retry's token refresh also preserves the prior uncertain mutation journal");
+  // Remembered login: only with browser storage, only after the authenticator code, seven idle days at most.
+  const kept = new Map();
+  globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: k => { kept.delete(k); } };
+  const KEY = "twilight-admin-session";
+  const stored = () => JSON.parse(kept.get(KEY) ?? "null");
+  try {
+    const rememberSetup = new AdminAPI();
+    await setupFully(rememberSetup, "remember-setup");
+    check(stored() === null, "The email-code setup login is never remembered");
+    replies.push({ body: {} }); await rememberSetup.signOut();
+
+    const firstTab = new AdminAPI();
+    replies.push(...firstFactor("remember", "operator"));
+    await firstTab.signIn("owner@example.test", "fixture-password");
+    check(stored() === null, "A password-only login is not remembered before the authenticator code");
+    replies.push(...secondFactor("remember", "operator"));
+    await firstTab.completeMfa("123456");
+    check(stored()?.refresh === "remember-aal2-refresh" && !("access" in stored()), "A verified login stores only its refresh token");
+
+    const reloaded = new AdminAPI();
+    const before = calls.length;
+    replies.push(tokenReply("resumed"), adminSession());
+    const resumed = await reloaded.restore();
+    check(resumed?.account_id === "test-admin" && calls.length === before + 2
+      && calls[before].url.includes("grant_type=refresh_token") && calls[before].body.refresh_token === "remember-aal2-refresh"
+      && calls[before + 1].headers.Authorization === "Bearer resumed", "A reload resumes the login without password or authenticator code");
+    check(stored()?.refresh === "resumed-refresh", "The rotated refresh token replaces the stored one");
+    replies.push({ body: { players: [] } });
+    await reloaded.rpc("tcg_admin_players", {});
+    check(calls.at(-1).headers.Authorization === "Bearer resumed", "A resumed login can call administrator RPCs");
+
+    const startedAt = Date.now();
+    kept.set(KEY, JSON.stringify({ refresh: "idle-refresh", used: startedAt - 7 * 86400000 - 1000 }));
+    const idleCalls = calls.length;
+    check(await new AdminAPI().restore() === null && calls.length === idleCalls && stored() === null,
+      "A login idle for more than seven days is dropped without contacting the service");
+
+    kept.set(KEY, JSON.stringify({ refresh: "revoked-refresh", used: Date.now() }));
+    replies.push({ status: 400, body: { error_code: "refresh_token_not_found", msg: "Invalid Refresh Token" } });
+    check(await new AdminAPI().restore() === null && stored() === null, "A refused refresh token ends the remembered login");
+
+    kept.set(KEY, JSON.stringify({ refresh: "outage-refresh", used: Date.now() }));
+    replies.push({ status: 503, body: { message: "temporary outage" } });
+    check(await new AdminAPI().restore() === null && stored()?.refresh === "outage-refresh", "An outage keeps the remembered login for the next visit");
+
+    kept.set(KEY, JSON.stringify({ refresh: "demoted-refresh", used: Date.now() }));
+    replies.push(tokenReply("demoted"), { status: 403, body: { code: "42501", message: "not an administrator" } }, { body: {} });
+    check(await new AdminAPI().restore() === null && stored() === null && calls.at(-1).url.includes("/auth/v1/logout"),
+      "A remembered login that lost administrator access is signed out");
+
+    kept.set(KEY, JSON.stringify({ refresh: "second-tab", used: Date.now() }));
+    const otherTab = new AdminAPI();
+    replies.push(tokenReply("other"), adminSession());
+    await otherTab.restore();
+    kept.delete(KEY); // The first tab signed out.
+    await assert.rejects(() => otherTab.rpc("tcg_admin_players", {}), e => e.status === 401);
+    checks++;
+    replies.push({ body: {} }); await otherTab.signOut();
+
+    kept.set(KEY, JSON.stringify({ refresh: "explicit", used: Date.now() }));
+    const leaving = new AdminAPI();
+    replies.push(tokenReply("leaving"), adminSession());
+    await leaving.restore();
+    replies.push({ body: {} }); await leaving.signOut();
+    check(stored() === null, "Signing out forgets the remembered login");
+    replies.push({ body: {} }); await firstTab.signOut();
+    replies.push({ body: {} }); await reloaded.signOut();
+  } finally { delete globalThis.localStorage; }
   check(calls.every((c) => c.body?.create_user !== true), "No admin flow creates or registers an Auth account");
   check(replies.length === 0, "All scripted HTTP outcomes were consumed");
   console.log(`Admin API: ${checks} checks PASS`);

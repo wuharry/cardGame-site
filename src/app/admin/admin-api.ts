@@ -20,6 +20,11 @@ const TOTP_ISSUER = "紙鴉牌後台";
 // A normal QR with this issuer is ~450 KB; allow even a version-40 (177² module)
 // image while retaining a finite bound on the data URI rendered by the browser.
 const MAX_MFA_SVG_LENGTH = 4_000_000;
+// A fully verified login is remembered in this browser so a reload or a new tab does not ask for
+// the password and authenticator code again. Only the refresh token is stored, and it is dropped
+// after seven days without use.
+const STORE_KEY = "twilight-admin-session";
+export const REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** After the password (or email code), the console needs an authenticator code before any admin RPC. */
 export type MfaStep =
@@ -38,11 +43,86 @@ export class AdminAPI {
   private factorId = "";
   private pendingSetup = false;
   private verified = false; // aal2: an authenticator code was accepted for this session.
+  private remembered = false; // This login is mirrored in localStorage (never the setup login).
   private expirationListeners = new Set<() => void>();
 
   onSessionExpired(listener: () => void) {
     this.expirationListeners.add(listener);
     return () => { this.expirationListeners.delete(listener); };
+  }
+
+  private storage(): Storage | null {
+    try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; }
+  }
+
+  private readRemembered(): { refresh: string; used: number } | null {
+    try {
+      const saved = JSON.parse(this.storage()?.getItem(STORE_KEY) ?? "null") as { refresh?: unknown; used?: unknown } | null;
+      if (typeof saved?.refresh !== "string" || !saved.refresh || saved.refresh.length > 8192
+          || typeof saved.used !== "number" || !Number.isFinite(saved.used)) return null;
+      return { refresh: saved.refresh, used: saved.used };
+    } catch { return null; }
+  }
+
+  /** Stores the current refresh token and restarts the seven-day idle clock. */
+  private remember() {
+    try {
+      const storage = this.storage();
+      if (!storage || !this.refresh) { this.remembered = false; return; }
+      storage.setItem(STORE_KEY, JSON.stringify({ refresh: this.refresh, used: Date.now() }));
+      this.remembered = true;
+    } catch { this.remembered = false; }
+  }
+
+  private forgetRemembered() {
+    this.remembered = false;
+    try { this.storage()?.removeItem(STORE_KEY); } catch { /* Nothing was stored. */ }
+  }
+
+  private clearMemory() {
+    this.epoch++; this.access = ""; this.refresh = ""; this.expiresAt = 0;
+    this.refreshing = null; this.signingInEpoch = null; this.setupAccount = ""; this.setupVerifiedAt = 0;
+    this.factorId = ""; this.pendingSetup = false; this.verified = false; this.remembered = false;
+  }
+
+  /**
+   * Resumes a remembered login after a reload. Returns null when there is none, it has been idle
+   * for more than seven days, or the service no longer accepts it; the caller shows the login form.
+   */
+  async restore(): Promise<AdminSession | null> {
+    if (this.access || this.signingInEpoch !== null) return null;
+    const saved = this.readRemembered();
+    if (!saved) return null;
+    if (Date.now() - saved.used > REMEMBER_MS) { this.forgetRemembered(); return null; }
+    const current = this.epoch;
+    this.signingInEpoch = current;
+    // A refusal ends the remembered login; an outage keeps it for the next visit.
+    const refused = (error: unknown) => error instanceof AdminError
+      && error.status >= 400 && error.status < 500 && error.status !== 429;
+    try {
+      let tokens: unknown;
+      try { tokens = await this.request("/auth/v1/token?grant_type=refresh_token", { refresh_token: saved.refresh }); }
+      catch (error) { if (refused(error)) this.forgetRemembered(); return null; }
+      await this.acceptTokens(tokens, current);
+      // Refresh tokens rotate: store the new one before anything else can fail.
+      this.remember();
+      this.verified = true;
+      try {
+        // The database still requires an authenticator-verified (aal2) administrator on every call.
+        const session = await this.request("/rest/v1/rpc/tcg_admin_session", {}, this.access) as AdminSession | null;
+        if (current !== this.epoch) return null;
+        if (!session?.account_id || !session.email || !["viewer", "operator"].includes(session.access_level)) {
+          await this.signOut(); return null;
+        }
+        return session;
+      } catch (error) {
+        if (current !== this.epoch) return null;
+        if (refused(error)) await this.signOut(); else this.clearMemory();
+        return null;
+      }
+    } finally {
+      if (this.signingInEpoch === current) this.signingInEpoch = null;
+    }
   }
 
   private async request(path: string, body: unknown, token = "", method: "POST" | "PUT" | "GET" | "DELETE" = "POST"): Promise<unknown> {
@@ -233,7 +313,9 @@ export class AdminAPI {
       if (!session?.account_id || !session.email || !["viewer", "operator"].includes(session.access_level)) {
         throw new AdminError("管理權限回覆不完整，請重新登入。");
       }
+      // The email-code login only exists to set a password and is signed out right after.
       if (this.pendingSetup) { this.setupAccount = session.account_id; this.setupVerifiedAt = Date.now(); }
+      else this.remember();
       this.pendingSetup = false;
       return session;
     } catch (error) {
@@ -267,16 +349,22 @@ export class AdminAPI {
     try {
       // No administrator RPC leaves the browser before the authenticator code is accepted.
       if (!this.access || !this.verified) throw new AdminError("請先登入。", false, 401);
+      // Another tab may have signed out, or rotated the shared refresh token since this tab last used it.
+      const shared = this.remembered ? this.readRemembered() : null;
+      if (this.remembered && (!shared || Date.now() - shared.used > REMEMBER_MS)) {
+        throw new AdminError("登入已到期，請重新登入。", false, 401);
+      }
       if (Date.now() > this.expiresAt - 60000) {
         if (!this.refreshing) {
           const refreshing = (async () => {
             const refreshed = await this.request("/auth/v1/token?grant_type=refresh_token", {
-              refresh_token: this.refresh,
+              refresh_token: shared?.refresh ?? this.refresh,
             }) as { access_token: string; refresh_token: string; expires_in: number };
             if (current !== this.epoch) throw new AdminError("已登出，取消舊請求。", true);
             if (!refreshed.access_token || !refreshed.refresh_token) throw new AdminError("請重新登入。", false, 401);
             this.access = refreshed.access_token; this.refresh = refreshed.refresh_token;
             this.expiresAt = Date.now() + refreshed.expires_in * 1000;
+            if (this.remembered) this.remember();
           })();
           this.refreshing = refreshing;
           void refreshing.finally(() => { if (this.refreshing === refreshing) this.refreshing = null; }).catch(() => {});
@@ -285,6 +373,7 @@ export class AdminAPI {
       }
       const result = await this.request(`/rest/v1/rpc/${name}`, body, this.access);
       if (current !== this.epoch) throw new AdminError("已登出，取消舊請求。", true);
+      if (this.remembered) this.remember(); // Using the console restarts the seven-day idle clock.
       return result as T;
     } catch (error) {
       // A response can arrive after its page has unmounted. Only the matching
@@ -298,9 +387,10 @@ export class AdminAPI {
 
   async signOut() {
     const token = this.access;
-    this.epoch++; this.access = ""; this.refresh = ""; this.expiresAt = 0;
-    this.refreshing = null; this.signingInEpoch = null; this.setupAccount = ""; this.setupVerifiedAt = 0;
-    this.factorId = ""; this.pendingSetup = false; this.verified = false;
+    // Only a login that was remembered may remove the stored one; a cancelled or failed new
+    // attempt in this tab leaves another tab's login alone.
+    if (this.remembered) this.forgetRemembered();
+    this.clearMemory();
     await this.revoke(token);
   }
 

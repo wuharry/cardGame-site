@@ -195,6 +195,16 @@ export default function AdminConsole() {
     if (page === "players" || saved) await loadList();
   };
 
+  // A login remembered in this browser resumes without the password and authenticator code.
+  const resumeLogin = useEffectEvent(() => {
+    void work(async () => {
+      requestedPage.current = pageFromHash(window.location.hash);
+      const remembered = await api.restore();
+      if (remembered) await finishLogin(remembered);
+    });
+  });
+  useEffect(() => { resumeLogin(); }, []);
+
   const cancelSetup = async () => {
     setSetup(false); setSetupSession(null); setSent(false);
     setPassword(""); setConfirmPassword(""); setCode("");
