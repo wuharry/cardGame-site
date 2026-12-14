@@ -5,7 +5,8 @@ import { AdminAPI, AdminError } from "./admin-api";
 import { countAxis, dailyRows, hasMeasurement, livePresence, measuredSegments, tickIndices, type PlayDashboard, type GuestList, type PlayerRates } from "./play-analytics-types";
 import styles from "./admin.module.css";
 import { DashboardOverview, WinLossBar } from "./dashboard-visuals";
-import { guestCode, missingGrowthRPC, platformLabels, readGrowth, type Growth, type GuestSearch, type Onboarding } from "./growth-data";
+import { guestCode, missingGrowthRPC, missingInternalRPC, platformLabels, readGrowth, readInternalInstalls, type Growth, type GuestSearch,
+  type InternalInstalls, type Onboarding } from "./growth-data";
 import { BarList, DeviceModes, EconomyPanel, GuestProgress, PlatformBadge, RetentionPanel, TutorialBadge, TutorialSteps } from "./growth-visuals";
 
 const date = (s: string) => new Date(s).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" });
@@ -152,10 +153,12 @@ function OutcomeBar({ outcomes }: { outcomes: PlayDashboard["formal_outcomes"] }
 
 type GuestRow = GuestList["players"][number] & { onboarding?: Onboarding | null };
 
-function GuestTable({ rows, fresh, tutorial = false }: { rows: GuestRow[]; fresh: boolean; tutorial?: boolean }) {
+function GuestTable({ rows, fresh, tutorial = false, onMark, marking = false }: {
+  rows: GuestRow[]; fresh: boolean; tutorial?: boolean; onMark?: (installId: string) => void; marking?: boolean;
+}) {
   if (!rows.length) return null;
   return <div className={styles.tableScroll}><table><thead><tr><th>Traveler 碼</th><th>最近活動</th><th>平台／版本</th><th>遊玩</th>
-    {tutorial && <th>教學</th>}<th>各模式結果</th></tr></thead>
+    {tutorial && <th>教學</th>}<th>各模式結果</th>{onMark && <th>內部裝置</th>}</tr></thead>
     <tbody>{rows.map(g => <tr key={g.install_id}>
       <td title={g.install_id}><strong className={styles.guestCode}>{g.install_id.slice(0, 8).toUpperCase()}</strong>
         {fresh && g.online && <small className={styles.onlineDot}>線上</small>}</td>
@@ -163,7 +166,8 @@ function GuestTable({ rows, fresh, tutorial = false }: { rows: GuestRow[]; fresh
       <td><PlatformBadge platform={g.stats.platform} /><small>{g.stats.version}</small></td>
       <td>{Math.floor(g.stats.play_seconds / 60)} 分<small>啟動 {g.stats.launches} 次</small></td>
       {tutorial && <td><TutorialBadge onboarding={g.onboarding ?? null} /></td>}
-      <td><DeviceModes modes={g.stats.modes} /></td></tr>)}</tbody></table></div>;
+      <td><DeviceModes modes={g.stats.modes} /></td>
+      {onMark && <td><button type="button" disabled={marking} onClick={() => onMark(g.install_id)}>這是我的測試機</button></td>}</tr>)}</tbody></table></div>;
 }
 
 export default function PlayAnalytics({ api, disabled, onExpired, view = "analytics" }: {
@@ -177,6 +181,9 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   const [search, setSearch] = useState("");
   const [found, setFound] = useState<GuestSearch | null>(null);
   const [searchNote, setSearchNote] = useState("");
+  const [internal, setInternal] = useState<InternalInstalls | null>(null);
+  const [internalNote, setInternalNote] = useState("");
+  const [marking, setMarking] = useState(false);
   const [guestPage, setGuestPage] = useState(0);
   const [ratePage, setRatePage] = useState(0);
   const [error, setError] = useState("");
@@ -191,7 +198,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   useEffect(() => { expired.current = onExpired; }, [onExpired]);
   const clearPrivateData = useCallback(() => {
     request.current++; searchRequest.current++; setRevoked(true);
-    setData(null); setGuests(null); setRates(null); setGrowth(null); setFound(null); expired.current();
+    setData(null); setGuests(null); setRates(null); setGrowth(null); setFound(null); setInternal(null); expired.current();
   }, []);
   useEffect(() => {
     let active = true;
@@ -255,6 +262,46 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
     }
   };
 
+  const [internalRevision, setInternalRevision] = useState(0);
+  useEffect(() => {
+    if (view !== "guests" || disabled || revoked) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const list = readInternalInstalls(await api.rpc("tcg_admin_internal_installs", {}));
+        if (active) { setInternal(list); setInternalNote(""); }
+      } catch (e) {
+        if (!active) return;
+        if (e instanceof AdminError && (e.status === 401 || e.status === 403)) { clearPrivateData(); return; }
+        setInternal(null);
+        setInternalNote(missingInternalRPC(e) ? "內部裝置功能尚未啟用：資料庫還沒套用 20261214_internal_installs.sql。"
+          : e instanceof Error ? e.message : "內部裝置名單載入失敗。");
+      }
+    };
+    void load();
+    return () => { active = false; };
+  }, [api, view, disabled, revoked, internalRevision, clearPrivateData]);
+  // Marking deletes what the device already uploaded, so it always asks first.
+  const changeInternal = async (installId: string, mark: boolean) => {
+    const code = installId.slice(0, 8).toUpperCase();
+    if (!window.confirm(mark
+      ? `把 Traveler-${code} 標成內部裝置？\n它已上傳的遊玩統計會被刪除且無法復原，之後也不再記錄。`
+      : `取消 Traveler-${code} 的內部裝置標記？\n它會從零開始重新記錄，刪掉的統計不會回來。`)) return;
+    setMarking(true);
+    try {
+      await api.rpc(mark ? "tcg_admin_mark_internal_install" : "tcg_admin_unmark_internal_install",
+        mark ? { p_install: installId, p_note: "" } : { p_install: installId });
+      searchRequest.current++; setFound(null);
+      setSearchNote(mark ? `Traveler-${code} 已標成內部裝置，統計已刪除。` : `Traveler-${code} 已取消標記。`);
+      setInternalRevision(v => v + 1); setRevision(v => v + 1);
+    } catch (e) {
+      if (e instanceof AdminError && e.status === 401) { clearPrivateData(); return; }
+      setSearchNote(missingInternalRPC(e) ? "內部裝置功能尚未啟用：資料庫還沒套用 20261214_internal_installs.sql。"
+        : e instanceof AdminError && e.status === 403 ? "這個帳號只有檢視權限，不能標記內部裝置。"
+        : e instanceof Error ? e.message : "標記失敗。");
+    } finally { setMarking(false); }
+  };
+
   if (revoked) return <p role="status">登入或管理權限已失效，私人統計已清除。</p>;
 
   const live = data ? livePresence(data, clock) : null;
@@ -291,8 +338,14 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
         <button type="submit" disabled={disabled}>查詢</button>
       </form>
       {searchNote && <p className={styles.note} role="status">{searchNote}</p>}
-      {found && (found.players.length ? <GuestTable rows={found.players} fresh={!!guestFresh} tutorial />
+      {found && (found.players.length ? <GuestTable rows={found.players} fresh={!!guestFresh} tutorial
+          onMark={disabled || internalNote ? undefined : id => void changeInternal(id, true)} marking={marking} />
         : <p className={styles.empty}>沒有符合 {found.code.toUpperCase()} 的裝置。</p>)}
+      {internalNote ? <p className={styles.note} role="status">{internalNote}</p>
+        : internal && <p className={styles.note}>內部裝置（不計入統計）：{internal.installs.length
+          ? internal.installs.map(row => <span key={row.install_id} title={row.install_id}> Traveler-{row.code}
+            <button type="button" disabled={marking || disabled} onClick={() => void changeInternal(row.install_id, false)}>取消</button></span>)
+          : "尚未標記。查詢自己的 Traveler 碼後可以標記。"}</p>}
     </section>}
     {view === "guests" && data && <>
       <div className={styles.rateTiles} data-size="large">

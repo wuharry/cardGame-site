@@ -25,6 +25,21 @@ const nullableCount = (value: unknown) => value === null || (typeof value === "n
 export const missingGrowthRPC = (error: unknown) => error instanceof AdminError && error.status === 404 &&
   /尚未安裝|PGRST202|tcg_admin_growth|tcg_admin_guest_search/.test(error.message);
 
+// Our own test machines (game repo: deploy/account/20261214_internal_installs.sql). Marking one
+// erases the statistics it uploaded and rejects its later reports.
+export type InternalInstalls = { installs: { install_id: string; code: string; note: string; marked_at: string }[] };
+export const missingInternalRPC = (error: unknown) => error instanceof AdminError && error.status === 404 &&
+  /尚未安裝|PGRST202|internal_install/.test(error.message);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function readInternalInstalls(value: unknown): InternalInstalls {
+  const installs = (value as InternalInstalls)?.installs;
+  if (!Array.isArray(installs) || !installs.every(row => row && UUID.test(row.install_id)
+    && typeof row.code === "string" && typeof row.note === "string" && typeof row.marked_at === "string")) {
+    throw new Error("內部裝置名單格式不正確。");
+  }
+  return { installs };
+}
+
 // Reject malformed payloads instead of drawing misleading zeros.
 export function readGrowth(value: unknown): Growth {
   const data = value as Growth;

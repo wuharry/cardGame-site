@@ -108,3 +108,11 @@ API 依據：[Supabase MFA（TOTP）](https://supabase.com/docs/guides/auth/auth
 - 發放／結案／功能開關共用可重試 UUID，瀏覽器 sessionStorage 只存操作內容，不存 JWT。已送出結果未明時不能重新填另一筆，重新登入仍恢復原操作。
 - 後台關閉 Demo 同時限制伺服器申請／發放，新遊戲隱藏入口；歷史與已發餘額不刪除。通知採後台待辦，沒有 Email 寄送。
 - 新驗證：`node scripts/test-demo-requests.mjs`。本機合成預覽保留明確標示，所有寫入仍拒絕；不能以預覽結果代表正式資料庫已部署。
+
+## 內部裝置標記（2026-12-14，本機完成、未部署）
+
+「遊客統計」頁的「找某位試玩者」查到裝置後，每列多一顆「這是我的測試機」。按下會先跳確認，確認後呼叫 `tcg_admin_mark_internal_install`：這台已上傳的遊玩統計被刪除、之後也不再記錄。同一區塊下方列出目前的內部裝置，各有「取消」；取消後從零重新記錄，刪掉的不會回來。
+
+- 需要遊戲 repo 的 `deploy/account/20261214_internal_installs.sql` 已套用；沒套用時顯示「內部裝置功能尚未啟用」，查詢功能照常。
+- 標記與取消要 operator 權限；viewer 只看得到名單。
+- 驗證：`node scripts/test-admin-growth.mjs`（33 項）、`npx tsc --noEmit`、`npx eslint src/app/admin`。瀏覽器實際操作與正式資料庫：NOT RUN。

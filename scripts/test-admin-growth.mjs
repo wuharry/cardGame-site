@@ -86,4 +86,12 @@ check(render(visuals.GuestProgress, { funnel: { ...growth.funnel, onboarding_rep
 check(data.guestFunnel(growth.funnel).some(row => row.label === "曾完賽") && !data.guestFunnel(growth.funnel).some(row => row.label.includes("第一場")), "independent match milestones do not claim first-attempt completion");
 assert.throws(() => data.readGrowth({ ...growth, platforms: [{ platform: "Android", installs: -1 }] })); checks++;
 assert.throws(() => data.readGrowth({ ...growth, tutorial_steps: [{ version: "x", name: "SUMMON", step: 3, steps: 0, installs: 1, completed: 0 }] })); checks++;
+const internal = { installs: [{ install_id: "decade00-0000-4000-8000-00000000d003", code: "DECADE00", note: "", marked_at: "2026-12-14T03:00:00Z" }] };
+check(data.readInternalInstalls(internal).installs[0].code === "DECADE00" && data.readInternalInstalls({ installs: [] }).installs.length === 0,
+  "internal install list accepts marked devices and an empty list");
+assert.throws(() => data.readInternalInstalls({ installs: [{ ...internal.installs[0], install_id: "DECADE00" }] })); checks++;
+assert.throws(() => data.readInternalInstalls({})); checks++;
+check(data.missingInternalRPC(new AdminError("Could not find the function public.tcg_admin_internal_installs (PGRST202)", false, 404))
+  && !data.missingInternalRPC(new AdminError("tcg_admin_mark_internal_install", false, 500)) && !data.missingInternalRPC(new Error("PGRST202")),
+  "only a 404 for the internal-install RPCs reads as a missing migration");
 console.log(`PASS admin growth: ${checks} checks for payload validation, funnels, retention windows, tutorial steps, guest codes and visuals`);
