@@ -29,6 +29,23 @@
 .summary strong { font-size: 25px; }
 .panel { background: #172328; border: 1px solid #35484a; border-radius: 10px; padding: 24px; margin: 20px 0; }
 .toolbar { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.analyticsToolbar { position: relative; }
+.analyticsLight {
+  position: absolute; inset: auto 0 -10px; height: 3px; border-radius: 2px;
+  background: #091014; pointer-events: none; animation: statsReveal .15s .22s backwards;
+}
+.analyticsLight::after {
+  content: ""; display: block; height: 100%; width: 40%;
+  background: linear-gradient(90deg, transparent, #24d2eb 29%, #daffff, #24d2eb 71%, transparent);
+  filter: drop-shadow(0 0 4px #21d8e6);
+  animation: statsTravel 1.45s ease-in-out infinite alternate;
+}
+@keyframes statsReveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes statsTravel { from { transform: translateX(0); } to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) {
+  .analyticsLight, .analyticsLight::after { animation: none; }
+  .analyticsLight::after { margin-inline: auto; }
+}
 .toolbar form { display: flex; gap: 10px; width: min(480px, 100%); }
 .tableScroll { overflow-x: auto; }
 .tableScroll:focus-visible { outline: 2px solid #dbc486; outline-offset: 2px; }
@@ -177,6 +194,9 @@
 .panel { box-shadow: 0 8px 25px #0000000a; }
 .root .panel > .toolbar h2, .root .chartGrid h3 { letter-spacing: -.025em; }
 .root .tableScroll table { min-width: 560px; }
+.root .tableScroll .practiceTable { min-width: 0; font-variant-numeric: tabular-nums; }
+.root .practiceTable :is(th, td) { padding-inline: 6px; min-width: 0; white-space: nowrap; }
+.root .practiceTable :is(th, td):not(:first-child) { text-align: right; }
 .root th { font-size: 11px; letter-spacing: .025em; }
 .root tbody tr:hover { background: #ffffff03; }
 .root code { font-size: 11px; }

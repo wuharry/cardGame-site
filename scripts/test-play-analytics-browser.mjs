@@ -156,7 +156,13 @@ export default function Fixture() {
       else if (name === "tcg_admin_guest_players") result = { page: 0, total: 0, players: [] };
       else if (name === "tcg_admin_player_rates") result = { page: 0, players: [{ id: "fixture-player", email: "fixture@example.invalid", wins: 3, losses: 1, draws: 0, total: 4, win_rate: 75, loss_rate: 25, verified_match_online: false }] };
       // Optional panels before their migrations show 「尚未啟用」.
-      else if (["tcg_admin_growth", "tcg_admin_boot_progress", "tcg_admin_internal_installs"].includes(name))
+      else if (name === "tcg_admin_boot_progress") result = [{
+        version: "fixture", launched: 100, download_started: 44, cache_hits: 30, content_ready: 72,
+        menu_reached: 70, tutorial_started: 52, tutorial_completed: 28, first_match: 22,
+        finished: 15, second_match: 8, updated_at: null, download_ready: 33, practice_offered: 90,
+        drill_started: 82, drill_won: 41, early_started: 72, early_completed: 54,
+      }];
+      else if (["tcg_admin_growth", "tcg_admin_internal_installs"].includes(name))
         return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       else throw new Error(`Unexpected fixture RPC ${name}`);
       return route.fulfill({ json: result });
@@ -171,6 +177,13 @@ export default function Fixture() {
     const section = page.getByRole("region", { name: "對局耗時分析", exact: true });
     await section.getByText("fixture-formal-new", { exact: true }).waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Page has no horizontal overflow");
+    const bootPanel = page.locator("article").filter({ has: page.getByRole("heading", { name: "首次遊玩 · 各版本累計" }) }).first();
+    await bootPanel.getByText("逆轉練習", { exact: true }).waitFor();
+    assert((await bootPanel.innerText()).includes("33 / 44"));
+    const practiceTable = bootPanel.getByRole("table", { name: "啟動頁練習" });
+    assert(await practiceTable.evaluate(table => table.scrollWidth <= table.parentElement.clientWidth + 1),
+      "All practice metrics are visible without sideways scrolling");
+    await bootPanel.screenshot({ path: join(output, prefix + "-boot.png") });
     const dailyPanel = page.locator("article").filter({ has: page.getByRole("heading", { name: "每日玩家活動 · 近 28 日" }) });
     const plot = dailyPanel.locator("svg");
     await plot.focus(); await page.keyboard.press("Home");
@@ -279,6 +292,10 @@ export default function Fixture() {
     delayDashboard = true;
     const delayedOverview = page.waitForRequest(request => request.url().includes("tcg_admin_play_dashboard"));
     await page.getByRole("region", { name: "遊玩統計", exact: true }).getByRole("button", { name: "更新", exact: true }).click(); await delayedOverview;
+    const indicator = page.getByRole("progressbar", { name: "載入遊玩統計" });
+    await indicator.waitFor();
+    assert.equal((await indicator.boundingBox()).height, 3);
+    assert.equal(await indicator.getAttribute("aria-valuenow"), null, "Unknown wait time has no invented percentage");
     scenario = "expired";
     await section.getByRole("button", { name: "查詢", exact: true }).click();
     await page.getByText("PRIVATE DATA CLEARED").waitFor();
@@ -393,7 +410,7 @@ export default function Fixture() {
     const mutationId = calls.find(c => c.name === "tcg_admin_change").body.p_request;
     await page.goto(`http://127.0.0.1:${port}/admin#card-stats`);
     await page.reload(); // A fragment-only goto preserves the document; recovery requires a real reload.
-    await login();
+    await page.getByRole("button", { name: "登出", exact: true }).waitFor();
     await page.getByText("找到一筆尚未確認的操作，請重試同一筆以確認結果。", { exact: true }).waitFor();
     assert.equal(new URL(page.url()).hash, "#players", "Restored operation opens its own player page");
     uncertainChange = false;

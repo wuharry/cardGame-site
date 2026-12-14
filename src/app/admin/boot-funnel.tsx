@@ -9,8 +9,14 @@ const stages = [
   ["tutorial_started", "開始教學"], ["tutorial_completed", "完成教學"], ["first_match", "教學後開局"],
   ["finished", "首次完賽"], ["second_match", "完賽後再開局"],
 ] as const;
+const branchKeys = ["download_ready", "practice_offered", "drill_started", "drill_won", "early_started", "early_completed"] as const;
+type Branches = Record<(typeof branchKeys)[number], number>;
 export type BootRow = Record<(typeof stages)[number][0] | "download_started" | "cache_hits", number>
-  & { version: string; updated_at: string | null };
+  & { version: string; updated_at: string | null } & Partial<Branches>;
+
+function hasBranches(row: BootRow): row is BootRow & Branches {
+  return branchKeys.every(k => Number.isSafeInteger(row[k]) && (row[k] ?? -1) >= 0);
+}
 
 export function readBoot(input: unknown): BootRow[] {
   if (!Array.isArray(input)) throw new Error("Invalid boot data");
@@ -24,12 +30,40 @@ export function readBoot(input: unknown): BootRow[] {
       || stages.some(([k], i) => !validCount(row[k]) || (i > 0 && row[k] > row[stages[i - 1][0]]))) {
       throw new Error("Invalid boot progress");
     }
+    if (branchKeys.some(k => k in row) && (!hasBranches(row)
+      || row.download_ready > Math.min(row.download_started, row.content_ready)
+      || row.practice_offered > row.launched
+      || row.drill_won > row.drill_started || row.drill_started > row.practice_offered
+      || row.early_completed > row.early_started || row.early_started > row.practice_offered)) {
+      throw new Error("Invalid boot branches");
+    }
     versions.add(row.version);
   }
   return input;
 }
 
 const ratio = (count: number, total: number) => total ? (100 * count / total).toFixed(1) + "%" : "—";
+
+function FirstPlay({ row }: { row: BootRow }) {
+  if (!hasBranches(row)) return <small>此資料來源尚未提供啟動頁練習統計。</small>;
+  const activities = [
+    ["逆轉練習", row.drill_started, row.drill_won],
+    ["完整教學", row.early_started, row.early_completed],
+  ] as const;
+  return <>
+    <p>開始下載後素材就緒　{row.download_ready} / {row.download_started} 台（{ratio(row.download_ready, row.download_started)}）</p>
+    {row.practice_offered ? <>
+      <h4>啟動頁練習 · {row.practice_offered} 台可使用</h4>
+      <div className={styles.tableScroll}><table className={styles.practiceTable} aria-label="啟動頁練習">
+        <thead><tr><th scope="col">項目</th><th scope="col">開始</th><th scope="col">完成</th><th scope="col">完成率</th></tr></thead>
+        <tbody>{activities.map(([label, started, completed]) => <tr key={label}>
+          <th scope="row">{label}</th><td>{started}</td><td>{completed}</td><td>{ratio(completed, started)}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <small>含封面與下載中開啟的對局。練習以獲勝計，教學以完成最後一步計。每台裝置每項只算一次，可參加兩項。</small>
+    </> : <small>此版本尚未回報啟動頁練習入口。</small>}
+  </>;
+}
 
 export function BootFunnel({ rows, note, growth }: { rows: BootRow[] | null; note: string; growth: Growth | null }) {
   const [version, setVersion] = useState("");
@@ -43,6 +77,8 @@ export function BootFunnel({ rows, note, growth }: { rows: BootRow[] | null; not
         <small>最後進度更新　{row.updated_at ? new Date(row.updated_at).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }) + "（台北）" : "尚無時間紀錄"}</small>
       </div>
       <p>首次取得素材　開始下載 {row.download_started} 台　快取命中 {row.cache_hits} 台　其他或未回報 {row.launched - row.download_started - row.cache_hits} 台</p>
+      <FirstPlay row={row} />
+      <h4>主流程</h4>
       <div className={styles.tableScroll}><table><thead><tr><th scope="col">階段</th><th scope="col">裝置數</th><th scope="col">前一步留存</th>
         <th scope="col">未到此步</th><th scope="col">流失率</th></tr></thead><tbody>
         {stages.map(([k, label], i) => {
@@ -51,7 +87,7 @@ export function BootFunnel({ rows, note, growth }: { rows: BootRow[] | null; not
             <td>{i ? prev - row[k] : "—"}</td><td>{i ? ratio(prev - row[k], prev) : "—"}</td></tr>;
         })}
       </tbody></table></div>
-      <small>僅計同版本依序到達各步、同意統計且成功註冊的遊客裝置。排除內部及隔離測試。對戰含單人、區網與同機，離場未完賽不算完成。尚未到達的玩家日後可能回來。</small>
+      <small>僅計同版本同意統計且成功註冊的遊客裝置。啟動頁教學會在進入主選單後列入主流程。排除內部及隔離測試。對戰含單人、區網與同機，離場未完賽不算完成。尚未到達的玩家日後可能回來。</small>
       {steps && <details><summary>教學停在哪一步 · {steps.installs} 台有步驟紀錄</summary>
         <p>按每台裝置最近回報的最遠步驟計算，僅列有回報的步驟。此樣本與啟動統計分開。</p>
         <div className={styles.tableScroll}><table><thead><tr><th>最遠步驟</th><th>已到達</th><th>停在此步且未完成</th><th>停留比例</th></tr></thead><tbody>

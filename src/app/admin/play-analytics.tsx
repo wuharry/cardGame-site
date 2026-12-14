@@ -229,7 +229,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
             if (e instanceof AdminError && (e.status === 401 || e.status === 403)) throw e;
             setBoot(null);
             setBootNote(e instanceof Error && /PGRST202|尚未安裝|tcg_admin_boot_progress/.test(e.message)
-              ? "首次遊玩統計尚未啟用，需先套用 20261214_boot_progress.sql。" : "首次遊玩資料讀取失敗，請稍後再試。");
+              ? "首次遊玩統計尚未啟用，需依序套用 20261214_boot_progress.sql 和 20261214_practice_progress.sql。" : "首次遊玩資料讀取失敗，請稍後再試。");
           }
 
           try {
@@ -323,8 +323,10 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   const live = data ? livePresence(data, clock) : null;
   const guestFresh = data && clock - Date.parse(data.generated_at) < 90000;
   return <section aria-label={view === "analytics" ? "遊玩統計" : view === "guests" ? "遊客統計" : "玩家戰績統計"}>
-    <div className={styles.toolbar}><small>{data ? `更新於 ${date(data.generated_at)}` : "載入統計中…"}</small>
-      <button disabled={busy || disabled} onClick={() => setRevision(v => v + 1)}>{busy ? "更新中…" : "更新"}</button></div>
+    <div className={`${styles.toolbar} ${styles.analyticsToolbar}`}><small>{data ? `更新於 ${date(data.generated_at)}` : busy ? "載入統計中…" : "尚無統計資料"}</small>
+      <button disabled={busy || disabled} onClick={() => setRevision(v => v + 1)}>{busy ? "更新中…" : "更新"}</button>
+      {busy && <span className={styles.analyticsLight} role="progressbar" aria-label="載入遊玩統計" />}
+    </div>
     {error && <p className={styles.message} role="status">{error} {data && "下方保留上次數據。"}</p>}
     <details className={styles.helpDetails}><summary>指標說明</summary>
       {view === "analytics" ? <>
