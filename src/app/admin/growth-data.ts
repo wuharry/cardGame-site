@@ -111,6 +111,7 @@ export function guestCode(input: string) {
 export const stepLabels: Record<string, string> = {
   MULLIGAN: "換牌", INSPECT: "看卡", MANA: "魔力", SUMMON: "召喚", SICKNESS: "召喚暈眩", END_TURN: "結束回合",
   ENEMY_SUMMON: "對手召喚", BLOCK: "前排阻擋", ATTACK: "攻擊", DAMAGE: "傷害", SECOND_SUMMON: "第二次召喚",
+  SOLDIER_SKILL: "防禦姿態", ENEMY_THREAT: "迫近的威脅", RECYCLE: "回收換魔力", CHARGE: "狼人衝鋒",
   SECOND_END: "第二次結束", ENEMY_PASS: "對手回合", HERO: "攻擊英雄", COMPLETE: "完成", MORE: "延伸說明",
 };
 

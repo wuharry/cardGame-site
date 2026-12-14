@@ -6,8 +6,10 @@ import { loadTsModule } from "./lib/load-ts-module.mjs";
 const load = (file, imports) => loadTsModule(new URL(file, import.meta.url), imports, { allowNodeModules: true });
 const helpers = await load("../src/app/admin/play-analytics-types.ts");
 const growthData = await load("../src/app/admin/growth-data.ts", { "./admin-api": {} });
+const boot = await load("../src/app/admin/boot-funnel.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
 const growthVisuals = await load("../src/app/admin/growth-visuals.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
 const charts = await load("../src/app/admin/play-analytics.tsx", {
+  "./boot-funnel": boot,
   "./growth-data": growthData, "./growth-visuals": growthVisuals,
   "./play-analytics-types": helpers, "./admin-api": {}, "./match-duration": { default: () => null },
   "./card-stats": { default: () => null }, "./admin.module.css": {},
@@ -18,6 +20,13 @@ const sample = { minute: "2026-10-13T07:00:00Z", online_connections: 0, lobby_co
 const data = { generated_at: new Date(now).toISOString(), days: 28, servers: [], daily: [], online_samples: [], guest_modes: [] };
 let checks = 0;
 const check = (ok, label) => { assert.ok(ok, label); checks++; console.log("PASS", label); };
+const version = { version: "fixture", launched: 100, download_started: 44, cache_hits: 30, content_ready: 72,
+  menu_reached: 70, tutorial_started: 52, tutorial_completed: 28, first_match: 22, finished: 15, second_match: 8, updated_at: null };
+const funnel = renderToStaticMarkup(createElement(boot.BootFunnel, { rows: boot.readBoot([version]), note: "", growth: null }));
+check(funnel.includes("快取命中 30 台") && funnel.includes("開始下載 44 台"), "Cache hits and downloads are distinct");
+check(funnel.includes("53.3%") && funnel.includes("46.7%"), "Repeat play retention and loss use finished matches");
+assert.throws(() => boot.readBoot([{ ...version, cache_hits: 90 }]), /Invalid boot/);
+assert.throws(() => boot.readBoot([{ ...version, second_match: 16 }]), /Invalid boot/);
 check(helpers.livePresence(data, now) === null, "Missing server is unknown, not zero");
 data.servers = [{ fresh: true, received_at: new Date(now).toISOString(), presence: { online_players: 0, lobby_players: 0, playing_players: 0 } }];
 check(helpers.livePresence(data, now).online === 0, "A fresh zero measurement is shown as zero");

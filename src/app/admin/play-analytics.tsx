@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { BootFunnel, readBoot, type BootRow } from "./boot-funnel";
 import { AdminAPI, AdminError } from "./admin-api";
 import { countAxis, dailyRows, hasMeasurement, livePresence, measuredSegments, tickIndices, type PlayDashboard, type GuestList, type PlayerRates } from "./play-analytics-types";
 import styles from "./admin.module.css";
@@ -177,6 +178,8 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   const [guests, setGuests] = useState<GuestList | null>(null);
   const [rates, setRates] = useState<PlayerRates | null>(null);
   const [growth, setGrowth] = useState<Growth | null>(null);
+  const [boot, setBoot] = useState<BootRow[] | null>(null);
+  const [bootNote, setBootNote] = useState("");
   const [growthNote, setGrowthNote] = useState("");
   const [search, setSearch] = useState("");
   const [found, setFound] = useState<GuestSearch | null>(null);
@@ -198,7 +201,8 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   useEffect(() => { expired.current = onExpired; }, [onExpired]);
   const clearPrivateData = useCallback(() => {
     request.current++; searchRequest.current++; setRevoked(true);
-    setData(null); setGuests(null); setRates(null); setGrowth(null); setFound(null); setInternal(null); expired.current();
+    setData(null); setGuests(null); setRates(null); setGrowth(null); setBoot(null);
+    setFound(null); setInternal(null); expired.current();
   }, []);
   useEffect(() => {
     let active = true;
@@ -216,6 +220,18 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
         if (!active || request.current !== generation) return;
         setData(dashboard); setGuests(guestList); setRates(rateList); setError(""); setClock(Date.now());
         if (view !== "player-rates") {
+          try {
+            const rows = readBoot(await api.rpc<unknown>("tcg_admin_boot_progress", {}));
+            if (!active || request.current !== generation) return;
+            setBoot(rows); setBootNote("");
+          } catch (e) {
+            if (!active || request.current !== generation) return;
+            if (e instanceof AdminError && (e.status === 401 || e.status === 403)) throw e;
+            setBoot(null);
+            setBootNote(e instanceof Error && /PGRST202|尚未安裝|tcg_admin_boot_progress/.test(e.message)
+              ? "首次遊玩統計尚未啟用，需先套用 20261214_boot_progress.sql。" : "首次遊玩資料讀取失敗，請稍後再試。");
+          }
+
           try {
             const next = readGrowth(await api.rpc<unknown>("tcg_admin_growth", { p_days: 28 }));
             if (!active || request.current !== generation) return;
@@ -321,6 +337,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
       </> : <p>正式伺服器累計戰績。勝率＝勝／（勝＋敗），平手另列；少量樣本僅供觀察，未完賽顯示無樣本。</p>}
     </details>
     {view === "analytics" && <><DashboardOverview data={data} now={clock} live={live} guestFresh={!!guestFresh} growth={growth} growthNote={growthNote} />
+      <BootFunnel rows={boot} note={bootNote} growth={growth} />
     {data && <div className={styles.chartGrid}>
       <article className={styles.panel}><h3>每日玩家活動 · 近 28 日</h3><DailyChart data={data} /></article>
       <article className={styles.panel}><h3>主機連線 · 最近 24 小時</h3><OnlineChart data={data} />
@@ -354,6 +371,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
         <div><span>總遊玩</span><strong>{hours(data.counts.guest_play_seconds)}</strong><small>小時</small></div>
         <div><span>現在線上</span><strong>{guestFresh ? data.counts.guest_online : "—"}</strong><small>90 秒內有回報</small></div>
       </div>
+      <BootFunnel rows={boot} note={bootNote} growth={growth} />
       <div className={styles.chartGrid}>
         <article className={styles.panel}><h3>遊客遊玩里程碑 · 近 28 日新裝置</h3>{growth
           ? <GuestProgress funnel={growth.funnel} /> : <p className={styles.empty}>{growthNote || "載入中…"}</p>}</article>

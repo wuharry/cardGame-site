@@ -155,8 +155,9 @@ export default function Fixture() {
       }
       else if (name === "tcg_admin_guest_players") result = { page: 0, total: 0, players: [] };
       else if (name === "tcg_admin_player_rates") result = { page: 0, players: [{ id: "fixture-player", email: "fixture@example.invalid", wins: 3, losses: 1, draws: 0, total: 4, win_rate: 75, loss_rate: 25, verified_match_online: false }] };
-      // Matches production before 20261112_growth_analytics.sql: the panels show 「尚未啟用」.
-      else if (name === "tcg_admin_growth") return route.fulfill({ status: 404, json: { code: "PGRST202", message: "Could not find the function public.tcg_admin_growth" } });
+      // Optional panels before their migrations show 「尚未啟用」.
+      else if (["tcg_admin_growth", "tcg_admin_boot_progress", "tcg_admin_internal_installs"].includes(name))
+        return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       else throw new Error(`Unexpected fixture RPC ${name}`);
       return route.fulfill({ json: result });
     });
@@ -332,7 +333,7 @@ export default function Fixture() {
       else if (name === "tcg_admin_change") {
         if (uncertainChange) return route.fulfill({ status: 503, json: { message: "Synthetic uncertain operation" } });
         result = {};
-      } else if (name === "tcg_admin_growth" || name === "tcg_admin_demo_diamonds") {
+      } else if (["tcg_admin_growth", "tcg_admin_demo_diamonds", "tcg_admin_boot_progress", "tcg_admin_internal_installs"].includes(name)) {
         // Optional panels before their migrations: the console shows 「尚未啟用」 and keeps working.
         return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       } else throw new Error(`Unexpected console fixture RPC ${name}`);
