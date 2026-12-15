@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GAME_MODES } from "@/data/game";
+import { STARTER_KIT } from "@/data/install-help";
 import { mediaUrl } from "@/data/media";
 import { BUILDS, RELEASE_NOTES, buildStatusText, newsSummary } from "@/data/releases";
 import { FEEDBACK_URL } from "@/data/site";
@@ -92,7 +93,7 @@ export function GameIntroduction() {
           <article id="collection">
             <span className="tactic-index">05 / EQUIP &amp; DECK</span>
             <h3>幫從者穿上裝備，<br />組出順手的 45 張牌</h3>
-            <p>把「靈裝」裝在主力從者身上，除了加攻血還能觸發額外能力。完成遊戲內新手教學會先送一副 60 張起始牌組，之後再慢慢換成自己的 45 張牌組。</p>
+            <p>把「靈裝」裝在主力從者身上，除了加攻血還能觸發額外能力。{STARTER_KIT.reward}之後再慢慢換成自己的牌。</p>
             <Link className="text-link arrow-relay-link" href="/guide#collection" prefetch={false}>查看組牌說明 <ArrowRelay /></Link>
           </article>
         </div>

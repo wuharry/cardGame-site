@@ -6,9 +6,20 @@ export interface HelpItem {
   body: string;
 }
 
+/** 新手拿到什麼、先做什麼。各頁共用這一份，避免把「60 張起始卡」寫成「60 張牌組」。 */
+export const STARTER_KIT = {
+  cards: "60 張起始卡",
+  deck: "45 張對戰牌組",
+  packs: "30 包新手卡包，共 150 張",
+  reward: "完成新手教學可獲得 60 張起始卡，系統會配好 45 張對戰牌組。",
+  next: "先打一場單人對戰，再慢慢開 30 包新手卡包，共 150 張。",
+  rewardEn: "Finish the tutorial to receive 60 starter cards and a ready-made 45-card battle deck.",
+  nextEn: "Play a solo battle first, then open your 30 free starter packs (150 cards) whenever you like.",
+} as const;
+
 export const FIRST_MATCH_HELP: HelpItem = {
   title: "第一次進遊戲怎麼開始？",
-  body: "先選主選單的「新手教學」。完成後會拿到一副 60 張起始牌組，可以先玩單人對戰；之後再開免費卡包、調整自己的牌組，每種卡最多 3 張。免費卡包可慢慢開，不必全部開完才對戰。",
+  body: `先選主選單的「新手教學」。${STARTER_KIT.reward}${STARTER_KIT.next}之後可以調整自己的牌組，每種卡最多 3 張；卡包不必全部開完才對戰。`,
 };
 
 export const CONNECTION_HELP: HelpItem = {

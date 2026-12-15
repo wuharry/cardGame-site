@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/data/seo";
+import { STARTER_KIT } from "@/data/install-help";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { TurnFlow } from "@/components/turn-flow";
@@ -28,7 +29,7 @@ export default function GuidePage() {
         <header className="subpage-heading content-width">
           <p className="overline">GAME GUIDE</p>
           <h1>遊戲系統圖解</h1>
-          <p>完整操作可直接體驗主選單的「新手教學」（完成後領取 60 張起始牌組），或於遊戲下載素材時閱讀內建的八章圖解說明書。</p>
+          <p>完整操作可直接體驗主選單的「新手教學」（完成後領取 {STARTER_KIT.cards}與配好的 {STARTER_KIT.deck}），或於遊戲下載素材時閱讀內建的八章圖解說明書。</p>
           <nav aria-label="指南章節">
             {CHAPTERS.map((item) => (
               <a key={item.href} href={`#${item.href}`}>{item.label} ↓</a>

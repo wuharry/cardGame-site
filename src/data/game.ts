@@ -213,8 +213,8 @@ export const RESOURCE_RULES: SystemRule[] = [
 /** 玩家只使用持有卡自組牌組；內部 AI 預組不可選作玩家牌組。 */
 export const COLLECTION_FEATURES: SystemRule[] = [
   { label: "Card pool", value: "244 + 23", note: "244 種可收藏，23 種是效果打出來的衍生物。" },
-  { label: "Tutorial starter", value: "60 張", note: "完成新手教學後取得起始牌組，可以直接對戰；不扣新手抽卡額度。" },
-  { label: "Starter draws", value: "150 次", note: "新帳號額外抽卡，不吃每日券；可分批開，不必抽完才對戰。" },
+  { label: "Tutorial starter", value: "60 張起始卡", note: "完成新手教學後取得，系統會配好 45 張對戰牌組，可以直接對戰；不扣新手抽卡額度。" },
+  { label: "Starter packs", value: "30 包 · 150 張", note: "免費新手卡包，不吃每日券；可分批開，不必開完才對戰。" },
   { label: "Your deck", value: "45 張 · 每卡最多 3", note: "用持有卡自組，存檔後選用即可。" },
   { label: "Daily pack ticket", value: "1 券／登入日", note: "登入日領一券，可累積。" },
   { label: "Online account", value: "帳號登入", note: "外網要登入並同步收藏；訪客收藏只留在這台電腦。" },

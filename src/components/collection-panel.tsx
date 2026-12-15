@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { COLLECTION_FEATURES, GAME_FACTS, SPOILS_RULES } from "@/data/game";
+import { STARTER_KIT } from "@/data/install-help";
 import { mediaUrl } from "@/data/media";
 
 export function CollectionPanel() {
@@ -12,7 +13,7 @@ export function CollectionPanel() {
             45 張牌組與卡牌收藏
           </h2>
           <p className="body-cjk mt-5 text-[0.98rem]">
-            收錄 {GAME_FACTS.cards} 張可收藏卡與 {GAME_FACTS.tokens} 種衍生物。完成「新手教學」取得 60 張起始牌組即可對戰；新帳號另附 150 次免費抽卡，可分批開啟。
+            收錄 {GAME_FACTS.cards} 張可收藏卡與 {GAME_FACTS.tokens} 種衍生物。{STARTER_KIT.reward}{STARTER_KIT.next}
           </p>
         </header>
 

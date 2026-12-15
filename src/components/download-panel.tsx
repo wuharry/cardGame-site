@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DownloadShine } from "@/components/download-shine";
 import { BUILDS, buildStatusText, downloadUrl, websiteDownloadUrl, downloadMirrorPageUrl, releasePageUrl, type Build } from "@/data/releases";
 import { GAME_FACTS } from "@/data/game";
-import { CONNECTION_HELP, FIRST_MATCH_HELP, installationHelp } from "@/data/install-help";
+import { CONNECTION_HELP, FIRST_MATCH_HELP, STARTER_KIT, installationHelp } from "@/data/install-help";
 
 function formatDate(iso: string | null) {
   if (!iso) return "—";
@@ -19,8 +19,8 @@ export function DownloadPanel() {
   const paused = others.find((build) => build.status === "suspended");
   const firstMatch = available.some((build) => build.delivery === "streamed") ? {
     title: "第一次進遊戲怎麼開始？",
-    body: "先選「新手教學」。完成後會拿到一副 60 張起始牌組，可以先玩單人對戰；之後再開免費卡包、調整自己的牌組。",
-    bodyEn: "Start with the tutorial. Completing it gives you a 60-card starter deck for solo play. Open your free packs and customise your deck when you are ready.",
+    body: `先選「新手教學」。${STARTER_KIT.reward}${STARTER_KIT.next}`,
+    bodyEn: `Start with the tutorial. ${STARTER_KIT.rewardEn} ${STARTER_KIT.nextEn}`,
   } : FIRST_MATCH_HELP;
 
   return (

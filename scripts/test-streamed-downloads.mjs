@@ -40,9 +40,8 @@ const releases = await load("../src/data/releases.ts");
 const game = await load("../src/data/game.ts");
 const { GAME_FACTS } = game;
 const versions = await load("../src/data/game-version.ts", { "./releases": releases });
-const help = helpPath
-  ? await loadTsModule(pathToFileURL(resolve(helpPath)))
-  : await load("../src/data/install-help.ts");
+const currentHelp = await load("../src/data/install-help.ts");
+const help = helpPath ? { ...currentHelp, ...await loadTsModule(pathToFileURL(resolve(helpPath))) } : currentHelp;
 const component = await load("../src/components/download-panel.tsx", {
   "@/components/download-shine": shine,
   "@/data/releases": releases,
@@ -71,7 +70,7 @@ assert.ok(!latestNotes.includes("Linux／Android 保留 R19") && !latestNotes.in
 assert.ok(panel.includes('id="download"') && panel.includes('id="download-windows"'), "Existing download anchors remain available");
 assert.equal((panel.match(/href="https:\/\/wuharry\.itch\.io\/deckmarch#download"/g) ?? []).length, 4,
   "Each R37 platform offers the itch page after all four public packages passed full download and hash verification");
-assert.ok(panel.includes("新手教學") && panel.includes("60 張起始牌組") && !panel.includes("引導練習"), "R15 onboarding does not depend on the old install-help paragraph");
+assert.ok(panel.includes("新手教學") && panel.includes("60 張起始卡") && panel.includes("45 張對戰牌組") && !panel.includes("引導練習"), "R15 onboarding does not depend on the old install-help paragraph");
 assert.ok(panel.includes("Read the built-in rulebook while it downloads") && panel.includes("下載時可以先看內建說明書"), "The waiting-time activity is visible in both languages");
 assert.ok(panel.includes("同一版素材下載完成後，下次不用重載") && panel.includes("same version stays cached"), "Cache explanation is scoped to the same content version");
 assert.ok(!/href="[^"]+\.pck"/.test(panel) && !panel.includes("protocol"), "Players are not asked to open raw content packs or interpret protocol numbers");
@@ -133,12 +132,12 @@ assert.ok(/href="[^"]+\.apk"/.test(panel), "Android preview offers the final APK
 const deckRule = game.RESOURCE_RULES.find((rule) => rule.label === "Deck");
 assert.ok(deckRule.note.includes("最後一張不會落敗") && deckRule.note.includes("再要抽牌時落敗"), "An empty deck loses only on a required draw, not when its last card is taken");
 const starter = game.COLLECTION_FEATURES.find((rule) => rule.label === "Tutorial starter");
-assert.ok(starter?.value === "60 張" && starter.note.includes("直接對戰") && starter.note.includes("不扣新手抽卡額度"), "The tutorial starter is separate from free draws and ready to play");
+assert.ok(starter?.value === "60 張起始卡" && starter.note.includes("45 張對戰牌組") && starter.note.includes("直接對戰") && starter.note.includes("不扣新手抽卡額度"), "The tutorial starter is separate from free draws and ready to play");
 const collection = await readFile(new URL("../src/components/collection-panel.tsx", import.meta.url), "utf8");
 const guide = await readFile(new URL("../src/app/guide/page.tsx", import.meta.url), "utf8");
-assert.ok(!collection.includes("湊滿") && !collection.includes("引導練習") && collection.includes("起始牌組") && collection.includes("新手教學"), "The guide no longer presents free draws as the starting gate or uses the old tutorial name");
+assert.ok(!collection.includes("湊滿") && !collection.includes("引導練習") && collection.includes("STARTER_KIT.reward") && help.STARTER_KIT.reward.includes("新手教學"), "The guide no longer presents free draws as the starting gate or uses the old tutorial name");
 assert.ok(!collection.includes(GAME_FACTS.version) && !collection.includes("原生展示畫面"), "Menu screenshot caption neither stamps the current download version nor leaks internal capture provenance");
-assert.ok(guide.includes("60 張起始牌組") && guide.includes("八章圖解說明書") && !guide.includes("八章圖解的「新手教學」"), "The guided tutorial and bundled illustrated rulebook are distinct");
+assert.ok(guide.includes("STARTER_KIT.cards") && guide.includes("STARTER_KIT.deck") && guide.includes("八章圖解說明書") && !guide.includes("八章圖解的「新手教學」"), "The guided tutorial and bundled illustrated rulebook are distinct");
 
 async function pinnedManifest(path, filename, expectedSha256) {
   const name = basename(resolve(path));
