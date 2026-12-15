@@ -5,6 +5,15 @@
  */
 export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.13-r37";
 
+/**
+ * R37 與更早的遊戲不會自己發現「更新後接不回未完的對局」，更新視窗只會顯示這裡的說明。
+ * R37 之後第一次出版時，四個平台的 note／noteEn 都要帶這句（scripts/test-game-version.mjs 會擋）。
+ */
+export const UNFINISHED_RUN_NOTICE = {
+  zh: "更新前請先打完進行中的單人對局與爬塔這一層：更新後無法接續，已領到的獎勵會保留。",
+  en: "Before updating, finish any solo match or tower floor in progress: it cannot continue afterwards. Rewards already earned are kept.",
+} as const;
+
 /** suspended：附件仍在，但已知嚴重問題，官網與版本 API 暫停提供下載。 */
 export type BuildStatus = "available" | "suspended" | "preparing" | "planned";
 

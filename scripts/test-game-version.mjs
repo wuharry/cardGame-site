@@ -50,6 +50,16 @@ assert.equal(splitChannels.offline_platforms.windows.protocol, offline.protocol)
 assert.deepEqual(versions.versionManifest([{ ...offline, status: "suspended" }]), { schema_version: 1, platforms: {} },
   "Suspending an offline offer also removes its retained links from the public update response");
 assert.throws(() => versions.versionManifest([{ ...offline, onlineUpdate: { ...fixture, id: "android" } }]));
+// Players on R37 learn about unfinished matches only from these notes. They keep the first 1200 characters.
+const needsUnfinishedNotice = (platforms) => Object.entries(platforms).filter(([, item]) => item.build > 2026121301
+  && !(item.notes.zh_TW.slice(0, 1200).includes(releases.UNFINISHED_RUN_NOTICE.zh)
+    && item.notes.en.slice(0, 1200).includes(releases.UNFINISHED_RUN_NOTICE.en))).map(([id]) => id);
+const afterR37 = { ...fixture, build: 2026121701, minimumBuild: 2026120301 };
+assert.deepEqual(needsUnfinishedNotice(versions.versionManifest([afterR37]).platforms), ["windows"], "A release after R37 without the notice is caught");
+assert.deepEqual(needsUnfinishedNotice(versions.versionManifest([{ ...afterR37,
+  note: `${releases.UNFINISHED_RUN_NOTICE.zh}\n${fixture.note}`, noteEn: `${releases.UNFINISHED_RUN_NOTICE.en}\n${fixture.noteEn}` }]).platforms), []);
+assert.deepEqual(needsUnfinishedNotice(versions.versionManifest().platforms), [],
+  "Every build newer than R37 tells R37 players to finish their match first; add UNFINISHED_RUN_NOTICE to its notes");
 const response = route.GET();
 assert.equal(response.status, 200);
 assert.equal(response.headers.get("Cache-Control"), "no-store");
