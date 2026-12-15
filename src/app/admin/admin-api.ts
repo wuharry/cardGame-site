@@ -43,83 +43,127 @@ export class AdminAPI {
   private factorId = "";
   private pendingSetup = false;
   private verified = false; // aal2: an authenticator code was accepted for this session.
-  private remembered = false; // This login is mirrored in localStorage (never the setup login).
+  // Stable across token rotations, different for every new MFA login. Null means memory-only.
+  private loginId: string | null = null;
   private expirationListeners = new Set<() => void>();
 
   onSessionExpired(listener: () => void) {
     this.expirationListeners.add(listener);
-    return () => { this.expirationListeners.delete(listener); };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== STORE_KEY) return;
+      if (this.verified && this.loginId !== null && this.readRemembered()?.loginId !== this.loginId) listener();
+    };
+    if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
+    return () => {
+      this.expirationListeners.delete(listener);
+      if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
+    };
   }
 
   private storage(): Storage | null {
     try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; }
   }
 
-  private readRemembered(): { refresh: string; used: number } | null {
+  private readRemembered() {
     try {
-      const saved = JSON.parse(this.storage()?.getItem(STORE_KEY) ?? "null") as { refresh?: unknown; used?: unknown } | null;
+      const saved = JSON.parse(this.storage()?.getItem(STORE_KEY) ?? "null") as { refresh?: unknown; used?: unknown; loginId?: unknown } | null;
       if (typeof saved?.refresh !== "string" || !saved.refresh || saved.refresh.length > 8192
           || typeof saved.used !== "number" || !Number.isFinite(saved.used)) return null;
-      return { refresh: saved.refresh, used: saved.used };
+      // Sessions saved before login IDs were introduced still need to survive their first reload.
+      return { refresh: saved.refresh, used: saved.used, loginId: typeof saved.loginId === "string" ? saved.loginId : "legacy" };
     } catch { return null; }
   }
 
-  /** Stores the current refresh token and restarts the seven-day idle clock. */
-  private remember() {
+  get canResume() {
+    const saved = this.readRemembered();
+    return !!saved && (!this.verified || saved.loginId === this.loginId);
+  }
+
+  private remember(loginId: string) {
     try {
       const storage = this.storage();
-      if (!storage || !this.refresh) { this.remembered = false; return; }
-      storage.setItem(STORE_KEY, JSON.stringify({ refresh: this.refresh, used: Date.now() }));
-      this.remembered = true;
-    } catch { this.remembered = false; }
+      if (!storage) return;
+      storage.setItem(STORE_KEY, JSON.stringify({ refresh: this.refresh, used: Date.now(), loginId }));
+      this.loginId = loginId;
+    } catch { this.loginId = null; }
   }
 
   private forgetRemembered() {
-    this.remembered = false;
-    try { this.storage()?.removeItem(STORE_KEY); } catch { /* Nothing was stored. */ }
+    if (this.loginId === null || this.readRemembered()?.loginId !== this.loginId) return;
+    try { this.storage()?.removeItem(STORE_KEY); } catch { /* Storage may be disabled. */ }
+  }
+
+  private sharedLogin() {
+    if (this.loginId === null) return null;
+    const saved = this.readRemembered();
+    if (saved?.loginId !== this.loginId || Date.now() - saved.used > REMEMBER_MS) {
+      throw new AdminError("登入已到期，請重新登入。", true, 401);
+    }
+    return saved;
+  }
+
+  // Serialize rotating grants across tabs. Always read the token *inside* the lock.
+  private async rotate(current: number) {
+    const run = async () => {
+      const checkCurrent = () => {
+        if (current !== this.epoch) throw new AdminError("已登出，取消舊請求。", true);
+        return this.sharedLogin();
+      };
+      const saved = checkCurrent();
+      // Without Web Locks another tab may win the race while the request is in flight.
+      const checkRotation = () => {
+        if (checkCurrent()?.refresh !== saved?.refresh) throw new AdminError("其他分頁已更新登入，請重試。", true);
+      };
+      let result: unknown;
+      try {
+        result = await this.request("/auth/v1/token?grant_type=refresh_token", {
+          refresh_token: saved?.refresh ?? this.refresh,
+        });
+      } catch (error) {
+        checkRotation();
+        if (error instanceof AdminError && error.status === 400) throw new AdminError("登入已到期，請重新登入。", true, 401);
+        throw error;
+      }
+      checkRotation();
+      await this.acceptTokens(result, current);
+      // A permission check may fail transiently. Keep the rotated token for the retry.
+      if (saved && current === this.epoch) this.remember(saved.loginId);
+    };
+    if (this.loginId !== null && typeof navigator !== "undefined" && navigator.locks) {
+      await navigator.locks.request(STORE_KEY, run);
+    } else await run();
   }
 
   private clearMemory() {
     this.epoch++; this.access = ""; this.refresh = ""; this.expiresAt = 0;
     this.refreshing = null; this.signingInEpoch = null; this.setupAccount = ""; this.setupVerifiedAt = 0;
-    this.factorId = ""; this.pendingSetup = false; this.verified = false; this.remembered = false;
+    this.factorId = ""; this.pendingSetup = false; this.verified = false; this.loginId = null;
   }
 
-  /**
-   * Resumes a remembered login after a reload. Returns null when there is none, it has been idle
-   * for more than seven days, or the service no longer accepts it; the caller shows the login form.
-   */
+  /** Null with canResume still set means the session check can be retried without a new login. */
   async restore(): Promise<AdminSession | null> {
     if (this.access || this.signingInEpoch !== null) return null;
     const saved = this.readRemembered();
     if (!saved) return null;
-    if (Date.now() - saved.used > REMEMBER_MS) { this.forgetRemembered(); return null; }
+    this.loginId = saved.loginId;
     const current = this.epoch;
     this.signingInEpoch = current;
-    // A refusal ends the remembered login; an outage keeps it for the next visit.
-    const refused = (error: unknown) => error instanceof AdminError
-      && error.status >= 400 && error.status < 500 && error.status !== 429;
     try {
-      let tokens: unknown;
-      try { tokens = await this.request("/auth/v1/token?grant_type=refresh_token", { refresh_token: saved.refresh }); }
-      catch (error) { if (refused(error)) this.forgetRemembered(); return null; }
-      await this.acceptTokens(tokens, current);
-      // Refresh tokens rotate: store the new one before anything else can fail.
-      this.remember();
-      this.verified = true;
-      try {
-        // The database still requires an authenticator-verified (aal2) administrator on every call.
-        const session = await this.request("/rest/v1/rpc/tcg_admin_session", {}, this.access) as AdminSession | null;
-        if (current !== this.epoch) return null;
-        if (!session?.account_id || !session.email || !["viewer", "operator"].includes(session.access_level)) {
-          await this.signOut(); return null;
-        }
-        return session;
-      } catch (error) {
-        if (current !== this.epoch) return null;
-        if (refused(error)) await this.signOut(); else this.clearMemory();
-        return null;
+      await this.rotate(current);
+      if (current !== this.epoch) return null;
+      const session = await this.request("/rest/v1/rpc/tcg_admin_session", {}, this.access) as AdminSession | null;
+      if (current !== this.epoch) return null;
+      this.sharedLogin();
+      if (!session?.account_id || !session.email || !["viewer", "operator"].includes(session.access_level)) {
+        await this.signOut(); return null;
       }
+      this.verified = true;
+      return session;
+    } catch (error) {
+      if (current !== this.epoch) return null;
+      if (error instanceof AdminError && [401, 403].includes(error.status)) await this.signOut();
+      else this.clearMemory();
+      return null;
     } finally {
       if (this.signingInEpoch === current) this.signingInEpoch = null;
     }
@@ -315,7 +359,7 @@ export class AdminAPI {
       }
       // The email-code login only exists to set a password and is signed out right after.
       if (this.pendingSetup) { this.setupAccount = session.account_id; this.setupVerifiedAt = Date.now(); }
-      else this.remember();
+      else this.remember(crypto.randomUUID());
       this.pendingSetup = false;
       return session;
     } catch (error) {
@@ -349,31 +393,24 @@ export class AdminAPI {
     try {
       // No administrator RPC leaves the browser before the authenticator code is accepted.
       if (!this.access || !this.verified) throw new AdminError("請先登入。", false, 401);
-      // Another tab may have signed out, or rotated the shared refresh token since this tab last used it.
-      const shared = this.remembered ? this.readRemembered() : null;
-      if (this.remembered && (!shared || Date.now() - shared.used > REMEMBER_MS)) {
-        throw new AdminError("登入已到期，請重新登入。", false, 401);
-      }
+      this.sharedLogin();
       if (Date.now() > this.expiresAt - 60000) {
         if (!this.refreshing) {
-          const refreshing = (async () => {
-            const refreshed = await this.request("/auth/v1/token?grant_type=refresh_token", {
-              refresh_token: shared?.refresh ?? this.refresh,
-            }) as { access_token: string; refresh_token: string; expires_in: number };
-            if (current !== this.epoch) throw new AdminError("已登出，取消舊請求。", true);
-            if (!refreshed.access_token || !refreshed.refresh_token) throw new AdminError("請重新登入。", false, 401);
-            this.access = refreshed.access_token; this.refresh = refreshed.refresh_token;
-            this.expiresAt = Date.now() + refreshed.expires_in * 1000;
-            if (this.remembered) this.remember();
-          })();
+          const refreshing = this.rotate(current);
           this.refreshing = refreshing;
           void refreshing.finally(() => { if (this.refreshing === refreshing) this.refreshing = null; }).catch(() => {});
         }
         await this.refreshing;
+        if (current !== this.epoch) throw new AdminError("已登出，取消舊請求。", true);
+        this.sharedLogin();
       }
       const result = await this.request(`/rest/v1/rpc/${name}`, body, this.access);
       if (current !== this.epoch) throw new AdminError("已登出，取消舊請求。", true);
-      if (this.remembered) this.remember(); // Using the console restarts the seven-day idle clock.
+      // A background poll must never roll back a token rotated by another tab.
+      const latest = this.sharedLogin();
+      if (latest && latest.refresh === this.refresh && Date.now() - latest.used >= 60000) {
+        this.remember(latest.loginId);
+      }
       return result as T;
     } catch (error) {
       // A response can arrive after its page has unmounted. Only the matching
@@ -389,7 +426,7 @@ export class AdminAPI {
     const token = this.access;
     // Only a login that was remembered may remove the stored one; a cancelled or failed new
     // attempt in this tab leaves another tab's login alone.
-    if (this.remembered) this.forgetRemembered();
+    this.forgetRemembered();
     this.clearMemory();
     await this.revoke(token);
   }

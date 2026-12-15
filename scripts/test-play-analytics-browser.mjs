@@ -315,6 +315,7 @@ export default function Fixture() {
     contexts.push(context);
     const calls = [];
     let denyCards = false, uncertainChange = true, slowCards = false;
+    let nextRefresh, rotation = 0, refuseOnce = false, replayed = false;
     const user = { id: "navigation-player", email: "navigation-player@example.invalid", created_at: generated_at,
       email_confirmed_at: generated_at, last_sign_in_at: generated_at, suspended: false, has_wallet: true,
       pack_tickets: 2, starter_draws_remaining: 0, card_types: 1, card_copies: 1 };
@@ -328,11 +329,26 @@ export default function Fixture() {
       const name = url.pathname.split("/").at(-1), body = route.request().postDataJSON();
       calls.push({ name, body });
       let result;
-      if (name === "token") result = { access_token: "synthetic-access", refresh_token: "synthetic-refresh", expires_in: 3600 };
+      if (name === "token" && url.searchParams.get("grant_type") === "refresh_token") {
+        if (refuseOnce) {
+          refuseOnce = false;
+          return route.fulfill({ status: 503, json: { message: "Temporary outage" } });
+        }
+        await new Promise(resolve => setTimeout(resolve, 180));
+        if (body.refresh_token !== nextRefresh) {
+          replayed = true;
+          return route.fulfill({ status: 400, json: { error_code: "refresh_token_not_found" } });
+        }
+        nextRefresh = "synthetic-next-" + ++rotation;
+        result = { access_token: "synthetic-resumed", refresh_token: nextRefresh, expires_in: 3600 };
+      } else if (name === "token") result = { access_token: "synthetic-access", refresh_token: "synthetic-refresh", expires_in: 3600 };
       // Second factor: one already-enrolled authenticator; verifying it returns the aal2 session.
       else if (name === "user") result = { factors: [{ id: "00000000-0000-4000-8000-0000000000f1", factor_type: "totp", status: "verified" }] };
       else if (name === "challenge") result = { id: "00000000-0000-4000-8000-0000000000c1" };
-      else if (name === "verify") result = { access_token: "synthetic-access-aal2", refresh_token: "synthetic-refresh-aal2", expires_in: 3600 };
+      else if (name === "verify") {
+        nextRefresh = "synthetic-refresh-aal2";
+        result = { access_token: "synthetic-access-aal2", refresh_token: nextRefresh, expires_in: 3600 };
+      }
       else if (name === "logout") result = {};
       else if (name === "tcg_admin_session") result = { account_id: "fixture-admin", email: "fixture-admin@example.invalid", access_level: "operator" };
       else if (name === "tcg_admin_card_stats") {
@@ -381,6 +397,22 @@ export default function Fixture() {
       "Deep link checks administrator membership before and after the authenticator code, then loads only card statistics");
     assert.ok(calls.findIndex(c => c.name === "verify") < calls.findLastIndex(c => c.name === "tcg_admin_session"),
       "The console opens only after the authenticator code is verified");
+    const other = await context.newPage();
+    other.on("pageerror", error => errors.push(error.message));
+    await Promise.all([other.goto(page.url()), page.reload()]);
+    for (const tab of [page, other]) await tab.getByRole("region", { name: "逐卡統計表", exact: true }).waitFor();
+    assert.equal(rotation, 2, "Two tabs reload without sharing a single-use refresh grant");
+    assert.equal(replayed, false);
+    refuseOnce = true;
+    await page.reload();
+    await page.getByRole("button", { name: "重試連線", exact: true }).waitFor({ timeout: 5000 });
+    assert.equal(await page.getByLabel("管理後台密碼", { exact: true }).count(), 0);
+    await page.screenshot({ path: join(output, (mobile ? "mobile" : "desktop") + "-restore-retry.png") });
+    await page.getByRole("button", { name: "重試連線", exact: true }).click();
+    await page.getByRole("region", { name: "逐卡統計表", exact: true }).waitFor();
+    assert.equal(calls.filter(c => c.name === "verify").length, 1, "No new MFA prompt during recovery");
+    assert.equal(new URL(page.url()).hash, "#card-stats");
+    await other.close();
     assert.equal(await page.getByRole("region", { name: "遊玩統計", exact: true }).count(), 0);
     await select("analytics", "營運總覽");
     await page.getByRole("heading", { name: "每日玩家活動 · 近 28 日" }).waitFor();
@@ -440,8 +472,26 @@ export default function Fixture() {
     await page.getByRole("button", { name: "查看資料", exact: true }).waitFor();
     assert.equal(calls.filter(c => c.name === "tcg_admin_players").length, playersBefore + 1, "Re-login reloads player data instead of reusing prior session cache");
     assert.equal(await page.getByRole("textbox", { name: "原因", exact: true }).count(), 0, "Prior player detail is cleared");
+    const sibling = await context.newPage();
+    await sibling.goto(page.url());
+    await sibling.getByRole("button", { name: "查看資料", exact: true }).waitFor();
     await page.getByRole("button", { name: "登出", exact: true }).click();
+    for (const tab of [page, sibling]) {
+      await tab.getByRole("button", { name: "登入管理後台", exact: true }).waitFor({ timeout: 5000 });
+      assert(!(await tab.locator("body").innerText()).includes(user.email));
+    }
+    await page.reload();
     await page.getByRole("button", { name: "登入管理後台", exact: true }).waitFor();
+    assert.equal(replayed, false, "No stale refresh was submitted");
+    // Simulate a browser refusing persistence. Never report that this login will survive a reload.
+    await page.addInitScript(() => Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Storage denied", "SecurityError"); },
+    }));
+    await page.reload();
+    await login();
+    await page.getByText("瀏覽器無法保留登入資料，重新整理後需要再次登入。", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "登出", exact: true }).click();
+    console.log("PASS reload, overlapping tabs, retry, synchronized logout and storage denial", mobile ? "mobile" : "desktop");
     console.log(`PASS ${mobile ? "mobile" : "desktop"} console: sticky navigation, deep links/back, page isolation, request scoping, pending mutation/retry restoration, stale requests, revoked session and re-login`);
     await context.close();
   }

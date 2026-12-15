@@ -20,7 +20,7 @@ const deck = Object.fromEntries(Object.entries(catalog.cards).filter(([, card]) 
 const fixture = `
 const previewUser = {id:"11111111-1111-4111-8111-111111111111",email:"player@example.invalid",created_at:"2026-10-01T00:00:00Z",email_confirmed_at:"2026-10-01T00:00:00Z",last_sign_in_at:"2026-10-24T01:00:00Z",suspended:false,has_wallet:true,pack_tickets:3,starter_draws_remaining:20,card_types:20,card_copies:60};
 const previewDeck = ${JSON.stringify(deck)};
-const previewGuest=(id,platform,version,started,minutes)=>({install_id:id,first_seen:new Date(Date.now()-9*86400000).toISOString(),last_seen:new Date(Date.now()-3600000).toISOString(),online:id.startsWith("1a2b"),stats:{version,platform,state:"menu",launches:4,play_seconds:minutes*60,modes:{pve:{started,wins:Math.floor(started/2),losses:Math.ceil(started/2)-1,draws:0,abandoned:1},lan:{started:0,wins:0,losses:0,draws:0,abandoned:0},pvp:{started:0,wins:0,losses:0,draws:0,abandoned:0},hotseat:{started:1,wins:1,losses:0,draws:0,abandoned:0}}}});
+const previewGuest=(id:string,platform:string,version:string,started:number,minutes:number)=>({install_id:id,first_seen:new Date(Date.now()-9*86400000).toISOString(),last_seen:new Date(Date.now()-3600000).toISOString(),online:id.startsWith("1a2b"),stats:{version,platform,state:"menu",launches:4,play_seconds:minutes*60,modes:{pve:{started,wins:Math.floor(started/2),losses:Math.ceil(started/2)-1,draws:0,abandoned:1},lan:{started:0,wins:0,losses:0,draws:0,abandoned:0},pvp:{started:0,wins:0,losses:0,draws:0,abandoned:0},hotseat:{started:1,wins:1,losses:0,draws:0,abandoned:0}}}});
 const previewGuests=[previewGuest("1a2b3c4d-0000-4000-8000-000000000001","Android","2026.11.11-R25",3,42),previewGuest("5e6f7a8b-0000-4000-8000-000000000002","Windows","2026.11.03-R24",6,118),previewGuest("9c0d1e2f-0000-4000-8000-000000000003","macOS","2026.11.11-R25",1,9)];
 
 const previewCommerce = {initialized:true,gold:1250,diamonds:80,equipped_emotes:["fixture-emote"],owned_emotes:[{id:"fixture-emote",text:"示範台詞",acquired_at:"2026-10-23T00:00:00Z",request_id:"fixture-unlock"}],transactions:[
@@ -30,8 +30,10 @@ const previewCommerce = {initialized:true,gold:1250,diamonds:80,equipped_emotes:
  {request_id:"fixture-rejected",action:"buy_pack",item_id:"pack",item_text:"未完成交易",terminal_error:"fixture-error",created_at:"2026-10-24T00:15:00Z",gold_before:1250,gold_after:1250,diamonds_before:80,diamonds_after:80,price:null,expected_price:null}]};
 export class AdminAPI {
  async signIn(_email:string, _password:string):Promise<MfaStep> {return {kind:"verify"};}
- async completeMfa(_code:string) {return {account_id:"fixture-admin",email:"preview@example.invalid",access_level:"operator"} as AdminSession;}
- async signOut() {}
+ canResume = false;
+ async completeMfa(_code:string) {this.canResume=true; return {account_id:"fixture-admin",email:"preview@example.invalid",access_level:"operator"} as AdminSession;}
+ async signOut() {this.canResume=false;}
+ async restore():Promise<AdminSession | null> {return null;}
  onSessionExpired(_listener:()=>void) {return ()=>{};}
  async sendSetupCode(_email:string) {throw new Error("合成預覽不寄送驗證碼");}
  async verifySetupCode(_email:string, _code:string): Promise<MfaStep> {throw new Error("合成預覽不驗證真實帳號");}

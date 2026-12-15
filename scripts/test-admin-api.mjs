@@ -383,6 +383,61 @@ try {
     await reloaded.rpc("tcg_admin_players", {});
     check(calls.at(-1).headers.Authorization === "Bearer resumed", "A resumed login can call administrator RPCs");
 
+    // One tab can still poll the badge after another tab rotates the refresh token.
+    replies.push({ body: {} });
+    const pollTime = Date.now();
+    Date.now = () => pollTime + 90000;
+    await firstTab.rpc("tcg_admin_demo_diamonds", {});
+    Date.now = originalNow;
+    const afterPolling = new AdminAPI();
+    const beforePollingReload = calls.length;
+    replies.push(tokenReply("newest"), adminSession());
+    check((await afterPolling.restore())?.account_id === "test-admin"
+      && calls[beforePollingReload].body.refresh_token === "resumed-refresh",
+      "Reload after a background tab polls still resumes the rotated session");
+
+    Date.now = () => pollTime + 3600000;
+    const beforeRotation = calls.length;
+    replies.push(tokenReply("renewed"), { body: {} });
+    await firstTab.rpc("tcg_admin_players", {});
+    Date.now = originalNow;
+    check(calls[beforeRotation].body.refresh_token === "newest-refresh" && stored()?.refresh === "renewed-refresh",
+      "An older tab renewing its access uses the most recent shared refresh token");
+
+    // Responses arriving after another tab logged out must not recreate storage.
+    let finishPoll;
+    replies.push(new Promise(resolve => { finishPoll = resolve; }));
+    const pendingPoll = firstTab.rpc("tcg_admin_demo_diamonds", {});
+    replies.push({ body: {} });
+    await afterPolling.signOut();
+    finishPoll({ body: {} });
+    await assert.rejects(pendingPoll, error => error.status === 401 && error.uncertain);
+    check(stored() === null, "A pending badge response cannot resurrect a signed-out session");
+
+    const replacement = new AdminAPI();
+    await signInFully(replacement, "replacement");
+    replies.push({ body: {} });
+    await reloaded.signOut();
+    check(stored()?.refresh === "replacement-aal2-refresh", "Signing out a stale tab leaves a newer login intact");
+    let finishRestore;
+    replies.push(new Promise(resolve => { finishRestore = resolve; }));
+    const obsolete = new AdminAPI().restore();
+    replies.push({ body: {} });
+    await replacement.signOut();
+    finishRestore(tokenReply("late"));
+    check(await obsolete === null && stored() === null, "A late refresh cannot sign back in after logout");
+
+    // A browser without Web Locks may finish an older refresh after another tab rotated.
+    kept.set(KEY, JSON.stringify({ refresh: "shared", used: Date.now() }));
+    let rejectOld;
+    replies.push(new Promise(resolve => { rejectOld = resolve; }));
+    const losingTab = new AdminAPI();
+    const oldAttempt = losingTab.restore();
+    kept.set(KEY, JSON.stringify({ refresh: "rotated", used: Date.now() }));
+    rejectOld({ status: 400, body: { error_code: "refresh_token_not_found" } });
+    check(await oldAttempt === null && losingTab.canResume && stored()?.refresh === "rotated",
+      "A late rejection of an older refresh cannot delete the newer token");
+
     const startedAt = Date.now();
     kept.set(KEY, JSON.stringify({ refresh: "idle-refresh", used: startedAt - 7 * 86400000 - 1000 }));
     const idleCalls = calls.length;
@@ -396,6 +451,15 @@ try {
     kept.set(KEY, JSON.stringify({ refresh: "outage-refresh", used: Date.now() }));
     replies.push({ status: 503, body: { message: "temporary outage" } });
     check(await new AdminAPI().restore() === null && stored()?.refresh === "outage-refresh", "An outage keeps the remembered login for the next visit");
+
+    replies.push(tokenReply("retry"), { status: 503, body: { message: "temporarily unavailable" } });
+    const retry = new AdminAPI();
+    check(await retry.restore() === null && stored()?.refresh === "retry-refresh",
+      "An interrupted permission check retains the newly rotated login");
+    await assert.rejects(() => retry.rpc("tcg_admin_players", {}), e => e.status === 401);
+    replies.push(tokenReply("recovered"), adminSession());
+    check((await retry.restore())?.account_id === "test-admin", "Retry confirms membership after an outage");
+    replies.push({ body: {} }); await retry.signOut();
 
     kept.set(KEY, JSON.stringify({ refresh: "demoted-refresh", used: Date.now() }));
     replies.push(tokenReply("demoted"), { status: 403, body: { code: "42501", message: "not an administrator" } }, { body: {} });
@@ -418,7 +482,7 @@ try {
     replies.push({ body: {} }); await leaving.signOut();
     check(stored() === null, "Signing out forgets the remembered login");
     replies.push({ body: {} }); await firstTab.signOut();
-    replies.push({ body: {} }); await reloaded.signOut();
+    await reloaded.signOut();
   } finally { delete globalThis.localStorage; }
   check(calls.every((c) => c.body?.create_user !== true), "No admin flow creates or registers an Auth account");
   check(replies.length === 0, "All scripted HTTP outcomes were consumed");

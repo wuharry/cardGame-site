@@ -28,6 +28,7 @@ export default function AdminConsole() {
   const [demoCount, setDemoCount] = useState<number | null>(null);
   const [demoPending, setDemoPending] = useState(false);
   const [session, setSession] = useState<AdminSession | null>(null);
+  const [resume, setResume] = useState<"checking" | "retry" | "done">("checking");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -179,7 +180,10 @@ export default function AdminConsole() {
     const page = requestedPage.current;
     setSession(s); setCode("");
     writePage(page, true);
-    const saved = sessionStorage.getItem(journalKey(s.account_id));
+    if (!api.canResume) setMessage("瀏覽器無法保留登入資料，重新整理後需要再次登入。");
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem(journalKey(s.account_id)); }
+    catch { setMessage("無法讀取待確認的操作，請允許瀏覽器儲存網站資料。"); }
     if (saved) {
       try {
         const change = JSON.parse(saved) as Change;
@@ -196,15 +200,21 @@ export default function AdminConsole() {
     if (page === "players" || saved) await loadList();
   };
 
-  // A login remembered in this browser resumes without the password and authenticator code.
-  const resumeLogin = useEffectEvent(() => {
-    void work(async () => {
-      requestedPage.current = pageFromHash(window.location.hash);
-      const remembered = await api.restore();
-      if (remembered) await finishLogin(remembered);
-    });
-  });
-  useEffect(() => { resumeLogin(); }, []);
+  // Do not flash the password form while a valid session is being restored.
+  const resumeLogin = async () => {
+    setResume("checking");
+    requestedPage.current = pageFromHash(window.location.hash);
+    const remembered = await api.restore();
+    setResume(!remembered && api.canResume ? "retry" : "done");
+    if (remembered) await finishLogin(remembered);
+  };
+  const checkInitialLogin = useEffectEvent(() => { void work(resumeLogin); });
+  useEffect(() => {
+    // Start one check for the mounted console, even when React remounts effects in development.
+    let mounted = true;
+    queueMicrotask(() => { if (mounted) checkInitialLogin(); });
+    return () => { mounted = false; };
+  }, []);
 
   const cancelSetup = async () => {
     setSetup(false); setSetupSession(null); setSent(false);
@@ -293,7 +303,15 @@ export default function AdminConsole() {
         })}>登出</button></>}</div>
     </header>
     {message && <p role="status" className={styles.message}>{message}</p>}
-    {!session && mfa ? <section className={styles.login}>
+    {resume === "checking" ? <p role="status" className={styles.note}>正在確認登入狀態…</p>
+      : resume === "retry" ? <section className={styles.login}>
+        <h2>暫時無法確認登入狀態</h2>
+        <p className={styles.note}>已保留這個瀏覽器的登入資料。請檢查網路後重試。</p>
+        <form onSubmit={(event) => { event.preventDefault(); void work(resumeLogin); }}>
+          <button className={styles.primary} disabled={busy}>重試連線</button>
+          <button type="button" disabled={busy} onClick={() => setResume("done")}>改用帳號登入</button>
+        </form>
+      </section> : !session && mfa ? <section className={styles.login}>
       <h2>雙重驗證</h2>
       <p id="admin-mfa-help" className={styles.note}>{mfa.kind === "enroll"
         ? "用 Google Authenticator、Microsoft Authenticator 或 1Password 等驗證 App 掃描。之後每次登入都要輸入 App 上的 6 位數字。"

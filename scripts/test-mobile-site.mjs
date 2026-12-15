@@ -48,10 +48,25 @@ try {
   await page.getByRole("link", { name: "紙鴉牌首頁", exact: true }).click();
   await page.waitForURL("**/#main-content");
   assert(await page.locator(".hero-copy h1").isVisible());
+  // History changes the URL before React swaps pages. Both pages have the same
+  // sticky header and a #cards section, so verify the destination before jumping.
   await page.goBack(); await page.waitForURL("**/guide");
+  await page.locator(".subpage-heading h1").waitFor({ state: "visible" });
   assert.equal(await page.locator(".site-header").evaluate(el => getComputedStyle(el).position), "sticky");
   await page.goForward(); await page.waitForURL("**/#main-content");
+  await page.locator(".hero-copy h1").waitFor({ state: "visible" });
   assert.equal(await page.locator(".site-header").evaluate(el => getComputedStyle(el).position), "sticky");
+  // Chrome can still be restoring the previous scroll position after goForward.
+  // Check the home heading is on screen and stable before testing new fragments.
+  await page.waitForFunction(async () => {
+    const heading = document.querySelector(".hero-copy h1");
+    if (!heading) return false;
+    const { top, bottom } = heading.getBoundingClientRect();
+    if (bottom <= 0 || top >= innerHeight) return false;
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    return heading.isConnected && heading.getBoundingClientRect().top === top;
+  });
   for (const id of ["cards", "arenas", "download", "support"]) {
     await page.goto(`${base}/#${id}`, { waitUntil: "networkidle" });
     // A same-document fragment navigation need not start any network work;
@@ -82,7 +97,21 @@ try {
     .filter(entry => entry.name.includes("noto-serif-tc-site-") && entry.name.endsWith(".woff2"))
     .map(entry => ({ name: entry.name, bytes: entry.encodedBodySize })));
   assert.equal(firstScreenFonts.length, 0, "Mobile first screen uses installed Chinese fonts without downloading subsets");
+  for (const platform of ["windows", "macos", "linux", "android"]) {
+    const card = normal.locator("#download-" + platform);
+    await card.scrollIntoViewIfNeeded();
+    const size = card.getByText(/^首次另下載約 [0-9]+ MB 的美術與音效。$/);
+    assert(await size.isVisible(), platform + " shows the extra download without opening details");
+    assert(await card.getByText(/^First launch adds about [0-9]+ MB of art and audio\.$/).isVisible());
+    const hintId = await size.getAttribute("id");
+    assert.ok(hintId);
+    assert.equal(await card.locator("a[download]").first().getAttribute("aria-describedby"), hintId);
+  }
   await normal.locator("#support").scrollIntoViewIfNeeded();
+  const support = await normal.locator("#support").innerText();
+  assert.match(support, /可匿名填寫/);
+  assert.doesNotMatch(support, /暮色秘典/);
+  console.log("PASS first-launch sizes on four platforms and feedback form description");
   await normal.waitForLoadState("networkidle");
   await normal.evaluate(() => document.fonts.ready);
   assert(await normal.evaluate(() => performance.getEntriesByType("resource").filter(entry => entry.name.includes("noto-serif-tc-site-") && entry.name.endsWith(".woff2")).length === 0), "Mobile scrolling keeps using installed Chinese fonts");

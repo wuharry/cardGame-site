@@ -97,6 +97,7 @@ function FeaturedBuild({ build }: { build: Build }) {
   const firstStep = firstSteps[build.id];
   const contentSize = build.delivery === "streamed" && build.content && build.content.bytes > 0
     ? `${Math.round(build.content.bytes / 1_000_000)} MB` : null;
+  const sizeHintId = contentSize ? `download-${build.id}-content-size` : undefined;
   // Android 的主下載是本站的 APK；同一份檔案的 GitHub 連結只當備用，收進細節。
   const androidFallback = href && build.id === "android" && href !== downloadUrl(build) ? downloadUrl(build) : null;
 
@@ -130,6 +131,7 @@ function FeaturedBuild({ build }: { build: Build }) {
           <a
             href={href}
             download={build.file ?? undefined}
+            aria-describedby={sizeHintId}
             className="press-button press-button-primary download-shine-button border border-brass bg-brass px-6 py-4 text-center text-ink transition-colors hover:bg-brass-hi"
           >
             <span
@@ -155,6 +157,12 @@ function FeaturedBuild({ build }: { build: Build }) {
           </div>
         )}
 
+        {contentSize && (
+          <div className="body-cjk -mt-3 text-sm leading-6">
+            <p id={sizeHintId} className="text-parchment">首次另下載約 {contentSize} 的美術與音效。</p>
+            <p lang="en" className="text-xs text-quill">First launch adds about {contentSize} of art and audio.</p>
+          </div>
+        )}
         {firstStep && (
           <div className="body-cjk text-sm leading-7">
             <p>{firstStep.zh}</p>
@@ -196,15 +204,13 @@ function FeaturedBuild({ build }: { build: Build }) {
         <Spec label="狀態 · Status" value={buildStatusText(build)} />
       </dl>
 
-      {/* 下載鈕與第一步之外的細節都收在這裡：素材大小、備用載點、GitHub 附件、版本說明、校驗碼。 */}
+      {/* 首次下載量留在按鈕旁，展開後提供快取說明、備用載點、版本說明與校驗碼。 */}
       {(contentSize || mirrorHref || androidFallback || releaseHref || build.note || build.noteEn || (href && build.sha256)) && (
         <details className="body-cjk border-t border-rule px-6 py-4 text-[0.82rem]">
           <summary className="cursor-pointer text-parchment">備用下載、版本說明與校驗碼 <span lang="en">· More</span></summary>
           {contentSize && (
             <div className="mt-4 leading-7">
-              <p className="text-parchment">首次另下載約 {contentSize} 的美術與音效。</p>
-              <p lang="en" className="text-xs text-quill">First launch adds about {contentSize} of art and audio.</p>
-              <p className="mt-2">開啟遊戲後按「開始」。下載時可以先看內建說明書；同一版素材下載完成後，下次不用重載。</p>
+              <p>開啟遊戲後按「開始」。下載時可以先看內建說明書；同一版素材下載完成後，下次不用重載。</p>
               <p lang="en" className="mt-2 text-xs text-quill">Press Start in the game. Read the built-in rulebook while it downloads; the same version stays cached for next time.</p>
             </div>
           )}

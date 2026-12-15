@@ -4,13 +4,13 @@
 
 `/admin` 是正式 Supabase 玩家資料的管理入口，與官網一起部署到既有 Vercel 專案。
 
-- 一般登入使用已授權的 Email 與管理帳號密碼；登入與 refresh token 僅保留記憶體。
+- 一般登入使用已授權的 Email、管理帳號密碼及驗證 App。通過雙重驗證與管理權限查驗後，同一個瀏覽器可恢復登入。連續七天未使用、明確登出或管理權限失效時須重新登入。
 - 每次 RPC 由資料庫查驗管理者名單；頁面可被開啟不代表能讀取玩家資料。
 - API 檔案只包含公開 publishable 設定，不包含 service-role／secret key。
 - 權威 SQL、安裝與操作限制位於遊戲 repo `deploy/account/20261013_admin_console.sql`、`deploy/admin/README.md`。
 - 查看註冊／驗證／最近登入、收藏、包券、新手剩額、抽卡與對局紀錄、最近通過入場驗證的牌組。
 - 可補發包券／正式卡、停權／恢復新對戰；操作需填原因，使用 UUID 收據防重複。
-- 未確認的操作意圖存在 sessionStorage，以管理者帳號 ID 分開；重新登入後重試同一筆，token 不寫入 storage。
+- 未確認的操作意圖存在 sessionStorage，以管理者帳號 ID 分開。重新登入後重試同一筆。操作紀錄不包含登入憑證。
 - 管理後台不提供代刪玩家帳號；玩家可從 `/account/delete` 或遊戲帳號管理自行驗證信箱並確認永久刪除。依賴遊戲 repo `20261112_account_deletion.sql`，未套用時頁面會引導聯絡作者。對手已刪帳時顯示「已刪除帳號」，保留本人的戰績。不將本機暱稱、頭像、人物或牌組草稿假裝成已同步。
 
 驗證：
@@ -29,7 +29,9 @@ SQL regression 使用假帳號、單一交易與回滾。正式登入的密碼�
 - 「首次設定／忘記密碼」使用既有 Email OTP 驗證，不建立新帳號（`create_user:false`）。只有通過資料庫管理權限查驗後才顯示新密碼與確認欄位。
 - 新密碼至少 12 個字元、UTF-8 最多 72 bytes；實際強度與是否允許修改仍由 Supabase Auth 決定。寫入 `/auth/v1/user` 前再查管理角色，成功後登出並回到密碼登入。
 - 設定驗證在十分鐘內有效；返回登入、登出或認證失效會清除設定資格。取消後晚到的登入／OTP 回覆不能重新啟用 session，也不能覆蓋較新的登入。
-- 密碼送出時清空欄位；密碼與 token 不寫入 localStorage、sessionStorage、URL 或 console。操作收據的 sessionStorage 仍只保存補發／寄信等既有管理意圖。
+- 密碼送出時清空欄位。密碼和 access token 只留在記憶體。一般登入通過驗證後，localStorage 只存 refresh token、最後使用時間與這次登入的隨機識別碼。首次設定及重設密碼不保存登入。
+- 重新整理與開新分頁都要重新查驗管理權限。支援 Web Locks 的瀏覽器會讓分頁依序更新登入。背景查詢不得寫回已換掉的 refresh token。另一分頁登出或改用其他帳號時，舊分頁清除管理資料。
+- 暫時連不上登入服務時，按「重試連線」重查。瀏覽器若禁止儲存網站資料，重新整理後仍須登入。共用裝置使用完請按「登出」。詳見[重整與官網驗收](site-review-20261215.md)。
 - 沿用同一個已驗證 Auth 帳號 UUID 與管理角色，不重建帳號、不新增資料庫授權、不使用 service-role。首次設定不需新增 recovery callback 或 redirect allowlist。
 
 本輪本機驗證：`node scripts/test-admin-api.mjs` 38 項通過、改動程式的 ESLint 與 `tsc --noEmit --incremental false` 通過、Next.js 16.4.2 production build 通過。另以成功角色 RPC 回覆與其 await continuation 間的取消／同帳號重新驗證重現舊設定請求，確認舊 epoch 不會發出 PUT，也不會清掉新設定資格。正式部署、真實管理者密碼登入與密碼變更由主代理和管理者另外驗收；測試僅使用模擬 HTTP 與假憑證。
