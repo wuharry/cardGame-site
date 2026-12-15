@@ -22,13 +22,13 @@ let checks = 0;
 const check = (ok, label) => { assert.ok(ok, label); checks++; console.log("PASS", label); };
 const version = { version: "fixture", launched: 100, download_started: 44, cache_hits: 30, content_ready: 72,
   menu_reached: 70, tutorial_started: 52, tutorial_completed: 28, first_match: 22, finished: 15, second_match: 8, updated_at: null };
-const funnel = renderToStaticMarkup(createElement(boot.BootFunnel, { rows: boot.readBoot([version]), note: "", growth: null }));
+const funnel = renderToStaticMarkup(createElement(boot.BootFunnel, { rows: boot.readBoot([version]), note: "", growth: null, tutorial: null, tutorialNote: "" }));
 check(funnel.includes("快取命中 30 台") && funnel.includes("開始下載 44 台"), "Cache hits and downloads are distinct");
 check(funnel.includes("53.3%") && funnel.includes("46.7%"), "Repeat play retention and loss use finished matches");
 check(funnel.includes("尚未提供啟動頁練習統計"), "Legacy responses do not invent practice activity");
 const branches = { ...version, practice_offered: 90, download_ready: 33, drill_started: 82, drill_won: 41,
   early_started: 72, early_completed: 54 };
-const early = renderToStaticMarkup(createElement(boot.BootFunnel, { rows: boot.readBoot([branches]), note: "", growth: null }));
+const early = renderToStaticMarkup(createElement(boot.BootFunnel, { rows: boot.readBoot([branches]), note: "", growth: null, tutorial: null, tutorialNote: "" }));
 check(early.includes("逆轉練習") && early.includes("50.0%") && early.includes("75.0%") && early.includes("33 / 44"),
   "Early activities can exceed menu visits and share devices, with their own denominators");
 for (const invalid of [{ drill_won: 83 }, { early_completed: 73 }, { practice_offered: 81 },

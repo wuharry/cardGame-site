@@ -162,7 +162,7 @@ export default function Fixture() {
         finished: 15, second_match: 8, updated_at: null, download_ready: 33, practice_offered: 90,
         drill_started: 82, drill_won: 41, early_started: 72, early_completed: 54,
       }];
-      else if (["tcg_admin_growth", "tcg_admin_internal_installs"].includes(name))
+      else if (["tcg_admin_growth", "tcg_admin_internal_installs", "tcg_admin_tutorial_versions"].includes(name))
         return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       else throw new Error(`Unexpected fixture RPC ${name}`);
       return route.fulfill({ json: result });
@@ -350,7 +350,7 @@ export default function Fixture() {
       else if (name === "tcg_admin_change") {
         if (uncertainChange) return route.fulfill({ status: 503, json: { message: "Synthetic uncertain operation" } });
         result = {};
-      } else if (["tcg_admin_growth", "tcg_admin_demo_diamonds", "tcg_admin_boot_progress", "tcg_admin_internal_installs"].includes(name)) {
+      } else if (["tcg_admin_growth", "tcg_admin_demo_diamonds", "tcg_admin_boot_progress", "tcg_admin_internal_installs", "tcg_admin_tutorial_versions"].includes(name)) {
         // Optional panels before their migrations: the console shows 「尚未啟用」 and keeps working.
         return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       } else throw new Error(`Unexpected console fixture RPC ${name}`);

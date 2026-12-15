@@ -11,6 +11,7 @@ import PlayerCommerce from "./player-commerce";
 import { PlayerCards, ManaCurve } from "./player-cards";
 import { WinLossBar } from "./dashboard-visuals";
 import { recentStreak } from "./dashboard-metrics";
+import { drawAmount, receiptLabel } from "./growth-data";
 import AdminNavigation, { adminPages, pageFromHash, type AdminPage } from "./admin-navigation";
 import CardStatsPanel from "./card-stats";
 import MatchDuration from "./match-duration";
@@ -359,11 +360,11 @@ export default function AdminConsole() {
           <input aria-label="搜尋 Email 或玩家 ID" placeholder="搜尋 Email 或玩家 ID" value={search} maxLength={100}
             onChange={(e) => setSearch(e.target.value)} disabled={busy || !!pending} />
           <button disabled={busy || !!pending}>搜尋</button></form></div>
-        <div className={styles.tableScroll}><table><thead><tr><th>Email／玩家 ID</th><th>註冊／最近登入</th><th>驗證</th><th>收藏</th><th>包券／剩餘新手抽數</th><th>對戰</th><th /></tr></thead>
+        <div className={styles.tableScroll}><table><thead><tr><th>Email／玩家 ID</th><th>註冊／最近登入</th><th>驗證</th><th>收藏</th><th>包券／未抽新手贈卡</th><th>對戰</th><th /></tr></thead>
           <tbody>{list?.players.map((player) => <tr key={player.id} className={detail?.user.id === player.id ? styles.selected : ""}>
             <td>{player.email}<small>{player.id}</small></td><td>{date(player.created_at)}<small>{date(player.last_sign_in_at)}</small></td>
             <td>{player.email_confirmed_at ? "已驗證" : "未驗證"}</td><td>{player.has_wallet ? `${player.card_types} 種 · ${player.card_copies} 張` : "尚未初始化"}</td>
-            <td>{player.pack_tickets ?? "—"} ／ {player.starter_draws_remaining ?? "—"}</td><td>{player.suspended ? "停權" : "正常"}</td>
+            <td>{player.pack_tickets == null ? "—" : `${player.pack_tickets} 張券`} ／ {player.starter_draws_remaining == null ? "—" : drawAmount(player.starter_draws_remaining)}</td><td>{player.suspended ? "停權" : "正常"}</td>
             <td><button disabled={busy || !!pending} onClick={() => void work(async () => {
               setDetail(await api.rpc<PlayerDetail>("tcg_admin_player", { p_account: player.id }));
               setTab("collection"); setReason(""); setMail(null); setMailOffset(0);
@@ -379,7 +380,7 @@ export default function AdminConsole() {
           <span className={styles.badge}>{detail.restriction.suspended ? "對戰已停權" : "對戰正常"}</span></div>
         <div className={styles.detailStats}>
           <span>註冊 {date(detail.user.created_at)}</span><span>最近登入 {date(detail.user.last_sign_in_at)}</span>
-          <span>包券 {detail.wallet?.pack_tickets ?? "尚未初始化"}</span><span>新手抽數 {detail.wallet?.starter_draws_remaining ?? "尚未初始化"}</span>
+          <span>卡包券 {detail.wallet ? `${detail.wallet.pack_tickets} 張` : "尚未初始化"}</span><span>未抽新手贈卡 {detail.wallet ? drawAmount(detail.wallet.starter_draws_remaining) : "尚未初始化"}</span>
           <span>鑽石 {detail.commerce?.diamonds ?? "尚未初始化"}</span><span>戰績 {detail.record.wins} 勝／{detail.record.losses} 敗／{detail.record.draws} 平</span>
         </div>
         <div className={styles.playerPerformance}><WinLossBar wins={detail.record.wins} losses={detail.record.losses} draws={detail.record.draws} />
@@ -408,9 +409,9 @@ export default function AdminConsole() {
         {tab === "commerce" && <><PlayerCommerce key={detail.user.id} value={detail.commerce} /><LinkedGuestHistory key={`history:${detail.user.id}`} api={api} account={detail.user.id} onExpired={expired} /></>}
         {tab === "collection" && <><details className={styles.helpDetails}><summary>資料來源</summary><p>持有量取自雲端；費用與稀有度依公開 R18 卡池，未收錄的卡片保留識別碼。</p></details><PlayerCards cards={detail.collection} />
           {!Object.keys(detail.collection).length && <p className={styles.empty}>玩家目前沒有持有卡牌。</p>}</>}
-        {tab === "receipts" && <div className={styles.tableScroll}><table><thead><tr><th>時間</th><th>來源／數量</th><th>結果</th></tr></thead><tbody>
-          {detail.receipts.map((r) => <tr key={r.source + r.request_id}><td>{date(r.created_at)}</td><td>{r.source === "starter" ? "新手抽卡" : r.pack_id} · {r.draw_count} 張</td>
-            <td>{r.card_ids.map(name).join("、")}</td></tr>)}</tbody></table>{!detail.receipts.length && <p className={styles.empty}>尚無抽卡紀錄。</p>}</div>}
+        {tab === "receipts" && <div className={styles.tableScroll}><table><thead><tr><th>時間</th><th>來源</th><th>卡池</th><th>數量</th><th>結果</th></tr></thead><tbody>
+          {detail.receipts.map((r) => { const label = receiptLabel(r); return <tr key={r.source + r.request_id}><td>{date(r.created_at)}</td>
+            <td>{label.source}</td><td>{label.pool}</td><td>{label.amount}</td><td>{r.card_ids.map(name).join("、")}</td></tr>; })}</tbody></table>{!detail.receipts.length && <p className={styles.empty}>尚無抽卡紀錄。</p>}</div>}
         {tab === "matches" && <div className={styles.tableScroll}><table><thead><tr><th>時間</th><th>結果</th><th>對手 ID</th><th>結束原因</th></tr></thead><tbody>
           {detail.matches.map((m) => <tr key={m.match_id}><td>{date(m.completed_at)}</td><td>{outcome[m.outcome as keyof typeof outcome] ?? m.outcome}</td><td>{m.opponent_id ?? "已刪除帳號"}</td><td>{m.reason === "disconnect" ? "離開／斷線" : "擊敗"}</td></tr>)}</tbody></table>
           {!detail.matches.length && <p className={styles.empty}>尚無正式對局紀錄。</p>}</div>}

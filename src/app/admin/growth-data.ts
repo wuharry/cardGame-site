@@ -40,6 +40,20 @@ export function readInternalInstalls(value: unknown): InternalInstalls {
   return { installs };
 }
 
+const validStep = (row: TutorialStep) => typeof row?.name === "string" && typeof row.version === "string"
+  && [row.step, row.steps, row.installs, row.completed].every(count)
+  && row.steps > 0 && row.step < row.steps && row.completed <= row.installs;
+
+// Furthest step per installation and build (game repo: deploy/account/20261215_tutorial_versions.sql).
+// growth.tutorial_steps is each device's all-time furthest step instead; it cannot tell where one
+// build loses players. One device counts once in every build, so builds are never added together.
+export function readTutorialVersions(value: unknown): TutorialStep[] {
+  if (!Array.isArray(value) || !value.every(validStep)) throw new Error("分版本教學資料格式不符，請確認資料庫版本。");
+  return value;
+}
+export const missingTutorialRPC = (error: unknown) => error instanceof AdminError && error.status === 404 &&
+  /尚未安裝|PGRST202|tcg_admin_tutorial_versions/.test(error.message);
+
 // Reject malformed payloads instead of drawing misleading zeros.
 export function readGrowth(value: unknown): Growth {
   const data = value as Growth;
@@ -55,9 +69,7 @@ export function readGrowth(value: unknown): Growth {
       && [row.median, row.p90, row.max].every(nullableCount))
     || !data.retention.every(row => typeof row?.day === "string" && count(row.installs)
       && [row.d1, row.d7, row.within7].every(nullableCount))
-    || !data.tutorial_steps.every(row => typeof row?.name === "string" && typeof row.version === "string"
-      && [row.step, row.steps, row.installs, row.completed].every(count)
-      && row.steps > 0 && row.step < row.steps && row.completed <= row.installs)
+    || !data.tutorial_steps.every(validStep)
     || !data.economy.every(row => typeof row?.action === "string" && [row.receipts, row.gold_in, row.gold_out].every(count)))
     throw new Error("成長統計資料格式不符，請確認資料庫版本。");
   return data;
@@ -114,6 +126,21 @@ export const stepLabels: Record<string, string> = {
   SOLDIER_SKILL: "防禦姿態", ENEMY_THREAT: "迫近的威脅", RECYCLE: "回收換魔力", CHARGE: "狼人衝鋒",
   SECOND_END: "第二次結束", ENEMY_PASS: "對手回合", HERO: "攻擊英雄", COMPLETE: "完成", MORE: "延伸說明",
 };
+
+// Pool names as the game shows them (game repo: data/packs/*.tres title_zh); unknown pools keep their ID.
+const poolLabels: Record<string, string> = {
+  starter: "新手全卡池", traveler: "旅者基礎包", dicecraft: "混沌骰術包", necromancy: "亡者歸陣包",
+  theme_alchemy: "鍊金鍋爐主題包", theme_dicecraft: "混沌骰術主題包", theme_necromancy: "亡者歸陣主題包",
+  theme_tribal_dragon: "燼峰古火主題包", theme_tribal_dwarf: "銅脊鍛裝主題包", theme_tribal_fairy: "翠幕妖精主題包",
+  theme_tribal_orc: "赤旌同袍主題包", theme_tribal_storm: "風暴城雷網主題包", theme_tribal_tide: "月汐換排主題包",
+};
+const CARDS_PER_PACK = 5;
+// Early gifts were drawn card by card, so a count that is not whole packs is only ever shown as cards.
+export const drawAmount = (cards: number) => cards >= CARDS_PER_PACK && cards % CARDS_PER_PACK === 0
+  ? `${cards / CARDS_PER_PACK} 包（${cards} 張）` : `${cards} 張`;
+export const receiptLabel = (receipt: { source: string; pack_id: string; draw_count: number }) =>
+  ({ source: receipt.source === "starter" ? "新手贈包" : "卡包券", pool: poolLabels[receipt.pack_id] ?? receipt.pack_id,
+    amount: drawAmount(receipt.draw_count) });
 
 // Actions accepted by tcg_progression_action and the cosmetic shop; unknown actions show their raw name.
 export const economyLabels: Record<string, string> = {

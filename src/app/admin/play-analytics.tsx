@@ -7,7 +7,8 @@ import { countAxis, dailyRows, hasMeasurement, livePresence, measuredSegments, t
 import styles from "./admin.module.css";
 import { DashboardOverview, WinLossBar } from "./dashboard-visuals";
 import { guestCode, missingGrowthRPC, missingInternalRPC, platformLabels, readGrowth, readInternalInstalls, type Growth, type GuestSearch,
-  type InternalInstalls, type Onboarding } from "./growth-data";
+  type InternalInstalls, type Onboarding, type TutorialStep,
+  missingTutorialRPC, readTutorialVersions } from "./growth-data";
 import { BarList, DeviceModes, EconomyPanel, GuestProgress, PlatformBadge, RetentionPanel, TutorialBadge, TutorialSteps } from "./growth-visuals";
 
 const date = (s: string) => new Date(s).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" });
@@ -180,6 +181,8 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   const [growth, setGrowth] = useState<Growth | null>(null);
   const [boot, setBoot] = useState<BootRow[] | null>(null);
   const [bootNote, setBootNote] = useState("");
+  const [tutorial, setTutorial] = useState<TutorialStep[] | null>(null);
+  const [tutorialNote, setTutorialNote] = useState("");
   const [growthNote, setGrowthNote] = useState("");
   const [search, setSearch] = useState("");
   const [found, setFound] = useState<GuestSearch | null>(null);
@@ -201,7 +204,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   useEffect(() => { expired.current = onExpired; }, [onExpired]);
   const clearPrivateData = useCallback(() => {
     request.current++; searchRequest.current++; setRevoked(true);
-    setData(null); setGuests(null); setRates(null); setGrowth(null); setBoot(null);
+    setData(null); setGuests(null); setRates(null); setGrowth(null); setBoot(null); setTutorial(null);
     setFound(null); setInternal(null); expired.current();
   }, []);
   useEffect(() => {
@@ -230,6 +233,17 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
             setBoot(null);
             setBootNote(e instanceof Error && /PGRST202|尚未安裝|tcg_admin_boot_progress/.test(e.message)
               ? "首次遊玩統計尚未啟用，需依序套用 20261214_boot_progress.sql 和 20261214_practice_progress.sql。" : "首次遊玩資料讀取失敗，請稍後再試。");
+          }
+          try {
+            const rows = readTutorialVersions(await api.rpc<unknown>("tcg_admin_tutorial_versions", {}));
+            if (!active || request.current !== generation) return;
+            setTutorial(rows); setTutorialNote("");
+          } catch (e) {
+            if (!active || request.current !== generation) return;
+            if (e instanceof AdminError && (e.status === 401 || e.status === 403)) throw e;
+            setTutorial(null);
+            setTutorialNote(missingTutorialRPC(e) ? "分版本教學統計尚未啟用：資料庫還沒套用 20261215_tutorial_versions.sql。"
+              : "分版本教學資料讀取失敗，請稍後再試。");
           }
 
           try {
@@ -301,8 +315,8 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   const changeInternal = async (installId: string, mark: boolean) => {
     const code = installId.slice(0, 8).toUpperCase();
     if (!window.confirm(mark
-      ? `把 Traveler-${code} 標成內部裝置？\n它已上傳的遊玩統計會被刪除且無法復原，之後也不再記錄。`
-      : `取消 Traveler-${code} 的內部裝置標記？\n它會從零開始重新記錄，刪掉的統計不會回來。`)) return;
+      ? `把 Traveler-${code} 標成內部裝置？\n它已上傳的遊玩統計會被刪除且無法復原，之後也不再記錄。\n標記只認這個代號：在遊戲裡重建遊客會換新代號，要再標一次。要一直不計入，請在那台的遊戲設定關閉「遊玩統計」。`
+      : `取消 Traveler-${code} 的內部裝置標記？\n這台之後會恢復回報。後台已刪的明細不會復原，但裝置上保存的累計次數會重新上傳，數字不一定從零開始。`)) return;
     setMarking(true);
     try {
       await api.rpc(mark ? "tcg_admin_mark_internal_install" : "tcg_admin_unmark_internal_install",
@@ -339,7 +353,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
       </> : <p>正式伺服器累計戰績。勝率＝勝／（勝＋敗），平手另列；少量樣本僅供觀察，未完賽顯示無樣本。</p>}
     </details>
     {view === "analytics" && <><DashboardOverview data={data} now={clock} live={live} guestFresh={!!guestFresh} growth={growth} growthNote={growthNote} />
-      <BootFunnel rows={boot} note={bootNote} growth={growth} />
+      <BootFunnel rows={boot} note={bootNote} growth={growth} tutorial={tutorial} tutorialNote={tutorialNote} />
     {data && <div className={styles.chartGrid}>
       <article className={styles.panel}><h3>每日玩家活動 · 近 28 日</h3><DailyChart data={data} /></article>
       <article className={styles.panel}><h3>主機連線 · 最近 24 小時</h3><OnlineChart data={data} />
@@ -373,13 +387,13 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
         <div><span>總遊玩</span><strong>{hours(data.counts.guest_play_seconds)}</strong><small>小時</small></div>
         <div><span>現在線上</span><strong>{guestFresh ? data.counts.guest_online : "—"}</strong><small>90 秒內有回報</small></div>
       </div>
-      <BootFunnel rows={boot} note={bootNote} growth={growth} />
+      <BootFunnel rows={boot} note={bootNote} growth={growth} tutorial={tutorial} tutorialNote={tutorialNote} />
       <div className={styles.chartGrid}>
         <article className={styles.panel}><h3>遊客遊玩里程碑 · 近 28 日新裝置</h3>{growth
           ? <GuestProgress funnel={growth.funnel} /> : <p className={styles.empty}>{growthNote || "載入中…"}</p>}</article>
         <article className={styles.panel}><h3>有沒有回來 · 依首次出現日</h3>{growth
           ? <RetentionPanel rows={growth.retention} /> : <p className={styles.empty}>{growthNote || "載入中…"}</p>}</article>
-        <article className={styles.panel}><h3>最遠教學進度</h3>{growth
+        <article className={styles.panel}><h3>裝置歷來最遠教學步驟 · 依達成時版本</h3>{growth
           ? <TutorialSteps growth={growth} /> : <p className={styles.empty}>{growthNote || "載入中…"}</p>}</article>
         <article className={styles.panel}><h3>平台與版本 · 近 28 日活躍</h3>{growth ? <>
           <BarList unit="台" rows={growth.platforms.map(p => ({ label: platformLabels[p.platform] ?? p.platform, value: p.installs }))} />

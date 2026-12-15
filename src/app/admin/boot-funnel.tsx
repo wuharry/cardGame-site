@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { stepLabels, stepsByVersion, type Growth } from "./growth-data";
+import { stepLabels, stepsByVersion, type Growth, type TutorialStep } from "./growth-data";
 import styles from "./admin.module.css";
 
 const stages = [
@@ -65,10 +65,37 @@ function FirstPlay({ row }: { row: BootRow }) {
   </>;
 }
 
-export function BootFunnel({ rows, note, growth }: { rows: BootRow[] | null; note: string; growth: Growth | null }) {
+// Where this build's tutorial stops people. Without the per-build data only the all-time furthest
+// step exists, which must not be read as this build's drop-off, so no stop counts are shown.
+function TutorialStops({ version, growth, tutorial, note }: { version: string; growth: Growth | null; tutorial: TutorialStep[] | null; note: string }) {
+  const own = tutorial && stepsByVersion(tutorial).find(item => item.version === version);
+  if (own) return <details><summary>教學停在哪一步 · {own.installs} 台在此版本玩過教學</summary>
+    <p>只計此版本內的最遠步驟。同一台裝置在每個版本各算一次，不同版本不能相加。此樣本與啟動統計分開。</p>
+    <div className={styles.tableScroll}><table><thead><tr><th>最遠步驟</th><th>已到達</th><th>停在此步且未完成</th><th>停留比例</th></tr></thead><tbody>
+      {own.steps.map(step => {
+        const reached = own.steps.filter(other => other.step >= step.step).reduce((n, item) => n + item.installs, 0);
+        const stopped = step.installs - step.completed;
+        return <tr key={step.step + step.name}><th scope="row">{step.step + 1} · {stepLabels[step.name] ?? step.name}</th>
+          <td>{reached}</td><td>{stopped}</td><td>{ratio(stopped, reached)}</td></tr>;
+      })}
+    </tbody></table></div>
+  </details>;
+  const lifetime = growth && stepsByVersion(growth.tutorial_steps).find(item => item.version === version);
+  const reason = note || "此版本尚未回報分版本教學進度，無法判斷教學停在哪一步。";
+  if (!lifetime) return <small>{reason}</small>;
+  return <details><summary>各裝置歷來最遠步驟 · {lifetime.installs} 台在此版本達成</summary>
+    <p>{reason}以下依達成時的版本分組，玩過舊版的裝置可能留在舊版，不能用來比較版本流失。</p>
+    <div className={styles.tableScroll}><table><thead><tr><th>歷來最遠步驟</th><th>裝置數</th><th>其中已完成</th></tr></thead><tbody>
+      {lifetime.steps.map(step => <tr key={step.step + step.name}><th scope="row">{step.step + 1} · {stepLabels[step.name] ?? step.name}</th>
+        <td>{step.installs}</td><td>{step.completed}</td></tr>)}
+    </tbody></table></div>
+  </details>;
+}
+
+export function BootFunnel({ rows, note, growth, tutorial, tutorialNote }: { rows: BootRow[] | null; note: string; growth: Growth | null;
+  tutorial: TutorialStep[] | null; tutorialNote: string }) {
   const [version, setVersion] = useState("");
   const row = rows?.find(item => item.version === version) ?? rows?.[0];
-  const steps = growth && stepsByVersion(growth.tutorial_steps).find(item => item.version === row?.version);
   return <article className={styles.panel}>
     <h3>首次遊玩 · 各版本累計</h3>
     {!row ? <p role="status" className={styles.empty}>{note || (rows ? "尚無啟動回報。" : "載入中…")}</p> : <>
@@ -88,17 +115,7 @@ export function BootFunnel({ rows, note, growth }: { rows: BootRow[] | null; not
         })}
       </tbody></table></div>
       <small>僅計同版本同意統計且成功註冊的遊客裝置。啟動頁教學會在進入主選單後列入主流程。排除內部及隔離測試。對戰含單人、區網與同機，離場未完賽不算完成。尚未到達的玩家日後可能回來。</small>
-      {steps && <details><summary>教學停在哪一步 · {steps.installs} 台有步驟紀錄</summary>
-        <p>按每台裝置最近回報的最遠步驟計算，僅列有回報的步驟。此樣本與啟動統計分開。</p>
-        <div className={styles.tableScroll}><table><thead><tr><th>最遠步驟</th><th>已到達</th><th>停在此步且未完成</th><th>停留比例</th></tr></thead><tbody>
-          {steps.steps.map(step => {
-            const reached = steps.steps.filter(other => other.step >= step.step).reduce((n, item) => n + item.installs, 0);
-            const stopped = step.installs - step.completed;
-            return <tr key={step.step + step.name}><th scope="row">{step.step + 1} · {stepLabels[step.name] ?? step.name}</th>
-              <td>{reached}</td><td>{stopped}</td><td>{ratio(stopped, reached)}</td></tr>;
-          })}
-        </tbody></table></div>
-      </details>}
+      <TutorialStops version={row.version} growth={growth} tutorial={tutorial} note={tutorialNote} />
     </>}
   </article>;
 }

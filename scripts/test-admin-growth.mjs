@@ -94,4 +94,32 @@ assert.throws(() => data.readInternalInstalls({})); checks++;
 check(data.missingInternalRPC(new AdminError("Could not find the function public.tcg_admin_internal_installs (PGRST202)", false, 404))
   && !data.missingInternalRPC(new AdminError("tcg_admin_mark_internal_install", false, 500)) && !data.missingInternalRPC(new Error("PGRST202")),
   "only a 404 for the internal-install RPCs reads as a missing migration");
+
+// Each build answers for itself; the all-time furthest step may only describe devices.
+const boot = await loadTsModule(new URL("../src/app/admin/boot-funnel.tsx", import.meta.url),
+  { "./growth-data": data, "./admin.module.css": {} }, { allowNodeModules: true });
+const row = version => ({ version, launched: 9, content_ready: 9, menu_reached: 9, tutorial_started: 8, tutorial_completed: 1, first_match: 1,
+  finished: 1, second_match: 0, download_started: 0, cache_hits: 9, updated_at: null });
+const versions = data.readTutorialVersions([
+  { version: "B", step: 3, name: "SUMMON", steps: 19, installs: 3, completed: 0 },
+  { version: "B", step: 18, name: "COMPLETE", steps: 19, installs: 1, completed: 1 },
+  { version: "A", step: 9, name: "DAMAGE", steps: 16, installs: 2, completed: 1 }]);
+const lifetimeOnly = { ...growth, tutorial_steps: [{ version: "B", step: 9, name: "DAMAGE", steps: 16, installs: 7, completed: 6 }] };
+const stops = render(boot.BootFunnel, { rows: [row("B")], note: "", growth: lifetimeOnly, tutorial: versions, tutorialNote: "" });
+check(stops.includes("教學停在哪一步 · 4 台") && stops.includes("4 · 召喚") && stops.includes("75.0%") && !stops.includes("傷害"),
+  "a build's stops come only from that build");
+const lifetimeView = render(boot.BootFunnel, { rows: [row("B")], note: "", growth: lifetimeOnly, tutorial: null, tutorialNote: "分版本教學統計尚未啟用" });
+check(lifetimeView.includes("歷來最遠步驟 · 7 台") && lifetimeView.includes("尚未啟用") && lifetimeView.includes("不能用來比較版本流失")
+  && !lifetimeView.includes("停留比例"), "without per-build data the all-time view never claims a drop-off");
+check(render(boot.BootFunnel, { rows: [row("C")], note: "", growth, tutorial: versions, tutorialNote: "" }).includes("尚未回報分版本教學進度"),
+  "a build without reports says so");
+for (const broken of [null, {}, [{ version: "B", step: 19, name: "X", steps: 19, installs: 1, completed: 0 }], [{ version: "B", step: 1, name: "X", steps: 19, installs: 1, completed: 2 }]])
+  assert.throws(() => data.readTutorialVersions(broken), /格式不符/);
+checks++;
+check(data.missingTutorialRPC(new AdminError("PGRST202", false, 404)) && !data.missingTutorialRPC(new AdminError("PGRST202", false, 500)), "only a 404 marks per-build progress as not installed");
+// Support reads receipts: where the cards came from, which pool, and how many.
+assert.deepEqual(data.receiptLabel({ source: "starter", pack_id: "theme_alchemy", draw_count: 10 }), { source: "新手贈包", pool: "鍊金鍋爐主題包", amount: "2 包（10 張）" });
+assert.deepEqual(data.receiptLabel({ source: "starter", pack_id: "starter", draw_count: 7 }), { source: "新手贈包", pool: "新手全卡池", amount: "7 張" });
+assert.deepEqual(data.receiptLabel({ source: "pack", pack_id: "future_pool", draw_count: 5 }), { source: "卡包券", pool: "future_pool", amount: "1 包（5 張）" });
+check(data.drawAmount(0) === "0 張" && data.drawAmount(3) === "3 張" && data.drawAmount(150) === "30 包（150 張）", "odd early gifts are cards, never a fraction of a pack");
 console.log(`PASS admin growth: ${checks} checks for payload validation, funnels, retention windows, tutorial steps, guest codes and visuals`);
