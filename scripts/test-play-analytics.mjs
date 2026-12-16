@@ -9,7 +9,7 @@ const growthData = await load("../src/app/admin/growth-data.ts", { "./admin-api"
 const boot = await load("../src/app/admin/boot-funnel.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
 const growthVisuals = await load("../src/app/admin/growth-visuals.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
 const charts = await load("../src/app/admin/play-analytics.tsx", {
-  "./boot-funnel": boot,
+  "./boot-funnel": boot, "./traffic-overview": {}, "./traffic-data": {},
   "./growth-data": growthData, "./growth-visuals": growthVisuals,
   "./play-analytics-types": helpers, "./admin-api": {}, "./match-duration": { default: () => null },
   "./card-stats": { default: () => null }, "./admin.module.css": {},

@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <Link href="/" className="text-brass-hi underline underline-offset-4">返回官網</Link>
       <p className="hud-label mt-10">Your data &amp; privacy</p>
       <h1 className="mt-3 font-serif text-3xl text-parchment">隱私權政策</h1>
-      <p className="mt-4 text-sm text-quill">紙鴉牌 DECKMARCH · 更新日期：2026 年 11 月 12 日</p>
+      <p className="mt-4 text-sm text-quill">紙鴉牌 DECKMARCH · 更新日期：2026 年 12 月 16 日</p>
       <div className="mt-8 space-y-9 leading-8 text-quill">
         <section><h2 className="text-xl text-parchment">誰負責你的資料</h2>
           <p className="mt-3">紙鴉牌遊戲與本官網由個人開發者 Harvey 維護。本政策涵蓋遊戲、帳號服務與官網；外部回饋表單和下載平台另適用各服務的政策。</p>
@@ -24,6 +24,7 @@ export default function PrivacyPage() {
             <li><strong className="text-parchment">遊客：</strong>遊客統計不附帶 Email、暱稱或本機收藏；隨機識別碼仍可辨認同一安裝的活動，並非完全無法連結的資料。登入後的遊玩紀錄可以歸到該帳號；在 Demo 鑽石申請中，只有另外同意並驗證裝置身分後，才會連結過去的遊客統計。</li>
             <li><strong className="text-parchment">Demo 鑽石申請：</strong>申請識別碼、隨機裝置識別碼、驗證資訊摘要、綁定帳號、申請狀態及人工處理紀錄，用於防止重複申請並發放獎勵。Demo 結束會停止此功能。</li>
             <li><strong className="text-parchment">裝置本機：</strong>暱稱、外觀選擇、牌組草稿、離線收藏快取、教學與單人續玩進度及設定，主要保存在裝置。部分功能可產生本機備份或診斷檔；不會因為登入就全部自動上傳。</li>
+            <li><strong className="text-parchment">官網統計：</strong>公開介紹與下載頁會依日期彙總造訪、瀏覽、來源類別和各平台下載點擊。分頁暫存來源類別和最後活動時間，30 分鐘無活動後另計造訪。統計不傳送完整來源網址或追蹤代碼，也不與遊戲裝置或帳號連結。瀏覽器開啟「請勿追蹤」或全球隱私控制（GPC）時不送出。</li>
             <li><strong className="text-parchment">連線：</strong>網站、登入、下載與遊戲伺服器為提供服務及維護安全，會處理連線 IP、請求時間及技術日誌。這些資料可能由代管服務保存，不等同遊戲內可關閉的遊玩統計。</li>
           </ul>
         </section>

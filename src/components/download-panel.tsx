@@ -130,6 +130,7 @@ function FeaturedBuild({ build }: { build: Build }) {
           <a
             href={href}
             download={build.file ?? undefined}
+            data-download-platform={build.id}
             className="press-button press-button-primary download-shine-button border border-brass bg-brass px-6 py-4 text-center text-ink transition-colors hover:bg-brass-hi"
           >
             <span
@@ -210,7 +211,7 @@ function FeaturedBuild({ build }: { build: Build }) {
           )}
           {mirrorHref && (
             <div className="mt-4 border-t border-rule-soft pt-4 leading-7">
-              <a href={`${mirrorHref}#download`} target="_blank" rel="noopener noreferrer" className="text-brass-hi underline underline-offset-4 hover:text-parchment">
+              <a href={`${mirrorHref}#download`} target="_blank" rel="noopener noreferrer" data-download-platform="mirror" className="text-brass-hi underline underline-offset-4 hover:text-parchment">
                 下載太慢？試試 itch.io 備用頁 ↗
               </a>
               <p className="mt-2 text-xs">另開分頁後，選擇 {build.platform} 的 <code className="break-all">{build.file}</code>。安裝說明會留在這裡。</p>
@@ -221,6 +222,7 @@ function FeaturedBuild({ build }: { build: Build }) {
             <a
               href={androidFallback}
               download={build.file ?? undefined}
+              data-download-platform={build.id}
               className="mt-4 block text-sm text-brass-hi underline underline-offset-4"
             >GitHub 備用下載（同一份 APK）</a>
           )}
@@ -287,6 +289,7 @@ function BuildRow({ build }: { build: Build }) {
       {href ? (
         <a
           href={href}
+          data-download-platform={build.id}
           className="press-button border border-brass-dim px-3 py-1 text-[0.7rem] tracking-[0.16em] text-brass-hi uppercase transition-colors hover:border-brass font-hud"
         >
           下載 {build.platform} 版

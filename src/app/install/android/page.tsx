@@ -56,11 +56,11 @@ export default function AndroidInstallPage() {
           <p lang="zh-Hant" className="text-parchment">{android.downloadNotice.zh}</p>
           <p lang="en" className="mt-1 text-xs text-quill">{android.downloadNotice.en}</p>
         </div>}
-        <a href={href} download={android.file} className="press-button press-button-primary download-shine-button mt-5 block border border-brass bg-brass px-5 py-3 text-center text-lg text-ink hover:bg-brass-hi">
+        <a href={href} download={android.file} data-download-platform="android" className="press-button press-button-primary download-shine-button mt-5 block border border-brass bg-brass px-5 py-3 text-center text-lg text-ink hover:bg-brass-hi">
           下載 Android APK
           <DownloadShine />
         </a>
-        {href !== downloadUrl(android) && <a href={downloadUrl(android) ?? undefined} download={android.file}
+        {href !== downloadUrl(android) && <a href={downloadUrl(android) ?? undefined} download={android.file} data-download-platform="android"
           className="mt-3 block text-center text-sm text-brass-hi underline underline-offset-4">GitHub 備用下載（同一份 APK）</a>}
         <p className="body-cjk mt-3 text-sm">已下載同一份 APK 時，直接照下方步驟開啟，不必重新下載。</p>
       </section>

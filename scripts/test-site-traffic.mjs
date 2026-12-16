@@ -1,0 +1,55 @@
+import { strict as assert } from "node:assert";
+import { loadTsModule } from "./lib/load-ts-module.mjs";
+
+const shared = await loadTsModule(new URL("../src/data/site-traffic.ts", import.meta.url));
+const { readTraffic, trafficSummary } = await loadTsModule(new URL("../src/app/admin/traffic-data.ts", import.meta.url),
+  { "@/data/site-traffic": shared });
+const classify = (tag, from) => shared.sourceFor(new URL("https://example.org/" + tag), from);
+assert.equal(classify("?utm_source=Bahamut", "https://discord.com/"), "baha");
+assert.equal(classify("?utm_source=fb", ""), "facebook");
+assert.equal(classify("?utm_source=dc", ""), "discord");
+assert.equal(classify("?utm_source=LINE", ""), "line");
+assert.equal(classify("", "https://liff.line.me/test"), "line");
+assert.equal(classify("", "https://notline.me"), "other");
+assert.equal(classify("?utm_source=toString", ""), "other");
+assert.equal(classify("?utm_source=name%40example.org", ""), "other");
+assert.equal(classify("", "https://forum.gamer.com.tw/post?token=private"), "baha");
+assert.equal(classify("", "https://notgamer.com.tw"), "other");
+assert.equal(classify("", "https://discord.com.evil.invalid"), "other");
+assert.equal(classify("", "https://example.org/guide"), "direct");
+assert.equal(classify("", ""), "direct");
+const now = "2027-01-01T00:05:00+08:00";
+const traffic = readTraffic({
+  schema_version: 1, today: "2027-01-01", first_day: "2026-12-31", generated_at: now,
+  site_at: now, guest_at: null, session_at: null, events: [
+    { day: "2026-12-31", source: "baha", event: "visit", hits: 3 },
+    { day: "2026-12-31", source: "baha", event: "mirror", hits: 2 },
+    { day: "2027-01-01", source: "discord", event: "visit", hits: 10 },
+    { day: "2027-01-01", source: "discord", event: "view", hits: 8 },
+    { day: "2027-01-01", source: "discord", event: "android", hits: 4 },
+  ],
+});
+const daily = [{ day: traffic.today, guest_installs: 0 }, { day: "2026-12-31", guest_installs: 2 }];
+const today = trafficSummary(traffic, daily, "today");
+assert.deepEqual(today.sources, [{ label: "Discord", visits: 10, clicks: 4, views: 18 }]);
+assert.equal(today.guests, 0);
+assert.equal(today.platforms.find(p => p.label === "Android").value, 4);
+const week = trafficSummary(traffic, daily, "week");
+assert.equal(week.guests, null);
+assert.deepEqual(week.days.map(d => d.clicks), [4, 0, null, null, null, null, null]);
+assert.deepEqual(week.days.map(d => d.guests), [0, 2, null, null, null, null, null]);
+assert.equal(week.partial, true);
+assert.equal(week.visits, 13);
+assert.equal(week.clicks, 4);
+assert.equal(week.mirror, 2);
+assert.equal(trafficSummary(traffic, daily, "yesterday").clicks, 0);
+assert.equal(trafficSummary({ ...traffic, first_day: traffic.today }, daily, "yesterday").clicks, null);
+const empty = readTraffic({ ...traffic, first_day: null, site_at: null, events: [] });
+assert.equal(trafficSummary(empty, daily, "today").views, null);
+for (const patch of [{ hits: -1 }, { hits: 0.5 }, { day: "2026-12-25" }, { day: "2027-01-02" },
+  { source: "constructor" }, { event: "unknown" }, { source: null }]) {
+  assert.throws(() => readTraffic({ ...traffic, events: [{ ...traffic.events[0], ...patch }] }));
+}
+assert.throws(() => readTraffic({ ...traffic, events: [...traffic.events, traffic.events[0]] }));
+assert.throws(() => readTraffic({ ...traffic, guest_at: "unknown" }));
+console.log("PASS traffic sources, date boundaries, measured zero vs missing, mirrors, invalid responses");

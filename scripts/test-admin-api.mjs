@@ -1,11 +1,10 @@
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
-import ts from "typescript";
+import { loadTsModule } from "./lib/load-ts-module.mjs";
 import { gunzipSync } from "node:zlib";
 
-const source = await readFile(new URL("../src/app/admin/admin-api.ts", import.meta.url), "utf8");
-const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { AdminAPI, AdminError } = await import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`);
+const { AdminAPI, AdminError } = await loadTsModule(new URL("../src/app/admin/admin-api.ts", import.meta.url),
+  { "@/data/supabase": await loadTsModule(new URL("../src/data/supabase.ts", import.meta.url)) });
 const denseQr = JSON.parse(await readFile(new URL("./fixtures/admin-mfa-dense-qr.json", import.meta.url), "utf8"));
 const denseSvg = gunzipSync(Buffer.from(denseQr.svg_gzip_base64, "base64")).toString("utf8");
 const originalFetch = globalThis.fetch;

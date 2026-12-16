@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 
 const load = (file, imports = {}) => loadTsModule(new URL(file, import.meta.url), imports);
-const { AdminError } = await load("../src/app/admin/admin-api.ts");
+const { AdminError } = await load("../src/app/admin/admin-api.ts", { "@/data/supabase": {} });
 const data = await load("../src/app/admin/growth-data.ts", { "./admin-api": { AdminError } });
 const visuals = await load("../src/app/admin/growth-visuals.tsx", { "./growth-data": data, "./admin.module.css": {} });
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));

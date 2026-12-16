@@ -4,18 +4,29 @@
 
 `/admin` 是正式 Supabase 玩家資料的管理入口，與官網一起部署到既有 Vercel 專案。
 
-- 一般登入使用已授權的 Email 與管理帳號密碼；登入與 refresh token 僅保留記憶體。
+- 一般登入使用已授權的 Email、管理帳號密碼和驗證 App。通過後同一瀏覽器會記住登入，閒置七天或登出後需重新驗證。
 - 每次 RPC 由資料庫查驗管理者名單；頁面可被開啟不代表能讀取玩家資料。
 - API 檔案只包含公開 publishable 設定，不包含 service-role／secret key。
 - 權威 SQL、安裝與操作限制位於遊戲 repo `deploy/account/20261013_admin_console.sql`、`deploy/admin/README.md`。
 - 查看註冊／驗證／最近登入、收藏、包券、新手剩額、抽卡與對局紀錄、最近通過入場驗證的牌組。
 - 可補發包券／正式卡、停權／恢復新對戰；操作需填原因，使用 UUID 收據防重複。
-- 未確認的操作意圖存在 sessionStorage，以管理者帳號 ID 分開；重新登入後重試同一筆，token 不寫入 storage。
+- 未確認的操作意圖存在 sessionStorage，以管理者帳號 ID 分開；重新登入後重試同一筆，操作紀錄中不存 token。
 - 管理後台不提供代刪玩家帳號；玩家可從 `/account/delete` 或遊戲帳號管理自行驗證信箱並確認永久刪除。依賴遊戲 repo `20261112_account_deletion.sql`，未套用時頁面會引導聯絡作者。對手已刪帳時顯示「已刪除帳號」，保留本人的戰績。不將本機暱稱、頭像、人物或牌組草稿假裝成已同步。
+
+## Demo 營運快照與刷新登入
+
+- 網站部署前在既有 Supabase 套用 [官網統計 SQL](../deploy/20261216_site_traffic.sql)，依賴遊戲專案的 `20261121_analytics_security.sql`。可重跑。只新增官網計數表和兩個函式，不重設遊戲資料。不需新增環境密鑰。未套用時只有快照顯示未啟用。
+- `/admin#analytics` 可切換今天、昨天、近 7 天（含今天），以台北日期計算。選「近 7 天」可展開每日明細。首次收到網站事件前的日期顯示缺值。最近一次回報顯示各管道最後收件時間，不受期間切換影響。24 小時未收到遊客活動只作提醒，沒有持續發送測試資料。
+- 展開「製作宣傳連結」選擇來源，例如巴哈貼文用 `/?utm_source=baha`。可辨識的來源為巴哈、Discord、LINE、Facebook、Google、YouTube 和 itch.io。先看標記，再看來源網域。分頁用 sessionStorage 暫存來源類別及時間，30 分鐘無活動或切換到不同的已標記來源另計一次造訪。造訪包含一次瀏覽，重新整理只增加瀏覽。資料不與遊戲裝置或帳號配對。
+- 只有正式官網網域的首頁、指南、消息、製作群、Android 安裝說明會回報，Preview、DNT 和 GPC 停用。ZIP、APK 及 APK 備援直連計入平台點擊，itch.io 備用頁分開列出。下載區跳轉、GitHub 版本頁不計。匿名事件可能受阻擋或重複，不能推出實際人數、下載完成率或個別玩家來源。
+- `tcg_report_site_event` 僅允許匿名增加固定類別計數，每個來源與事件每分鐘最多記 600 次。無逐筆紀錄。讀取統計的 `tcg_admin_site_traffic` 要求現有管理者權限及有效雙重驗證工作階段。
+- 通過密碼與雙重驗證後，localStorage 的 `twilight-admin-session` 只保存 refresh token 和使用時間。密碼設定流程不儲存登入。刷新時先確認管理權限，再回到原分頁或待確認操作。暫時斷線可重試，過期或被撤銷須重新登入。共用電腦離開前請登出。
 
 驗證：
 
 ```bash
+node scripts/test-site-traffic.mjs
+node scripts/test-play-analytics-browser.mjs
 node scripts/test-admin-api.mjs
 npm run build
 ```
@@ -29,7 +40,7 @@ SQL regression 使用假帳號、單一交易與回滾。正式登入的密碼�
 - 「首次設定／忘記密碼」使用既有 Email OTP 驗證，不建立新帳號（`create_user:false`）。只有通過資料庫管理權限查驗後才顯示新密碼與確認欄位。
 - 新密碼至少 12 個字元、UTF-8 最多 72 bytes；實際強度與是否允許修改仍由 Supabase Auth 決定。寫入 `/auth/v1/user` 前再查管理角色，成功後登出並回到密碼登入。
 - 設定驗證在十分鐘內有效；返回登入、登出或認證失效會清除設定資格。取消後晚到的登入／OTP 回覆不能重新啟用 session，也不能覆蓋較新的登入。
-- 密碼送出時清空欄位；密碼與 token 不寫入 localStorage、sessionStorage、URL 或 console。操作收據的 sessionStorage 仍只保存補發／寄信等既有管理意圖。
+- 密碼送出時清空欄位。密碼與 access token 不寫入 localStorage、sessionStorage、URL 或 console。操作收據的 sessionStorage 仍只保存補發／寄信等既有管理意圖。
 - 沿用同一個已驗證 Auth 帳號 UUID 與管理角色，不重建帳號、不新增資料庫授權、不使用 service-role。首次設定不需新增 recovery callback 或 redirect allowlist。
 
 本輪本機驗證：`node scripts/test-admin-api.mjs` 38 項通過、改動程式的 ESLint 與 `tsc --noEmit --incremental false` 通過、Next.js 16.4.2 production build 通過。另以成功角色 RPC 回覆與其 await continuation 間的取消／同帳號重新驗證重現舊設定請求，確認舊 epoch 不會發出 PUT，也不會清掉新設定資格。正式部署、真實管理者密碼登入與密碼變更由主代理和管理者另外驗收；測試僅使用模擬 HTTP 與假憑證。

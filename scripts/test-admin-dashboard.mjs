@@ -7,7 +7,7 @@ import { loadTsModule } from "./lib/load-ts-module.mjs";
 const load = (file, imports = {}) => loadTsModule(new URL(file, import.meta.url), imports);
 const types = await load("../src/app/admin/play-analytics-types.ts");
 const metrics = await load("../src/app/admin/dashboard-metrics.ts", { "./play-analytics-types": types });
-const { AdminError } = await load("../src/app/admin/admin-api.ts");
+const { AdminError } = await load("../src/app/admin/admin-api.ts", { "@/data/supabase": {} });
 const growthData = await load("../src/app/admin/growth-data.ts", { "./admin-api": { AdminError } });
 const growthVisuals = await load("../src/app/admin/growth-visuals.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
 const visuals = await load("../src/app/admin/dashboard-visuals.tsx", { "./play-analytics-types": types, "./dashboard-metrics": metrics,

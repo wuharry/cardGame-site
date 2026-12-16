@@ -22,11 +22,12 @@ const name = (id: string) => (cards as Record<string, string>)[id] ?? id;
 const actions = { grant_tickets: "補發包券", grant_card: "補發卡牌", send_mail: "寄送禮物信件", suspend: "停權對戰", restore: "恢復對戰" };
 const outcome = { win: "勝", loss: "敗", draw: "平手" };
 
-export default function AdminConsole() {
+export default function AdminConsole({ siteOrigin }: { siteOrigin: string }) {
   const [api] = useState(() => new AdminAPI());
   const lock = useRef(false);
   const [demoCount, setDemoCount] = useState<number | null>(null);
   const [demoPending, setDemoPending] = useState(false);
+  const [restoreState, setRestoreState] = useState<"checking" | "unavailable" | "done">("checking");
   const [session, setSession] = useState<AdminSession | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -197,14 +198,23 @@ export default function AdminConsole() {
   };
 
   // A login remembered in this browser resumes without the password and authenticator code.
-  const resumeLogin = useEffectEvent(() => {
-    void work(async () => {
-      requestedPage.current = pageFromHash(window.location.hash);
-      const remembered = await api.restore();
-      if (remembered) await finishLogin(remembered);
-    });
+  const resumeLogin = () => void work(async () => {
+    let unavailable = false;
+    try {
+      const remembered = await api.restore(() => { unavailable = true; });
+      if (remembered) {
+        requestedPage.current = pageFromHash(window.location.hash);
+        await finishLogin(remembered);
+      }
+    } finally { setRestoreState(unavailable ? "unavailable" : "done"); }
   });
-  useEffect(() => { resumeLogin(); }, []);
+  const initialRestore = useEffectEvent(resumeLogin);
+  useEffect(() => {
+    // Strict Mode replays setup. Rotate a saved token only from the surviving effect.
+    let active = true;
+    queueMicrotask(() => { if (active) initialRestore(); });
+    return () => { active = false; };
+  }, []);
 
   const cancelSetup = async () => {
     setSetup(false); setSetupSession(null); setSent(false);
@@ -280,6 +290,22 @@ export default function AdminConsole() {
     await loadList(list?.page ?? 0);
   };
 
+  if (restoreState !== "done") return <main className={styles.root}>
+    <section className={styles.login} aria-label="管理後台">
+      <h1>管理後台</h1>
+      {restoreState === "checking" ? <div className={styles.analyticsToolbar}>
+        <p role="status">正在恢復登入…</p>
+        <span className={styles.analyticsLight} aria-hidden="true" />
+      </div> : <>
+        <p role="status">暫時無法確認登入狀態。請檢查網路後再試。</p>
+        <div className={styles.headerRight}>
+          <button className={styles.primary} disabled={busy} onClick={() => { setRestoreState("checking"); resumeLogin(); }}>重試恢復登入</button>
+          <button disabled={busy} onClick={() => setRestoreState("done")}>改用密碼登入</button>
+        </div>
+      </>}
+    </section>
+  </main>;
+
   const currentPage = adminPages.find(item => item.id === page)!;
   return <main className={`${styles.root} ${session ? styles.workspace : ""}`}>
     {session && <AdminNavigation page={page} disabled={busy || !!pending || demoPending} pending={!!pending || demoPending} onSelect={selectPage} />}
@@ -346,7 +372,7 @@ export default function AdminConsole() {
       </form>
     </section> : <>
       {(page === "analytics" || page === "guests" || page === "player-rates") &&
-        <PlayAnalytics key={page} view={page} api={api} disabled={busy || !!pending} onExpired={expired} />}
+        <PlayAnalytics siteOrigin={siteOrigin} key={page} view={page} api={api} disabled={busy || !!pending} onExpired={expired} />}
       {page === "card-stats" && <CardStatsPanel api={api} disabled={busy || !!pending} onExpired={expired} />}
       {page === "match-duration" && <MatchDuration api={api} disabled={busy || !!pending} onExpired={expired} />}
       {page === "players" && <>

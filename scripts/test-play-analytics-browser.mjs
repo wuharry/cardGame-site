@@ -9,6 +9,7 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { chromium } from "playwright-core";
 import { installAdminNavigationFixture } from "./lib/admin-navigation-fixture.mjs";
+import { testSiteTraffic } from "./lib/site-traffic-browser.mjs";
 import { testAdminLogin } from "./lib/admin-login-browser.mjs";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -29,7 +30,7 @@ try {
     await cp(join(repo, path), join(scratch, path), { recursive: true, filter: path => !/(^|\/)\.env(?:\.|$)/.test(path) });
   }
   // The real console runs against intercepted local URLs only; credentials are synthetic.
-  const apiPath = join(scratch, "src/app/admin/admin-api.ts");
+  const apiPath = join(scratch, "src/data/supabase.ts");
   const apiSource = await readFile(apiPath, "utf8");
   assert(apiSource.includes('const ORIGIN = "https://xmyksnpupebxkskydkes.supabase.co";'));
   await writeFile(apiPath, apiSource.replace('const ORIGIN = "https://xmyksnpupebxkskydkes.supabase.co";', 'const ORIGIN = "/fixture-backend";'));
@@ -56,9 +57,9 @@ export default function Fixture() {
   return <main className={styles.root}><h1>管理統計 · 合成資料驗證</h1>
     <button onClick={() => setSigned(value => !value)}>{signed ? "Fixture 登出" : "Fixture 登入"}</button>
     {signed ? <>
-      <PlayAnalytics api={api} disabled={false} onExpired={() => setSigned(false)} />
-      <PlayAnalytics view="guests" api={api} disabled={false} onExpired={() => setSigned(false)} />
-      <PlayAnalytics view="player-rates" api={api} disabled={false} onExpired={() => setSigned(false)} />
+      <PlayAnalytics siteOrigin="https://fixture.invalid" api={api} disabled={false} onExpired={() => setSigned(false)} />
+      <PlayAnalytics siteOrigin="https://fixture.invalid" view="guests" api={api} disabled={false} onExpired={() => setSigned(false)} />
+      <PlayAnalytics siteOrigin="https://fixture.invalid" view="player-rates" api={api} disabled={false} onExpired={() => setSigned(false)} />
       <MatchDuration api={api} disabled={false} onExpired={() => setSigned(false)} />
       <CardStatsPanel api={api} disabled={false} onExpired={() => setSigned(false)} />
     </> : <p>PRIVATE DATA CLEARED</p>}
@@ -75,6 +76,19 @@ export default function Fixture() {
       presence: { online_players: 0, lobby_players: 0, playing_players: 0, public_rooms: 0, matches: 0, protocol: 1 } }],
     guest_modes: [{ mode: "pve", started: 20, wins: 12, losses: 3, draws: 0, abandoned: 5 }, { mode: "lan", started: 5, wins: 2, losses: 1, draws: 1, abandoned: 1 }],
     formal_outcomes: { defeat: 20, disconnect: 3, draws: 0 } };
+  const traffic = {
+    schema_version: 1, today: "2026-10-28", first_day: "2026-10-01", generated_at, site_at: generated_at,
+    guest_at: new Date(Date.parse(generated_at) - 90000000).toISOString(), session_at: null,
+    events: [
+      { day: "2026-10-28", source: "baha", event: "visit", hits: 128 },
+      { day: "2026-10-28", source: "baha", event: "view", hits: 61 },
+      { day: "2026-10-28", source: "baha", event: "windows", hits: 32 },
+      { day: "2026-10-28", source: "discord", event: "visit", hits: 16 },
+      { day: "2026-10-28", source: "discord", event: "macos", hits: 8 },
+      { day: "2026-10-28", source: "discord", event: "mirror", hits: 2 },
+      { day: "2026-10-27", source: "facebook", event: "visit", hits: 18 },
+    ],
+  };
   const group = (source, mode, reason, n) => ({ source, mode, version: "v1.2.3", reason, samples: n,
     avg_seconds: n ? 145.25 : null, median_seconds: n ? 120 : null, p90_seconds: n ? 240 : null, total_seconds: n ? 145.25 * n : null });
   const duration = { schema_version: 1, generated_at, groups: [group("server", "ranked", "defeat", 12), group("server", "ranked", "concede", 3),
@@ -98,13 +112,15 @@ export default function Fixture() {
     cards: [cardRow("tf_tide_healer"), cardRow("soldier", { edit_seen: 12, edit_kept: 5, edit_keep_rate: 41.7, recycle_rate: 45 }),
       cardRow("knight", { skill_chances: 0, skill_chance_uses: 0, chance_use_rate: null, edit_seen: 0, edit_kept: 0, edit_keep_rate: null })] };
   if (process.argv.includes("--serve-fixture")) await installAdminNavigationFixture(scratch, { dashboard, duration, cards: cardStats });
-  const buildLog = await run([join(repo, "node_modules/next/dist/bin/next"), "build", scratch, "--webpack"], scratch);
-  await writeFile(join(output, "build.log"), buildLog);
-  console.log("PASS full Next production build in isolated copy (no .env, existing dependencies, webpack)");
   const portProbe = createServer();
   await new Promise(resolve => portProbe.listen(0, "127.0.0.1", resolve));
   const port = portProbe.address().port;
   await new Promise(resolve => portProbe.close(resolve));
+  const origin = `http://127.0.0.1:${port}`;
+  await writeFile(join(scratch, ".env.production"), `SITE_URL=${origin}\n`);
+  const buildLog = await run([join(repo, "node_modules/next/dist/bin/next"), "build", scratch, "--webpack"], scratch);
+  await writeFile(join(output, "build.log"), buildLog);
+  console.log("PASS full Next production build in isolated copy (loopback origin, existing dependencies, webpack)");
   server = spawn(process.execPath, [join(repo, "node_modules/next/dist/bin/next"), "start", scratch, "--hostname", "127.0.0.1", "-p", String(port)], { cwd: scratch, stdio: ["ignore", "pipe", "pipe"] });
   await new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error("Fixture server did not become ready")), 30000);
@@ -122,6 +138,7 @@ export default function Fixture() {
     ? "C:/Program Files/Google/Chrome/Application/chrome.exe"
     : process.platform === "darwin" ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome");
   browser = await chromium.launch({ executablePath: chromePath, headless: true });
+  await testSiteTraffic(browser, origin);
   let scenario = "normal";
   let delayDashboard = false;
   const requests = [], errors = [], outside = [];
@@ -162,7 +179,7 @@ export default function Fixture() {
         finished: 15, second_match: 8, updated_at: null, download_ready: 33, practice_offered: 90,
         drill_started: 82, drill_won: 41, early_started: 72, early_completed: 54,
       }];
-      else if (["tcg_admin_growth", "tcg_admin_internal_installs", "tcg_admin_tutorial_versions"].includes(name))
+      else if (["tcg_admin_site_traffic", "tcg_admin_growth", "tcg_admin_internal_installs", "tcg_admin_tutorial_versions"].includes(name))
         return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       else throw new Error(`Unexpected fixture RPC ${name}`);
       return route.fulfill({ json: result });
@@ -177,6 +194,7 @@ export default function Fixture() {
     const section = page.getByRole("region", { name: "對局耗時分析", exact: true });
     await section.getByText("fixture-formal-new", { exact: true }).waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Page has no horizontal overflow");
+    await page.getByText(/官網統計尚未啟用/).waitFor();
     const bootPanel = page.locator("article").filter({ has: page.getByRole("heading", { name: "首次遊玩 · 各版本累計" }) }).first();
     await bootPanel.getByText("逆轉練習", { exact: true }).waitFor();
     assert((await bootPanel.innerText()).includes("33 / 44"));
@@ -314,6 +332,7 @@ export default function Fixture() {
     const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 }, isMobile: mobile, hasTouch: mobile });
     contexts.push(context);
     const calls = [];
+    let holdRefresh, outage = false;
     let denyCards = false, uncertainChange = true, slowCards = false;
     const user = { id: "navigation-player", email: "navigation-player@example.invalid", created_at: generated_at,
       email_confirmed_at: generated_at, last_sign_in_at: generated_at, suspended: false, has_wallet: true,
@@ -328,6 +347,8 @@ export default function Fixture() {
       const name = url.pathname.split("/").at(-1), body = route.request().postDataJSON();
       calls.push({ name, body });
       let result;
+      if (name === "token" && body.refresh_token && outage) return route.fulfill({ status: 503, json: {} });
+      if (name === "token" && body.refresh_token && holdRefresh) await holdRefresh;
       if (name === "token") result = { access_token: "synthetic-access", refresh_token: "synthetic-refresh", expires_in: 3600 };
       // Second factor: one already-enrolled authenticator; verifying it returns the aal2 session.
       else if (name === "user") result = { factors: [{ id: "00000000-0000-4000-8000-0000000000f1", factor_type: "totp", status: "verified" }] };
@@ -339,7 +360,10 @@ export default function Fixture() {
         if (slowCards) await new Promise(resolve => setTimeout(resolve, 650));
         if (denyCards) return route.fulfill({ status: 403, json: { code: "42501", message: "Permission revoked" } });
         result = cardStats;
-      } else if (name === "tcg_admin_play_dashboard") result = dashboard;
+      } else if (name === "tcg_admin_play_dashboard") result = {
+        ...dashboard, daily: daily.map(row => row.day === traffic.today ? { ...row, guest_installs: 0 } : row),
+      };
+      else if (name === "tcg_admin_site_traffic") result = traffic;
       else if (name === "tcg_admin_players") result = { registered: 2, total: 1, page: 0, page_size: 25, players: [user] };
       else if (name === "tcg_admin_player") result = detail;
       else if (name === "tcg_admin_player_mail") result = { total: 1, items: [{ id: "private-mail", title: "PRIVATE MAIL TITLE", body: "PRIVATE MAIL BODY", pack_tickets: 1,
@@ -381,11 +405,57 @@ export default function Fixture() {
       "Deep link checks administrator membership before and after the authenticator code, then loads only card statistics");
     assert.ok(calls.findIndex(c => c.name === "verify") < calls.findLastIndex(c => c.name === "tcg_admin_session"),
       "The console opens only after the authenticator code is verified");
+    // Hold the refresh request open: no password form or private content during the round trip.
+    let releaseRefresh;
+    holdRefresh = new Promise(resolve => { releaseRefresh = resolve; });
+    const refreshing = page.waitForRequest("**/token?grant_type=refresh_token");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await refreshing;
+    const loginForms = await page.getByLabel("管理者 Email", { exact: true }).count();
+    const restoring = await page.getByText("正在恢復登入…", { exact: true }).isVisible();
+    const privateButtons = await page.getByRole("button", { name: "登出", exact: true }).count();
+    await page.screenshot({ path: join(output, `${mobile ? "mobile" : "desktop"}-restoring.png`) });
+    releaseRefresh();
+    await page.getByRole("region", { name: "逐卡統計表", exact: true }).waitFor();
+    assert.equal(loginForms, 0, "Restore must not flash password form");
+    assert(restoring && !privateButtons);
+    outage = true;
+    await page.reload();
+    await page.getByRole("button", { name: "重試恢復登入" }).waitFor();
+    assert.equal(await page.getByLabel("管理者 Email", { exact: true }).count(), 0);
+    outage = false;
+    await page.getByRole("button", { name: "重試恢復登入" }).click();
+    await page.getByRole("region", { name: "逐卡統計表", exact: true }).waitFor();
+    assert.equal(new URL(page.url()).hash, "#card-stats");
+    assert.equal(calls.filter(c => c.name === "verify").length, 1);
     assert.equal(await page.getByRole("region", { name: "遊玩統計", exact: true }).count(), 0);
     await select("analytics", "營運總覽");
     await page.getByRole("heading", { name: "每日玩家活動 · 近 28 日" }).waitFor();
     assert.equal(await page.getByRole("region", { name: "卡牌統計", exact: true }).count(), 0, "Previous page unmounts");
     assert.equal(calls.filter(c => ["tcg_admin_guest_players", "tcg_admin_player_rates", "tcg_admin_players", "tcg_admin_match_analytics"].includes(c.name)).length, 0);
+    const demo = page.getByRole("article", { name: "Demo 營運快照" });
+    await demo.getByRole("cell", { name: "巴哈姆特", exact: true }).waitFor();
+    assert.deepEqual(await demo.locator("dl").first().locator("dd").allTextContents(), ["144次", "205次", "40次", "0台"]);
+    await demo.getByText(/近 24 小時卻沒有遊客回報/).waitFor();
+    await demo.getByRole("button", { name: "昨天" }).click();
+    assert.equal(await demo.locator("dl dd").first().textContent(), "18次");
+    await demo.getByRole("button", { name: "近 7 天" }).click();
+    assert.equal(await demo.locator("dl dd").first().textContent(), "162次");
+    const details = demo.getByText("近 7 天每日明細", { exact: true });
+    await details.click();
+    assert.equal(await demo.getByRole("region", { name: "官網與遊戲每日明細" }).locator("tbody tr").count(), 7);
+    await details.click();
+    await demo.getByText("製作宣傳連結", { exact: true }).click();
+    for (const channel of ["baha", "facebook", "discord", "line"]) {
+      await demo.getByRole("combobox", { name: "宣傳來源" }).selectOption(channel);
+      assert.equal(await demo.getByLabel("宣傳網址").inputValue(), origin + "/?utm_source=" + channel);
+    }
+    if (mobile) {
+      await demo.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - 78));
+      await page.screenshot({ path: join(output, "mobile-traffic.png") });
+      await demo.getByLabel("宣傳網址").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(output, "mobile-traffic-detail.png") });
+    } else await demo.screenshot({ path: join(output, "desktop-traffic.png") });
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const navigation = mobile ? page.getByRole("combobox", { name: "後台功能", exact: true }) : page.getByRole("navigation", { name: "後台功能", exact: true });
     const bounds = await navigation.boundingBox();
@@ -449,7 +519,11 @@ export default function Fixture() {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     await context.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort());
     const page = await context.newPage(); page.on("pageerror", error => errors.push(error.message));
-    await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle" });
+    await context.route("**/rpc/tcg_report_site_event", route => route.fulfill({ status: 204 }));
+    // Wait for hydration and fonts, independent of the looping hero movie.
+    const ready = page.waitForRequest("**/rpc/tcg_report_site_event");
+    await page.goto(origin + "/", { waitUntil: "load" });
+    await ready;
     await page.evaluate(() => document.fonts.ready);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await page.screenshot({ path: join(output, `public-home-${width}.png`) });
@@ -473,7 +547,7 @@ export default function Fixture() {
         const box = await control.boundingBox();
         assert(box.width >= 44 && box.height >= 44, "Primary mobile controls have comfortable touch areas");
       }
-      await page.goto(`http://127.0.0.1:${port}/#cards`, { waitUntil: "networkidle" });
+      await page.goto(origin + "/#cards", { waitUntil: "load" });
       await page.getByRole("button", { name: /伏印/ }).click();
       await page.locator(".codex-description h3", { hasText: "伏印" }).waitFor();
       assert.equal(await page.getByRole("button", { name: /伏印/ }).getAttribute("aria-pressed"), "true");

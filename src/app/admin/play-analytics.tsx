@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { readTraffic, type Traffic } from "./traffic-data";
+import { TrafficOverview } from "./traffic-overview";
 import { BootFunnel, readBoot, type BootRow } from "./boot-funnel";
 import { AdminAPI, AdminError } from "./admin-api";
 import { countAxis, dailyRows, hasMeasurement, livePresence, measuredSegments, tickIndices, type PlayDashboard, type GuestList, type PlayerRates } from "./play-analytics-types";
@@ -172,10 +174,13 @@ function GuestTable({ rows, fresh, tutorial = false, onMark, marking = false }: 
       {onMark && <td><button type="button" disabled={marking} onClick={() => onMark(g.install_id)}>這是我的測試機</button></td>}</tr>)}</tbody></table></div>;
 }
 
-export default function PlayAnalytics({ api, disabled, onExpired, view = "analytics" }: {
+export default function PlayAnalytics({ api, disabled, onExpired, siteOrigin, view = "analytics" }: {
+  siteOrigin: string;
   api: AdminAPI; disabled: boolean; onExpired: () => void; view?: "analytics" | "guests" | "player-rates";
 }) {
   const [data, setData] = useState<PlayDashboard | null>(null);
+  const [traffic, setTraffic] = useState<Traffic | null>(null);
+  const [trafficNote, setTrafficNote] = useState("");
   const [guests, setGuests] = useState<GuestList | null>(null);
   const [rates, setRates] = useState<PlayerRates | null>(null);
   const [growth, setGrowth] = useState<Growth | null>(null);
@@ -204,7 +209,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
   useEffect(() => { expired.current = onExpired; }, [onExpired]);
   const clearPrivateData = useCallback(() => {
     request.current++; searchRequest.current++; setRevoked(true);
-    setData(null); setGuests(null); setRates(null); setGrowth(null); setBoot(null); setTutorial(null);
+    setData(null); setTraffic(null); setGuests(null); setRates(null); setGrowth(null); setBoot(null); setTutorial(null);
     setFound(null); setInternal(null); expired.current();
   }, []);
   useEffect(() => {
@@ -222,6 +227,20 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
         const rateList = view === "player-rates" ? await api.rpc<PlayerRates>("tcg_admin_player_rates", { p_page: ratePage }) : null;
         if (!active || request.current !== generation) return;
         setData(dashboard); setGuests(guestList); setRates(rateList); setError(""); setClock(Date.now());
+        if (view === "analytics") {
+          try {
+            const summary = readTraffic(await api.rpc("tcg_admin_site_traffic", {}));
+            if (!active || request.current !== generation) return;
+            setTraffic(summary); setTrafficNote(""); setClock(Date.now());
+          } catch (e) {
+            if (!active || request.current !== generation) return;
+            if (e instanceof AdminError && (e.status === 401 || e.status === 403)) throw e;
+            setTraffic(null);
+            setTrafficNote(e instanceof AdminError && e.status === 404 && /尚未安裝|PGRST202|tcg_admin_site_traffic/.test(e.message)
+              ? "官網統計尚未啟用，需套用 20261216_site_traffic.sql。"
+              : "無法讀取官網與遊戲回報，請稍後再試。");
+          }
+        }
         if (view !== "player-rates") {
           try {
             const rows = readBoot(await api.rpc<unknown>("tcg_admin_boot_progress", {}));
@@ -352,7 +371,9 @@ export default function PlayAnalytics({ api, disabled, onExpired, view = "analyt
         <p>模式占比依對局開始次數計算，同一裝置可玩多種模式。勝敗不作排名或收藏證明；本機雙人以 player 座位計算，正式戰績以專服紀錄為準。</p>
       </> : <p>正式伺服器累計戰績。勝率＝勝／（勝＋敗），平手另列；少量樣本僅供觀察，未完賽顯示無樣本。</p>}
     </details>
-    {view === "analytics" && <><DashboardOverview data={data} now={clock} live={live} guestFresh={!!guestFresh} growth={growth} growthNote={growthNote} />
+    {view === "analytics" && <>
+      <TrafficOverview traffic={traffic} note={trafficNote || (error && "統計查詢失敗。")} data={data} boot={boot} now={clock} origin={siteOrigin} />
+      <DashboardOverview data={data} now={clock} live={live} guestFresh={!!guestFresh} growth={growth} growthNote={growthNote} />
       <BootFunnel rows={boot} note={bootNote} growth={growth} tutorial={tutorial} tutorialNote={tutorialNote} />
     {data && <div className={styles.chartGrid}>
       <article className={styles.panel}><h3>每日玩家活動 · 近 28 日</h3><DailyChart data={data} /></article>

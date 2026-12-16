@@ -1,7 +1,4 @@
-// This is the same PUBLIC publishable configuration shipped in the game.
-// Privileged access is checked by the database's administrator allowlist on every RPC.
-const ORIGIN = "https://xmyksnpupebxkskydkes.supabase.co";
-const PUBLIC_KEY = "sb_publishable_3yiCd0_cN9CVTYSEZkflLQ_KXTdoy2D";
+import { ORIGIN, PUBLIC_KEY } from "@/data/supabase";
 
 export class AdminError extends Error {
   constructor(message: string, readonly uncertain = false, readonly status = 0) { super(message); }
@@ -89,7 +86,7 @@ export class AdminAPI {
    * Resumes a remembered login after a reload. Returns null when there is none, it has been idle
    * for more than seven days, or the service no longer accepts it; the caller shows the login form.
    */
-  async restore(): Promise<AdminSession | null> {
+  async restore(onUnavailable?: () => void): Promise<AdminSession | null> {
     if (this.access || this.signingInEpoch !== null) return null;
     const saved = this.readRemembered();
     if (!saved) return null;
@@ -102,7 +99,12 @@ export class AdminAPI {
     try {
       let tokens: unknown;
       try { tokens = await this.request("/auth/v1/token?grant_type=refresh_token", { refresh_token: saved.refresh }); }
-      catch (error) { if (refused(error)) this.forgetRemembered(); return null; }
+      catch (error) {
+        if (current !== this.epoch) return null;
+        if (refused(error)) this.forgetRemembered();
+        else onUnavailable?.();
+        return null;
+      }
       await this.acceptTokens(tokens, current);
       // Refresh tokens rotate: store the new one before anything else can fail.
       this.remember();
@@ -117,7 +119,8 @@ export class AdminAPI {
         return session;
       } catch (error) {
         if (current !== this.epoch) return null;
-        if (refused(error)) await this.signOut(); else this.clearMemory();
+        if (refused(error)) await this.signOut();
+        else { this.clearMemory(); onUnavailable?.(); }
         return null;
       }
     } finally {

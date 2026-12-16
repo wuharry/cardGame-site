@@ -388,3 +388,32 @@
 @media (max-width: 600px) {
   .root .cardStatsTable td:first-child, .root .cardStatsTable th:first-child { position: static; }
 }
+
+.trafficHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.trafficHeader > div { display: flex; gap: 5px; }
+.trafficHeader button { font-size: 13px; padding: 8px 12px; }
+.trafficHeader button[aria-pressed=true] { color: #172328; background: #dbc486; border-color: #dbc486; }
+.snapshot, .signals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; font-variant-numeric: tabular-nums; }
+.snapshot { margin: 18px 0 12px; }
+.snapshot dt, .signals dt { font-size: 13px; color: #b3c6c3; }
+.snapshot dd { font-size: 26px; font-weight: 650; overflow-wrap: anywhere; }
+.root .snapshot small { display: inline; margin-left: 6px; font-weight: 400; }
+.snapshot div:last-child dd { color: #9ccfe7; }
+.trafficBreakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 36px; margin: 20px 0 12px; }
+.trafficBreakdown .barList { gap: 12px; }
+.trafficBreakdown .barList li { grid-template-columns: 64px minmax(0, 1fr) 70px; }
+.trafficBreakdown .practiceTable :is(td, th) { padding-block: 7px; }
+.health { border-top: 1px solid #35484a; margin-top: 18px; padding-top: 16px; }
+.signals dt::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: #92a6aa; }
+.signals [data-recent=true] dt::before { background: #7cc9bf; }
+.signals dd { margin-top: 5px; }
+.promoLink { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 920px) {
+  .trafficBreakdown { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .snapshot, .signals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .promoLink { grid-template-columns: minmax(0, 1fr) auto; }
+  .promoLink input { grid-row: 2; grid-column: 1 / -1; }
+  .root .trafficBreakdown .practiceTable :is(th, td) { white-space: normal; overflow-wrap: anywhere; padding-inline: 3px; }
+}

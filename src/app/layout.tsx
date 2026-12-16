@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { HOME_TITLE, HOME_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from "@/data/seo";
 import { LayoutOnInteraction } from "@/components/layout-on-interaction";
+import { SiteTraffic } from "@/components/site-traffic";
 import "../fonts/site-font.css";
 import "./globals.css";
 import "./marketing.css";
@@ -87,7 +88,11 @@ export default function RootLayout({
     >
       {/* Mounted in the root layout: an interaction on /guide must release
           layout before client navigation reaches /#download. */}
-      <body className="min-h-full antialiased"><LayoutOnInteraction />{children}</body>
+      <body className="min-h-full antialiased">
+        <LayoutOnInteraction />
+        {process.env.VERCEL_ENV !== "preview" && <SiteTraffic origin={SITE_ORIGIN} />}
+        {children}
+      </body>
     </html>
   );
 }
