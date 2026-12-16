@@ -2,10 +2,14 @@ import { strict as assert } from "node:assert";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 
 const releases = await loadTsModule(new URL("../src/data/releases.ts", import.meta.url));
-const build = releases.BUILDS.find((item) => item.id === "android");
+const published = releases.BUILDS.find((item) => item.id === "android");
+// A GitHub-linked APK (R38 is over the 100 MB static limit) has no website route; then test the gate with a static fixture.
+const build = published.websiteDelivery === "static-apk" ? published
+  : { ...published, onlineUpdate: undefined, websiteDelivery: "static-apk", bytes: 99_999_999 };
+if (build !== published) assert.equal(releases.staticApkPath(published), null, "A GitHub-linked APK has no website route");
 const path = releases.staticApkPath(build);
 const { proxy, config } = await loadTsModule(new URL("../src/proxy.ts", import.meta.url), {
-  "./data/releases": releases,
+  "./data/releases": { ...releases, BUILDS: [build] },
   "next/server": { NextResponse: { next: (init) => ({ passThrough: true, ...init }) } },
 });
 const request = (range, changes = {}) => ({ nextUrl: { pathname: path }, method: "GET", headers: new Headers({ range }), ...changes });

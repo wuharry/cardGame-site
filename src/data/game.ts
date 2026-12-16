@@ -2,7 +2,7 @@
 export const GAME_FACTS = {
   nameZh: "紙鴉牌",
   nameEn: "Deckmarch",
-  version: "2026.12.13-R37",
+  version: "2026.12.14-R38",
   engine: "Godot 4.7.2",
   lanes: 4,
   heroHp: 20,
