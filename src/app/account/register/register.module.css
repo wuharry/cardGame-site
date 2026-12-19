@@ -1,0 +1,49 @@
+.main {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: max(640px, calc(100svh - 85px));
+}
+
+.scene {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 68% center;
+}
+
+.main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--color-ink) 4%, rgb(10 16 21 / 93%) max(36%, 490px), transparent max(72%, 870px)),
+    linear-gradient(0deg, var(--color-ink), transparent 18%);
+}
+
+.content {
+  width: min(88%, 1180px);
+  margin-inline: auto;
+  padding-block: 64px 84px;
+}
+
+@media (max-width: 760px) {
+  .main {
+    min-height: calc(100svh - 71px);
+    align-items: start;
+  }
+
+  .scene {
+    object-position: 78% center;
+    max-height: 470px;
+  }
+
+  .main::before {
+    background: linear-gradient(180deg, rgb(10 16 21 / 12%), rgb(10 16 21 / 86%) 150px, var(--color-ink) 440px);
+  }
+
+  .content {
+    padding-block: clamp(64px, 13svh, 120px) 52px;
+    max-width: 448px;
+  }
+}

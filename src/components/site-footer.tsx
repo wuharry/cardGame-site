@@ -20,6 +20,8 @@ export function SiteFooter() {
             <Link href="/guide" prefetch={false}>新手指南</Link>
             <Link href="/news" prefetch={false}>最新消息</Link>
             <DownloadLink>遊戲下載</DownloadLink>
+            <Link href="/account/register" prefetch={false}>註冊帳號</Link>
+            <Link href="/#support" prefetch={false}>聯絡開發者</Link>
             <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">試玩回饋 ↗</a>
             <Link href="/credits" prefetch={false}>製作群與授權</Link>
             <Link href="/privacy" prefetch={false}>隱私權政策</Link>

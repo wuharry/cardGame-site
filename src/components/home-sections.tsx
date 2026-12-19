@@ -5,6 +5,7 @@ import { STARTER_KIT } from "@/data/install-help";
 import { mediaUrl } from "@/data/media";
 import { BUILDS, RELEASE_NOTES, buildStatusText, newsSummary } from "@/data/releases";
 import { FEEDBACK_URL } from "@/data/site";
+import { ContactEmail } from "@/components/contact-email";
 import { ScreenshotViewer } from "@/components/screenshot-viewer";
 import { ArrowRelay } from "@/components/arrow-relay";
 
@@ -119,7 +120,12 @@ export function PlayerSupport() {
   return (
     <section id="support" className="support-section section-space">
       <div className="content-width support-layout">
-        <div><p className="overline">BUG REPORT</p><h2>問題回報與試玩回饋</h2><p>遊戲目前還在試玩階段。如果遇到打不開、閃退、卡片效果算錯，或是覺得哪張牌太強、太弱，都可以直接填表單回報。</p><a href={FEEDBACK_URL} className="codex-button" target="_blank" rel="noopener noreferrer">填寫回報表單 <span aria-hidden="true">↗</span></a><small>Google 表單・可匿名填寫，也可選填聯絡方式<br />表單標題目前仍使用舊稱「暮色秘典」。</small></div>
+        <div>
+          <h2>問題回報與聯絡</h2>
+          <p>遇到遊戲問題，或想分享試玩心得？歡迎匿名填寫 Google 表單。需要回覆時，請留下聯絡方式或直接寄信給我。</p>
+          <a href={FEEDBACK_URL} className="codex-button" target="_blank" rel="noopener noreferrer">填寫回報表單 <span aria-hidden="true">↗</span></a>
+          <ContactEmail />
+        </div>
         <div className="feedback-topics">
           <article><span aria-hidden="true">01</span><div><h3>無法啟動、閃退或卡住</h3><p>麻煩附上作業系統、遊戲版本，以及出問題前做了什麼操作；有錯誤訊息或日誌的話更好抓原因。</p></div></article>
           <article><span aria-hidden="true">02</span><div><h3>卡片效果 Bug 與平衡建議</h3><p>可以直接勾選覺得有問題的牌，簡單寫一下當時場上的情況或哪套組合太誇張。</p></div></article>

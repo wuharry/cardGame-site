@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { pageMetadata } from "@/data/seo";
+import { CONTACT_EMAIL } from "@/data/site";
 
 export const metadata = pageMetadata("/privacy", "隱私權政策", "紙鴉牌如何處理帳號、遊玩紀錄與裝置資料，以及如何申請刪除。");
 
@@ -14,7 +15,7 @@ export default function PrivacyPage() {
       <div className="mt-8 space-y-9 leading-8 text-quill">
         <section><h2 className="text-xl text-parchment">誰負責你的資料</h2>
           <p className="mt-3">紙鴉牌遊戲與本官網由個人開發者 Harvey 維護。本政策涵蓋遊戲、帳號服務與官網；外部回饋表單和下載平台另適用各服務的政策。</p>
-          <p>隱私、資料查詢、更正或刪除請聯絡 <a className="break-all text-brass-hi underline" href="mailto:whw880218we@gmail.com">whw880218we@gmail.com</a>。請勿寄送密碼或驗證碼。</p>
+          <p>隱私、資料查詢、更正或刪除請聯絡 <a className="break-all text-brass-hi underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>。請勿寄送密碼或驗證碼。</p>
         </section>
         <section><h2 className="text-xl text-parchment">我們處理哪些資料、用來做什麼</h2>
           <ul className="mt-3 list-disc space-y-3 pl-5">

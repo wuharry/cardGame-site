@@ -13,7 +13,7 @@ export const HOME_DESCRIPTION = `${SITE_NAME}：2DHD 回合制卡牌對戰遊戲
 
 const SHARE_IMAGE = "/og/home.jpg?v=b0b895c37f26";
 
-export const PUBLIC_PATHS = ["/", "/guide", "/news", "/credits", "/install/android", "/privacy", "/account/delete"] as const;
+export const PUBLIC_PATHS = ["/", "/guide", "/news", "/credits", "/install/android", "/privacy", "/account/register", "/account/delete"] as const;
 export const siteUrl = (path: string) => new URL(path, `${SITE_ORIGIN}/`).href;
 
 export function pageMetadata(path: string, title: string, description: string): Metadata {

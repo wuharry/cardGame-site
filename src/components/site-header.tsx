@@ -11,7 +11,7 @@ const NAV = [
   { href: "/#arenas", label: "遊戲畫面" },
   { href: "/news", label: "最新消息" },
   { href: "/guide", label: "新手指南" },
-  { href: "/#support", label: "問題回報" },
+  { href: "/#support", label: "回報與聯絡" },
 ];
 
 export function SiteHeader() {
@@ -35,6 +35,7 @@ export function SiteHeader() {
         <nav className="desktop-nav" aria-label="主要導覽">
           {NAV.map((item) => <Link key={item.href} href={item.href} prefetch={false}>{item.label}</Link>)}
         </nav>
+        <Link className="header-register" href="/account/register" prefetch={false} onClick={() => setOpen(false)}>註冊帳號</Link>
         <DownloadLink className="header-download" onClick={() => setOpen(false)}>下載試玩 <span aria-hidden="true">↓</span></DownloadLink>
         <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "關閉導覽選單" : "開啟導覽選單"} onClick={() => setOpen(!open)}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">

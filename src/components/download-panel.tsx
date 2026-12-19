@@ -50,6 +50,10 @@ export function DownloadPanel() {
               ))}
             </nav>
           )}
+          <p className="mt-4 text-sm leading-7 text-quill">
+            單人試玩可用遊客身分。想和朋友線上對戰？
+            <Link className="inline-flex min-h-11 items-center text-brass-hi underline underline-offset-4" href="/account/register" prefetch={false}>免費註冊遊戲帳號</Link>
+          </p>
         </header>
 
         <div className="mt-10 grid items-start gap-6 md:grid-cols-2">

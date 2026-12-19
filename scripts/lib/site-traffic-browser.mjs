@@ -38,6 +38,7 @@ export async function testSiteTraffic(browser, origin) {
     await action(() => page.locator('[data-download-platform="android"]').first().click(), "android");
     assert.match((await apk).url(), /\.apk$/i);
     await page.goto(origin + "/admin", { waitUntil: "networkidle" });
+    await page.goto(origin + "/account/register", { waitUntil: "networkidle" });
     await page.goto(origin + "/account/delete", { waitUntil: "networkidle" });
     await page.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
     await page.goto(origin + "/guide", { waitUntil: "networkidle" });
