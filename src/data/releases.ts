@@ -3,7 +3,7 @@
  * 公開附件的檔名、大小與檢查碼核對後才部署；各平台驗證範圍另載於版本說明。
  * RELEASE_BASE 可指向公開 GitHub Release 的 /releases/download/<tag>。
  */
-export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42";
+export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43";
 
 /**
  * R37 與更早的遊戲不會自己發現「更新後接不回未完的對局」，更新視窗只會顯示這裡的說明。
@@ -92,25 +92,25 @@ export const BUILDS: Build[] = [
     "platform": "Windows",
     "en": "ZIP · x86_64",
     "status": "available",
-    "file": "TwilightCodex-Windows-20261226-R42.zip",
-    "version": "2026.12.26-R42",
-    "size": "203.7 MiB",
-    "bytes": 213581167,
-    "updated": "2026-12-26",
-    "sha256": "f8f2161bd39acf2df9805a2a0894b398958bf07776b4e0a03ba86dcd7da631f6",
-    "build": 2026122601,
+    "file": "TwilightCodex-Windows-20261228-R43.zip",
+    "version": "2026.12.28-R43",
+    "size": "203.8 MiB",
+    "bytes": 213728971,
+    "updated": "2026-12-29",
+    "sha256": "0af675ba10d15c76e8c4c8cacf6ecb8eeafe93908916c465db9c487fb74d08cf",
+    "build": 2026122801,
     "minimumBuild": 2026122601,
     "protocol": 42,
     "note": UNFINISHED_RUN_NOTICE.zh,
     "noteEn": UNFINISHED_RUN_NOTICE.en,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Windows-20261226-R42.pck",
+      "filename": "TwilightCodex-Content-Windows-20261228-R43.pck",
       "bytes": 261535436,
-      "sha256": "8427f7d8b3e979ff85a6ad84505151cb83e6398d5a5b1cea6150e90d371a9784",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42/TwilightCodex-Content-Windows-20261226-R42.pck"
+      "sha256": "611a717ff5735ebe273a94f8ffac4c0b6f21467e11f245bfe4d910b60223c657",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43/TwilightCodex-Content-Windows-20261228-R43.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43",
     "requirement": "Windows 10／11 · x86_64 · 滑鼠與鍵盤"
   },
   {
@@ -121,25 +121,25 @@ export const BUILDS: Build[] = [
     "platform": "macOS",
     "en": "ZIP · Universal",
     "status": "available",
-    "file": "TwilightCodex-macOS-20261226-R42.zip",
-    "version": "2026.12.26-R42",
-    "size": "224.6 MiB",
-    "bytes": 235482995,
-    "updated": "2026-12-26",
-    "sha256": "8dce8426a69e9e93c1358e6d9e6cab31e5289c5f06c27b0b35ed9ac76f215738",
-    "build": 2026122601,
+    "file": "TwilightCodex-macOS-20261228-R43.zip",
+    "version": "2026.12.28-R43",
+    "size": "224.7 MiB",
+    "bytes": 235630045,
+    "updated": "2026-12-29",
+    "sha256": "7d40d0920fd93a2961600056ca869dbaa508282ecbfc7ed6a41ea873e85f4147",
+    "build": 2026122801,
     "minimumBuild": 2026122601,
     "protocol": 42,
     "note": UNFINISHED_RUN_NOTICE.zh,
     "noteEn": UNFINISHED_RUN_NOTICE.en,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-macOS-20261226-R42.pck",
+      "filename": "TwilightCodex-Content-macOS-20261228-R43.pck",
       "bytes": 261535436,
-      "sha256": "9885bb65d159038290a962f7445868129127a8a5b6f6263a761d789195e9205d",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42/TwilightCodex-Content-macOS-20261226-R42.pck"
+      "sha256": "2b28c1eb87091f769ccdba5278d3fe739d04a651fa52a3bba94d5d1f4ed1248f",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43/TwilightCodex-Content-macOS-20261228-R43.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43",
     "requirement": "macOS 13.0+ · Apple Silicon／Intel · 滑鼠與鍵盤",
     "downloadNotice": {
       "zh": "本版尚未完成 macOS 原生驗收；啟動、操作與完整對局待驗。",
@@ -154,25 +154,25 @@ export const BUILDS: Build[] = [
     "platform": "Linux",
     "en": "ZIP · x86_64",
     "status": "available",
-    "file": "TwilightCodex-Linux-20261226-R42.zip",
-    "version": "2026.12.26-R42",
-    "size": "206.0 MiB",
-    "bytes": 216056696,
-    "updated": "2026-12-26",
-    "sha256": "bc279173598649e5637728be4aa7dcc147c6fc6d1e4ea29f925b36f602b26ed5",
-    "build": 2026122601,
+    "file": "TwilightCodex-Linux-20261228-R43.zip",
+    "version": "2026.12.28-R43",
+    "size": "206.2 MiB",
+    "bytes": 216203575,
+    "updated": "2026-12-29",
+    "sha256": "7f37224975edbb91755c646813cff25074a025be272967745c4d6f5f2dd918c2",
+    "build": 2026122801,
     "minimumBuild": 2026122601,
     "protocol": 42,
     "note": UNFINISHED_RUN_NOTICE.zh,
     "noteEn": UNFINISHED_RUN_NOTICE.en,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Linux-20261226-R42.pck",
+      "filename": "TwilightCodex-Content-Linux-20261228-R43.pck",
       "bytes": 261535436,
-      "sha256": "b43414f6d12bcdfa270fcc8529ae5e35c6e85c6e48773343146e599ced973cb8",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42/TwilightCodex-Content-Linux-20261226-R42.pck"
+      "sha256": "cb2c310bcb4ded5f67e64a6e7488b3fd2041d9aeb2a782fe1370803f2117cc8b",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43/TwilightCodex-Content-Linux-20261228-R43.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43",
     "requirement": "Linux x86_64 · glibc 2.39+（Ubuntu 24.04+）· Vulkan 或 OpenGL 3.3",
     "downloadNotice": {
       "zh": "Linux 實體顯示卡、操作與完整對局仍待驗。",
@@ -187,25 +187,25 @@ export const BUILDS: Build[] = [
     "platform": "Android",
     "en": "APK · arm64",
     "status": "available",
-    "file": "TwilightCodex-Android-20261226-R42.apk",
-    "version": "2026.12.26-R42",
-    "size": "185.3 MiB",
-    "bytes": 194317931,
-    "updated": "2026-12-26",
-    "sha256": "fc336dbf8649c22554e8c3bed7a269be950070660dc25e7921d1ae548852eb7f",
-    "build": 2026122601,
+    "file": "TwilightCodex-Android-20261228-R43.apk",
+    "version": "2026.12.28-R43",
+    "size": "185.5 MiB",
+    "bytes": 194478564,
+    "updated": "2026-12-29",
+    "sha256": "5e92ec02ba9c4755c04346f7e569a34ab752573c3d8dc88b6638f8577164029b",
+    "build": 2026122801,
     "minimumBuild": 2026122601,
     "protocol": 42,
     "note": UNFINISHED_RUN_NOTICE.zh,
     "noteEn": UNFINISHED_RUN_NOTICE.en,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Android-20261226-R42.pck",
+      "filename": "TwilightCodex-Content-Android-20261228-R43.pck",
       "bytes": 46863128,
-      "sha256": "3bd75b2208b51050816d82bfde1505d36ecfb54cc09c18941cf309715e5e07c7",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42/TwilightCodex-Content-Android-20261226-R42.pck"
+      "sha256": "e9e8994f5e72c0c3b1e4045b8c9a4f909c74daba4403a1912adab2432ddf8682",
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43/TwilightCodex-Content-Android-20261228-R43.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.26-r42",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.28-r43",
     "requirement": "Android 7.0+ · arm64-v8a · Vulkan 相容裝置",
     "downloadNotice": {
       "zh": "這是新 App，需要另外安裝。確認新版正常後，舊版可以移除。遊客與本機進度不會自動轉移；使用原本的帳號登入，可恢復雲端收藏與錢包。本版尚未完成 Android 實機驗證；安裝、觸控與持續效能待驗。",
@@ -293,6 +293,20 @@ export function newsSummary(note: ReleaseNote): string {
 
 /** 依目前程式與版本化驗收整理；歷史開發更新不代表另有可下載的執行檔。 */
 export const RELEASE_NOTES: ReleaseNote[] = [
+{
+  "version": "2026.12.28-R43",
+  "date": "2026-12-29",
+  "title": "R43",
+  "changes": [
+    "Windows／macOS／Linux／Android：2026.12.28-R43。",
+    "R42 還能繼續連線對戰，不用急著更新。",
+    "回主選單、翻圖鑑與編牌、開包、爬塔換樓層和對戰中的短暫卡頓變少了。",
+    "九名角色的待機動作重新畫過，例如爆鳴指揮官會拋骰子、終局占星師會點亮星星、燼冠龍裔王會噴煙。",
+    "森林、雪原、洞窟和瀑布峽谷的戰場更新了地面、水面與遠景。",
+    "更新前請先打完進行中的單人對局與爬塔這一層：更新後無法接續，已領到的獎勵會保留。",
+    "還沒在 Mac、Linux、Android 實機上完整打過一局，遇到問題請回報。"
+  ]
+},
 {
   "version": "2026.12.26-R42",
   "date": "2026-12-26",
