@@ -6,6 +6,9 @@ import { availableFixture } from "./lib/download-fixtures.mjs";
 
 const load = (file, imports) => loadTsModule(new URL(file, import.meta.url), imports);
 const shine = await loadTsModule(new URL("../src/components/download-shine.tsx", import.meta.url), {}, { allowNodeModules: true });
+const contact = await loadTsModule(new URL("../src/components/contact-email.tsx", import.meta.url), {
+  "@/data/site": { CONTACT_EMAIL: "fixture@example.invalid" },
+}, { allowNodeModules: true });
 const arrow = await load("../src/components/arrow-relay.tsx");
 const releases = await load("../src/data/releases.ts");
 const game = await load("../src/data/game.ts");
@@ -39,6 +42,7 @@ async function views(builds) {
   const latest = await load("../src/components/home-sections.tsx", {
     ...shared, "next/image": image, "@/data/site": { FEEDBACK_URL: "https://example.invalid/feedback" },
     "@/data/media": { mediaUrl: (url) => url, mediaCaptureCaption: () => "Recorded capture" },
+    "@/components/contact-email": contact,
     "@/components/screenshot-viewer": { ScreenshotViewer: () => null },
   });
   const android = await load("../src/app/install/android/page.tsx", { ...shared, "@/data/seo": { pageMetadata: () => ({}) } });

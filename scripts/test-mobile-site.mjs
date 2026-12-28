@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import { strict as assert } from "node:assert";
+import { loadTsModule } from "./lib/load-ts-module.mjs";
 
 const base = process.argv[2] ?? "http://localhost:3100";
 const executablePath = process.env.CHROME_PATH ?? (process.platform === "darwin"
@@ -35,8 +36,24 @@ try {
   assert((await page.locator("#arena-preview img").getAttribute("src")).includes("arena-frostlands"));
   const androidDownload = page.getByRole("link", { name: /^下載 Android APK/ });
   assert(await androidDownload.isVisible(), "Available Android offers a real download link");
-  assert.match(await androidDownload.getAttribute("href"), /^\/downloads\/android\/[a-f0-9]{64}\/TwilightCodex-Android-[A-Za-z0-9._-]+\.apk$/,
-    "The link identifies the verified static APK, rather than an unavailable-platform button");
+  const { BUILDS, RELEASE_BASE } = await loadTsModule(new URL("../src/data/releases.ts", import.meta.url));
+  const apk = BUILDS.find(build => build.id === "android");
+  assert.equal(apk?.status, "available");
+  assert.match(apk.file, /^TwilightCodex-Android-[A-Za-z0-9._-]+\.apk$/);
+  assert.match(apk.sha256, /^[a-f0-9]{64}$/);
+  const source = apk.releaseBase ?? RELEASE_BASE;
+  assert.match(source, /^https:\/\/github\.com\/wuharry\/twilight-codex-downloads\/releases\/download\/[A-Za-z0-9._-]+$/);
+  const expected = apk.websiteDelivery === "static-apk"
+    ? `/downloads/android/${apk.sha256}/${apk.file}` : `${source}/${apk.file}`;
+  assert.equal(await androidDownload.getAttribute("href"), expected, "Mobile link targets this release's APK");
+  assert.equal(await androidDownload.getAttribute("download"), apk.file);
+  // Exercise a touch hit on the rendered link without fetching the APK.
+  await androidDownload.evaluate(link => link.addEventListener("click", event => {
+    event.preventDefault();
+    if (event.isTrusted) link.dataset.tappedHref = link.getAttribute("href");
+  }, { once: true }));
+  await androidDownload.tap({ timeout: 5000 });
+  assert.equal(await androidDownload.getAttribute("data-tapped-href"), expected, "A finger tap reaches the APK link");
   await page.getByRole("button", { name: /秘術/ }).click();
   assert.equal(await page.getByRole("button", { name: /秘術/ }).getAttribute("aria-pressed"), "true");
   // CSS inlining must also work after client navigation and back/forward.
@@ -52,6 +69,13 @@ try {
   assert.equal(await page.locator(".site-header").evaluate(el => getComputedStyle(el).position), "sticky");
   await page.goForward(); await page.waitForURL("**/#main-content");
   assert.equal(await page.locator(".site-header").evaluate(el => getComputedStyle(el).position), "sticky");
+  // Do not race browser history scroll restoration against a new fragment.
+  // Verify the forward destination first, then start deep links in a fresh document.
+  await page.waitForFunction(() => {
+    const hero = document.querySelector(".hero-copy h1")?.getBoundingClientRect();
+    return hero && hero.top >= 0 && hero.bottom < innerHeight;
+  }, null, { timeout: 10000 });
+  await page.reload({ waitUntil: "networkidle" });
   for (const id of ["cards", "arenas", "download", "support"]) {
     await page.goto(`${base}/#${id}`, { waitUntil: "networkidle" });
     // A same-document fragment navigation need not start any network work;
@@ -59,12 +83,30 @@ try {
     await page.waitForFunction(id => {
       const rect = document.querySelector(`#${id} h2`)?.getBoundingClientRect();
       return rect && rect.bottom > 0 && rect.top < innerHeight;
-    }, id, { timeout: 10000 });
+    }, id, { timeout: 10000 }).catch(async error => {
+      console.error("Anchor did not settle", id, page.url(), await page.locator(`#${id} h2`).first().boundingBox());
+      throw error;
+    });
     const target = await page.locator(`#${id} h2`).first().evaluate(el => {
       const rect = el.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom, viewport: innerHeight };
     });
     assert(target.bottom > 0 && target.top < target.viewport, `${id} deep link reveals the actual section heading`);
   }
+  for (const id of ["cards", "arenas", "download", "support"]) {
+    if (id === "download") {
+      await page.locator(".site-header a.header-download").tap();
+    } else {
+      await page.getByRole("button", { name: "開啟導覽選單" }).tap();
+      await page.getByRole("navigation", { name: "手機導覽" }).locator(`a[href="/#${id}"]`).tap();
+    }
+    await page.waitForURL(`**/#${id}`);
+    await page.waitForFunction(id => {
+      const heading = document.querySelector(`#${id} h2`)?.getBoundingClientRect();
+      const header = document.querySelector(".site-header").getBoundingClientRect();
+      return heading && heading.top >= header.bottom - 1 && heading.bottom <= innerHeight;
+    }, id, { timeout: 5000 });
+  }
+  console.log("PASS touch navigation to cards, arenas, download and support");
   await page.goto(base + "/", { waitUntil: "networkidle" });
   for (const viewport of [{ width: 844, height: 390 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
@@ -105,15 +147,17 @@ try {
     ["header download ×2", async p => {
       await p.goto(base + "/", { waitUntil: "load" });
       const link = p.locator(".site-header a.header-download");
-      await link.click(); await p.waitForTimeout(300); await link.click();
+      await link.tap(); await p.waitForURL("**/#download"); await link.tap();
     }],
     ["/guide → /#download", async p => {
       await p.goto(base + "/guide", { waitUntil: "load" });
-      await p.locator('main a[href="/#download"]').first().click(); await p.waitForURL("**/#download");
+      await p.locator('main a[href="/#download"]').first().tap(); await p.waitForURL("**/#download");
     }],
     // Screen readers and voice control may send only a click, with no pointer or key event.
     ["/guide → /#download (click only)", async p => {
-      await p.goto(base + "/guide", { waitUntil: "load" });
+      // Exercise the client-side click handler after hydration. A native cold
+      // navigation is covered separately and may replace the whole document.
+      await p.goto(base + "/guide", { waitUntil: "networkidle" });
       await p.locator('main a[href="/#download"]').first().dispatchEvent("click"); await p.waitForURL("**/#download");
       assert(await p.evaluate(() => document.documentElement.hasAttribute("data-full-layout")), "A click alone restores real section heights");
     }],
