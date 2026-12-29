@@ -1,6 +1,6 @@
 {
-  "source_revision": "eda08c906efde9cf92f244f543b8a6d1de80a1fe",
-  "source_release": "2026.11.27-R30",
+  "source_revision": "5e025f0837bed38d159ec0fbbf93e2fe4db3476c",
+  "source_release": "2026.12.29-R45",
   "cards": {
     "abyss_devourer": {
       "cost": 10,
@@ -31,7 +31,7 @@
       "rarity": 0
     },
     "arcana_abyss_echo": {
-      "cost": 5,
+      "cost": 4,
       "rarity": 1
     },
     "arcana_alchemy_cauldron": {
@@ -43,7 +43,7 @@
       "rarity": 1
     },
     "arcana_allforge": {
-      "cost": 6,
+      "cost": 5,
       "rarity": 2
     },
     "arcana_armor_break_ray": {
@@ -51,11 +51,11 @@
       "rarity": 1
     },
     "arcana_army_reassembly": {
-      "cost": 7,
+      "cost": 5,
       "rarity": 1
     },
     "arcana_arrow_rain": {
-      "cost": 4,
+      "cost": 3,
       "rarity": 1
     },
     "arcana_battle_fury": {
@@ -127,7 +127,7 @@
       "rarity": 1
     },
     "arcana_end_ritual": {
-      "cost": 10,
+      "cost": 8,
       "rarity": 2
     },
     "arcana_eternal_winter_edict": {
@@ -159,15 +159,15 @@
       "rarity": 1
     },
     "arcana_frozen_pulse": {
-      "cost": 4,
+      "cost": 3,
       "rarity": 1
     },
     "arcana_gate_of_dead_army": {
-      "cost": 9,
+      "cost": 7,
       "rarity": 2
     },
     "arcana_gravefire_drain": {
-      "cost": 4,
+      "cost": 3,
       "rarity": 1
     },
     "arcana_hellhound_call": {
@@ -183,11 +183,11 @@
       "rarity": 0
     },
     "arcana_life_spring": {
-      "cost": 3,
+      "cost": 2,
       "rarity": 0
     },
     "arcana_mage_defense_shield": {
-      "cost": 2,
+      "cost": 1,
       "rarity": 0
     },
     "arcana_mage_foretell": {
@@ -195,7 +195,7 @@
       "rarity": 0
     },
     "arcana_mage_gate_assault": {
-      "cost": 2,
+      "cost": 1,
       "rarity": 1
     },
     "arcana_mage_gate_supply": {
@@ -211,7 +211,7 @@
       "rarity": 0
     },
     "arcana_memory_tide": {
-      "cost": 4,
+      "cost": 3,
       "rarity": 1
     },
     "arcana_night_shelter": {
@@ -235,7 +235,7 @@
       "rarity": 2
     },
     "arcana_soul_harvest": {
-      "cost": 9,
+      "cost": 8,
       "rarity": 2
     },
     "arcana_star_tempest": {
@@ -243,7 +243,7 @@
       "rarity": 1
     },
     "arcana_starsea_rewind": {
-      "cost": 8,
+      "cost": 5,
       "rarity": 3
     },
     "arcana_thunder_pierce": {
@@ -327,7 +327,7 @@
       "rarity": 2
     },
     "bone_king": {
-      "cost": 8,
+      "cost": 7,
       "rarity": 3
     },
     "bone_scavenger": {
@@ -451,11 +451,11 @@
       "rarity": 1
     },
     "elite_orc": {
-      "cost": 7,
+      "cost": 6,
       "rarity": 2
     },
     "equip_blood_pact_greatblade": {
-      "cost": 7,
+      "cost": 6,
       "rarity": 2
     },
     "equip_dice_fate_scope": {
@@ -483,7 +483,7 @@
       "rarity": 3
     },
     "equip_undying_crown": {
-      "cost": 7,
+      "cost": 5,
       "rarity": 2
     },
     "eyeball_monster": {
@@ -559,7 +559,7 @@
       "rarity": 2
     },
     "illusion_projection": {
-      "cost": 2,
+      "cost": 1,
       "rarity": 1
     },
     "illusion_substitute": {
@@ -647,7 +647,7 @@
       "rarity": 1
     },
     "mind_king": {
-      "cost": 6,
+      "cost": 5,
       "rarity": 3
     },
     "mind_reader": {
@@ -659,7 +659,7 @@
       "rarity": 0
     },
     "mind_spellthief": {
-      "cost": 4,
+      "cost": 3,
       "rarity": 2
     },
     "mind_whisperer": {
@@ -863,7 +863,7 @@
       "rarity": 3
     },
     "tribal_dwarf_forgeking": {
-      "cost": 7,
+      "cost": 6,
       "rarity": 3
     },
     "tribal_dwarf_runesmith": {
@@ -931,7 +931,7 @@
       "rarity": 1
     },
     "ward_dice_blast": {
-      "cost": 3,
+      "cost": 2,
       "rarity": 1
     },
     "ward_dice_deflect": {
@@ -939,7 +939,7 @@
       "rarity": 0
     },
     "ward_mage_hidden_shield": {
-      "cost": 2,
+      "cost": 1,
       "rarity": 1
     },
     "ward_mirror_prison": {
@@ -947,11 +947,11 @@
       "rarity": 2
     },
     "ward_reincarnation_sigil": {
-      "cost": 6,
+      "cost": 4,
       "rarity": 2
     },
     "ward_royal_tomb_trap": {
-      "cost": 7,
+      "cost": 6,
       "rarity": 2
     },
     "ward_soulburn_sigil": {

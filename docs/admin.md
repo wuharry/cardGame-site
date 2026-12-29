@@ -91,7 +91,7 @@ API 依據：[Supabase MFA（TOTP）](https://supabase.com/docs/guides/auth/auth
 - 主機燈代表收到有效心跳，不代表整台伺服器已通過健康檢查。沿用主機 45 秒、遊客活動 90 秒期限；未知值與零連線分開，沒有 ping 毫秒或推估容量圓環。
 - 耗時色帶只統計目前篩選下 `matches` 回傳的近期有效耗時，正式伺服器與自行回報分開。分界為少於 180 秒、180 至未滿 480 秒、480 至 900 秒、超過 900 秒。全歷史平均／中位數／P90 仍直接讀後端 `groups`，不拿平均值推算分布。至少二十場且長局超過 5% 才顯示觀察提示，不判定作弊或死鎖。
 - 勝負條使用勝／（勝＋敗），平手另列，無樣本不顯示假的五成。玩家詳情的連勝只根據近期回傳紀錄；整批都是勝時顯示「至少」，不宣稱查到完整歷史。
-- 卡片費用與稀有度固定來自已公開 R18 成品來源 `aafbb9bb845fb7b86f6b67e4b40744750f50c54d` 的 `data/cards`，共與 `card-names.json` 對應的正式卡牌。`card-catalog.json` 留存來源版本。僅已匯入官網的插畫有縮圖；未知卡保留 ID，費用與品質不猜測。曲線按張數計算，分為 0–7 與 8+ 費；未知卡不進入加權平均。
+- 卡片費用與稀有度固定來自已公開 R45 成品來源 `5e025f0837bed38d159ec0fbbf93e2fe4db3476c` 的 `data/cards`，共與 `card-names.json` 對應的正式卡牌。`card-catalog.json` 留存來源版本。僅已匯入官網的插畫有縮圖；未知卡保留 ID，費用與品質不猜測。曲線按張數計算，分為 0–7 與 8+ 費；未知卡不進入加權平均。
 - 收支取最近至多五十筆交易的當前篩選結果，金幣與鑽石分開，排除失敗並依交易 UUID 去重。缺少前／後餘額不補零，不把本批淨變動說成完整經濟或通膨判定。查詢不寫入任何資產。
 
 驗證入口：`node scripts/test-admin-dashboard.mjs`、既有 `test-admin-api`、`test-play-analytics`、`test-match-duration`、`test-player-commerce`、`npm run lint`、`npm run build`。視覺驗收用 `node scripts/prepare-admin-ui-preview.mjs` 產生忽略目錄內的獨立副本，再依輸出命令啟動本機預覽；不複製環境檔，僅使用假帳號與合成 RPC，寫入一律拒絕。`build/` 同時被 Git、ESLint 和 TypeScript 排除，避免把驗收副本當作正式應用程式輸入。合成預覽不是正式登入驗收；瀏覽器中既有擴充套件注入的 `cz-shortcut-listen` 造成一次 hydration 警告，未以隱藏警告或停用擴充套件處理。

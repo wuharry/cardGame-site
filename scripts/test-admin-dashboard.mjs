@@ -57,7 +57,7 @@ check(metrics.currencyFlow(transactions, "diamonds").outgoing === 10, "Currency 
 check(metrics.currencyFlow([tx("legacy", 0, 0)], "diamonds").measured === 0, "Missing diamond amounts do not become zero-flow evidence");
 
 assert.deepEqual(Object.keys(catalog.cards).sort(), Object.keys(names).sort());
-check(catalog.source_revision === "eda08c906efde9cf92f244f543b8a6d1de80a1fe" && catalog.source_release === "2026.11.27-R30" && catalog.cards.knight.cost === 4, "Card metadata is pinned to the R30 resource snapshot");
+check(catalog.source_revision === "5e025f0837bed38d159ec0fbbf93e2fe4db3476c" && catalog.source_release === "2026.12.29-R45" && catalog.cards.knight.cost === 4 && catalog.cards.ward_dice_blast.cost === 2, "Card metadata is pinned to the R45 resource snapshot");
 const expensive = Object.entries(catalog.cards).find(([, card]) => card.cost > 8)[0];
 const curve = cards.manaCurve({ knight: 3, bat: 1, [expensive]: 2, "unreleased-fixture-card": 4 });
 check(curve.known === 6 && curve.unknown === 4 && curve.buckets[8] === 2 && curve.buckets[4] === 3, "Mana curve weights copies and collects 8+ costs without guessing unknown cards");
