@@ -128,9 +128,16 @@ export function DeviceModes({ modes: counters }: { modes: Record<string, ModeCou
 export function TutorialBadge({ onboarding }: { onboarding: Onboarding | null }) {
   if (!onboarding) return <small>無教學紀錄</small>;
   const done = onboarding.tutorial_completed > 0;
-  return <div className={styles.tutorialBadge} data-done={done}
-    title={`最遠到第 ${onboarding.tutorial_step + 1}／${onboarding.tutorial_steps} 步（${onboarding.tutorial_step_name}）；開始 ${onboarding.tutorial_started} 次、完成 ${onboarding.tutorial_completed} 次`}>
-    <div><i style={{ width: `${(onboarding.tutorial_step + 1) / onboarding.tutorial_steps * 100}%` }} /></div>
-    <small>{done ? "教學完成" : `最遠到 ${stepLabels[onboarding.tutorial_step_name] ?? onboarding.tutorial_step_name}`}</small>
+  if (onboarding.tutorial_step === null) return <small title={done ? "至少完成 1 次，未回報步驟" : "未回報步驟"}>
+    {done ? "教學完成" : "已開始教學"}
+  </small>;
+  const progress = `最遠回報第 ${onboarding.tutorial_step + 1}／${onboarding.tutorial_steps} 步（${onboarding.tutorial_step_name}）`;
+  const counts = onboarding.completion_recovered ? "另有完成紀錄，至少完成 1 次"
+    : `開始 ${onboarding.tutorial_started} 次、完成 ${onboarding.tutorial_completed} 次`;
+  const percent = done ? 100 : (onboarding.tutorial_step + 1) / onboarding.tutorial_steps * 100;
+  const name = onboarding.tutorial_step_name;
+  return <div className={styles.tutorialBadge} data-done={done} title={`${progress}，${counts}`}>
+    <div><i style={{ width: `${percent}%` }} /></div>
+    <small>{done ? "教學完成" : `最遠到 ${stepLabels[name] ?? name}`}</small>
   </div>;
 }

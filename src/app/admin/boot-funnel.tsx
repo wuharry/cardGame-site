@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { stepLabels, stepsByVersion, type Growth, type TutorialStep } from "./growth-data";
+import { stepLabels, stepsByVersion, type Growth, type TutorialReport } from "./growth-data";
 import styles from "./admin.module.css";
 
 const stages = [
@@ -67,19 +67,27 @@ function FirstPlay({ row }: { row: BootRow }) {
 
 // Where this build's tutorial stops people. Without the per-build data only the all-time furthest
 // step exists, which must not be read as this build's drop-off, so no stop counts are shown.
-function TutorialStops({ version, growth, tutorial, note }: { version: string; growth: Growth | null; tutorial: TutorialStep[] | null; note: string }) {
-  const own = tutorial && stepsByVersion(tutorial).find(item => item.version === version);
-  if (own) return <details><summary>教學停在哪一步 · {own.installs} 台在此版本玩過教學</summary>
-    <p>只計此版本內的最遠步驟。同一台裝置在每個版本各算一次，不同版本不能相加。此樣本與啟動統計分開。</p>
-    <div className={styles.tableScroll}><table><thead><tr><th>最遠步驟</th><th>已到達</th><th>停在此步且未完成</th><th>停留比例</th></tr></thead><tbody>
-      {own.steps.map(step => {
-        const reached = own.steps.filter(other => other.step >= step.step).reduce((n, item) => n + item.installs, 0);
-        const stopped = step.installs - step.completed;
-        return <tr key={step.step + step.name}><th scope="row">{step.step + 1} · {stepLabels[step.name] ?? step.name}</th>
-          <td>{reached}</td><td>{stopped}</td><td>{ratio(stopped, reached)}</td></tr>;
-      })}
-    </tbody></table></div>
-  </details>;
+function TutorialStops({ version, growth, tutorial, note }: { version: string; growth: Growth | null; tutorial: TutorialReport[] | null; note: string }) {
+  const reports = tutorial?.filter(item => item.version === version);
+  if (reports?.length) {
+    const installs = reports.reduce((sum, row) => sum + row.installs, 0);
+    const completed = reports.reduce((sum, row) => sum + row.completed, 0);
+    const missing = reports.find(row => row.step === null);
+    const steps = reports.filter(row => row.step !== null).sort((a, b) => a.step - b.step);
+    return <details><summary>教學停在哪一步 · 完成 {completed}／{installs} 台（{ratio(completed, installs)}）</summary>
+      <p>同一版本每台裝置只計一次。教學或啟動流程有回報完成，就不計入該步的未完成數。</p>
+      {missing && <p>{missing.installs} 台未回報步驟，其中 {missing.completed} 台已完成。這些裝置只計入上方統計。</p>}
+      {steps.length > 0 && <div className={styles.tableScroll}><table className={styles.practiceTable} aria-label="教學步驟統計">
+        <thead><tr><th>最遠回報步驟</th><th>已到達</th><th>停在此步</th><th>停留比例</th></tr></thead><tbody>
+        {steps.map(step => {
+          const reached = steps.filter(other => other.step >= step.step).reduce((n, item) => n + item.installs, 0);
+          const stopped = step.installs - step.completed;
+          return <tr key={step.step + step.name + step.steps}><th scope="row">{step.step + 1} · {stepLabels[step.name] ?? step.name}</th>
+            <td>{reached}</td><td>{stopped}</td><td>{ratio(stopped, reached)}</td></tr>;
+        })}
+      </tbody></table></div>}
+    </details>;
+  }
   const lifetime = growth && stepsByVersion(growth.tutorial_steps).find(item => item.version === version);
   const reason = note || "此版本尚未回報分版本教學進度，無法判斷教學停在哪一步。";
   if (!lifetime) return <small>{reason}</small>;
@@ -93,7 +101,7 @@ function TutorialStops({ version, growth, tutorial, note }: { version: string; g
 }
 
 export function BootFunnel({ rows, note, growth, tutorial, tutorialNote }: { rows: BootRow[] | null; note: string; growth: Growth | null;
-  tutorial: TutorialStep[] | null; tutorialNote: string }) {
+  tutorial: TutorialReport[] | null; tutorialNote: string }) {
   const [version, setVersion] = useState("");
   const row = rows?.find(item => item.version === version) ?? rows?.[0];
   return <article className={styles.panel}>

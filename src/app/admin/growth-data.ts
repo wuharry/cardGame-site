@@ -7,14 +7,18 @@ import type { GuestStats } from "./play-analytics-types";
 export type GrowthFunnel = { installs: number; onboarding_reported: number; tutorial_started: number;
   tutorial_completed: number; first_match_started: number; first_match_finished: number; second_match_started: number };
 export type TutorialStep = { version: string; step: number; name: string; steps: number; installs: number; completed: number };
+// A start or completion milestone can arrive even when the client closed before sending any steps.
+export type TutorialReport = TutorialStep | { version: string; step: null; name: null; steps: null; installs: number; completed: number };
 export type RetentionRow = { day: string; installs: number; d1: number | null; d7: number | null; within7: number | null };
 export type Growth = { schema_version: 1; generated_at: string; days: number; today: string; funnel: GrowthFunnel;
   tutorial_steps: TutorialStep[]; retention: RetentionRow[]; platforms: { platform: string; installs: number }[];
   versions: { version: string; installs: number }[];
   turns: { mode: string; samples: number; median: number | null; p90: number | null; max: number | null }[];
   economy: { action: string; receipts: number; gold_in: number; gold_out: number }[] };
-export type Onboarding = { version: string; tutorial_started: number; tutorial_completed: number; tutorial_step: number;
-  tutorial_step_name: string; tutorial_steps: number; updated_at: string };
+export type Onboarding = { tutorial_started: number; tutorial_completed: number; completion_recovered?: boolean } & (
+  | { version: string; tutorial_step: number; tutorial_step_name: string; tutorial_steps: number; updated_at: string }
+  | { version: null; tutorial_step: null; tutorial_step_name: null; tutorial_steps: null; updated_at: null }
+);
 export type GuestSearch = { code: string; players: { install_id: string; first_seen: string; last_seen: string; online: boolean;
   stats: GuestStats; onboarding: Onboarding | null }[] };
 export type FunnelStep = { label: string; value: number };
@@ -47,8 +51,11 @@ const validStep = (row: TutorialStep) => typeof row?.name === "string" && typeof
 // Furthest step per installation and build (game repo: deploy/account/20261215_tutorial_versions.sql).
 // growth.tutorial_steps is each device's all-time furthest step instead; it cannot tell where one
 // build loses players. One device counts once in every build, so builds are never added together.
-export function readTutorialVersions(value: unknown): TutorialStep[] {
-  if (!Array.isArray(value) || !value.every(validStep)) throw new Error("分版本教學資料格式不符，請確認資料庫版本。");
+export function readTutorialVersions(value: unknown): TutorialReport[] {
+  if (!Array.isArray(value) || !value.every(row => validStep(row) || (
+    row?.step === null && row.name === null && row.steps === null && typeof row.version === "string"
+    && count(row.installs) && row.installs > 0 && count(row.completed) && row.completed <= row.installs
+  ))) throw new Error("分版本教學資料格式不符，請確認資料庫版本。");
   return value;
 }
 export const missingTutorialRPC = (error: unknown) => error instanceof AdminError && error.status === 404 &&

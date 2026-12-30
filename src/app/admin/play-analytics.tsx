@@ -10,7 +10,7 @@ import { countAxis, dailyRows, hasMeasurement, livePresence, measuredSegments, t
 import styles from "./admin.module.css";
 import { DashboardOverview, WinLossBar } from "./dashboard-visuals";
 import { guestCode, missingGrowthRPC, missingInternalRPC, platformLabels, readGrowth, readInternalInstalls, type Growth, type GuestSearch,
-  type InternalInstalls, type Onboarding, type TutorialStep,
+  type InternalInstalls, type Onboarding, type TutorialReport,
   missingTutorialRPC, readTutorialVersions } from "./growth-data";
 import { BarList, DeviceModes, EconomyPanel, GuestProgress, PlatformBadge, RetentionPanel, TutorialBadge, TutorialSteps } from "./growth-visuals";
 
@@ -189,7 +189,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, siteOrigin, vi
   const [growth, setGrowth] = useState<Growth | null>(null);
   const [boot, setBoot] = useState<BootRow[] | null>(null);
   const [bootNote, setBootNote] = useState("");
-  const [tutorial, setTutorial] = useState<TutorialStep[] | null>(null);
+  const [tutorial, setTutorial] = useState<TutorialReport[] | null>(null);
   const [tutorialNote, setTutorialNote] = useState("");
   const [growthNote, setGrowthNote] = useState("");
   const [search, setSearch] = useState("");
@@ -430,7 +430,7 @@ export default function PlayAnalytics({ api, disabled, onExpired, siteOrigin, vi
           ? <GuestProgress funnel={growth.funnel} /> : <p className={styles.empty}>{growthNote || "載入中…"}</p>}</article>
         <article className={styles.panel}><h3>有沒有回來 · 依首次出現日</h3>{growth
           ? <RetentionPanel rows={growth.retention} /> : <p className={styles.empty}>{growthNote || "載入中…"}</p>}</article>
-        <article className={styles.panel}><h3>裝置歷來最遠教學步驟 · 依達成時版本</h3>{growth
+        <article className={styles.panel}><h3>裝置歷來回報的最遠教學步驟 · 依回報版本</h3>{growth
           ? <TutorialSteps growth={growth} /> : <p className={styles.empty}>{growthNote || "載入中…"}</p>}</article>
         <article className={styles.panel}><h3>平台與版本 · 近 28 日活躍</h3>{growth ? <>
           <BarList unit="台" rows={growth.platforms.map(p => ({ label: platformLabels[p.platform] ?? p.platform, value: p.installs }))} />

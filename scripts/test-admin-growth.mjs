@@ -106,8 +106,26 @@ const versions = data.readTutorialVersions([
   { version: "A", step: 9, name: "DAMAGE", steps: 16, installs: 2, completed: 1 }]);
 const lifetimeOnly = { ...growth, tutorial_steps: [{ version: "B", step: 9, name: "DAMAGE", steps: 16, installs: 7, completed: 6 }] };
 const stops = render(boot.BootFunnel, { rows: [row("B")], note: "", growth: lifetimeOnly, tutorial: versions, tutorialNote: "" });
-check(stops.includes("教學停在哪一步 · 4 台") && stops.includes("4 · 召喚") && stops.includes("75.0%") && !stops.includes("傷害"),
+check(stops.includes("教學停在哪一步 · 完成 1／4 台") && stops.includes("4 · 召喚") && stops.includes("75.0%") && !stops.includes("傷害"),
   "a build's stops come only from that build");
+const recovered = { version: "R46", step: 16, name: "HERO", steps: 19, installs: 1, completed: 1 };
+const mulligan = { version: "R46", step: 0, name: "MULLIGAN", steps: 19, installs: 1, completed: 0 };
+const r46 = render(boot.BootFunnel, { rows: [row("R46")], note: "", growth, tutorial: [recovered, mulligan], tutorialNote: "" });
+check(r46.includes("完成 1／2 台") && r46.includes("17 · 攻擊英雄</th><td>1</td><td>0</td>")
+  && r46.includes("1 · 換牌</th><td>2</td><td>1</td>"), "a confirmed completion never counts as stuck at the last reported step");
+const noStep = { version: "R46", step: null, name: null, steps: null, installs: 1, completed: 1 };
+const withoutSteps = render(boot.BootFunnel, { rows: [row("R46")], note: "", growth,
+  tutorial: data.readTutorialVersions([noStep]), tutorialNote: "" });
+check(withoutSteps.includes("完成 1／1 台") && withoutSteps.includes("1 台未回報步驟，其中 1 台已完成")
+  && !withoutSteps.includes("停在此步"), "boot-only completion counts without a made-up step");
+const justStarted = render(boot.BootFunnel, { rows: [row("R46")], note: "", growth,
+  tutorial: data.readTutorialVersions([{ ...noStep, completed: 0 }]), tutorialNote: "" });
+check(justStarted.includes("完成 0／1 台") && justStarted.includes("1 台未回報步驟，其中 0 台已完成"), "start-only milestones stay in the denominator");
+assert.throws(() => data.readTutorialVersions([{ ...noStep, completed: 2 }]), /格式不符/);
+const recoveredBadge = render(visuals.TutorialBadge, { onboarding: { version: null, tutorial_step: null, tutorial_steps: null,
+  tutorial_step_name: null, tutorial_started: 1, tutorial_completed: 1, completion_recovered: true, updated_at: null } });
+check(recoveredBadge.includes("教學完成") && recoveredBadge.includes("至少") && !/NaN|null|第 1／/.test(recoveredBadge),
+  "milestones only provide a lower bound, with no invented step");
 const lifetimeView = render(boot.BootFunnel, { rows: [row("B")], note: "", growth: lifetimeOnly, tutorial: null, tutorialNote: "分版本教學統計尚未啟用" });
 check(lifetimeView.includes("歷來最遠步驟 · 7 台") && lifetimeView.includes("尚未啟用") && lifetimeView.includes("不能用來比較版本流失")
   && !lifetimeView.includes("停留比例"), "without per-build data the all-time view never claims a drop-off");
@@ -117,6 +135,9 @@ for (const broken of [null, {}, [{ version: "B", step: 19, name: "X", steps: 19,
   assert.throws(() => data.readTutorialVersions(broken), /格式不符/);
 checks++;
 check(data.missingTutorialRPC(new AdminError("PGRST202", false, 404)) && !data.missingTutorialRPC(new AdminError("PGRST202", false, 500)), "only a 404 marks per-build progress as not installed");
+const startedBadge = render(visuals.TutorialBadge, { onboarding: { version: null, tutorial_step: null, tutorial_steps: null,
+  tutorial_step_name: null, tutorial_started: 1, tutorial_completed: 0, updated_at: null } });
+check(startedBadge.includes("已開始") && !startedBadge.includes("100%"), "a missing step report alone never means completion");
 // Support reads receipts: where the cards came from, which pool, and how many.
 assert.deepEqual(data.receiptLabel({ source: "starter", pack_id: "theme_alchemy", draw_count: 10 }), { source: "新手贈包", pool: "鍊金鍋爐主題包", amount: "2 包（10 張）" });
 assert.deepEqual(data.receiptLabel({ source: "starter", pack_id: "starter", draw_count: 7 }), { source: "新手贈包", pool: "新手全卡池", amount: "7 張" });

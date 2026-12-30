@@ -189,7 +189,12 @@ export default function Fixture() {
         finished: 15, second_match: 8, updated_at: null, download_ready: 33, practice_offered: 90,
         drill_started: 82, drill_won: 41, early_started: 72, early_completed: 54,
       }];
-      else if (["tcg_admin_player_regions", "tcg_admin_site_traffic", "tcg_admin_growth", "tcg_admin_internal_installs", "tcg_admin_tutorial_versions"].includes(name))
+      else if (name === "tcg_admin_tutorial_versions") result = [
+        { version: "fixture", step: 0, name: "MULLIGAN", steps: 19, installs: 18, completed: 0 },
+        { version: "fixture", step: 16, name: "HERO", steps: 19, installs: 1, completed: 1 },
+        { version: "fixture", step: 17, name: "COMPLETE", steps: 19, installs: 53, completed: 53 },
+      ];
+      else if (["tcg_admin_player_regions", "tcg_admin_site_traffic", "tcg_admin_growth", "tcg_admin_internal_installs"].includes(name))
         return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       else throw new Error(`Unexpected fixture RPC ${name}`);
       return route.fulfill({ json: result });
@@ -212,6 +217,13 @@ export default function Fixture() {
     const practiceTable = bootPanel.getByRole("table", { name: "啟動頁練習" });
     assert(await practiceTable.evaluate(table => table.scrollWidth <= table.parentElement.clientWidth + 1),
       "All practice metrics are visible without sideways scrolling");
+    await bootPanel.getByText(/教學停在哪一步.*完成 54／72 台/).click();
+    const tutorialTable = bootPanel.getByRole("table", { name: "教學步驟統計" });
+    assert(await tutorialTable.evaluate(table => table.scrollWidth <= table.parentElement.clientWidth + 1),
+      "All tutorial columns are visible without sideways scrolling");
+    const hero = bootPanel.getByRole("row").filter({ hasText: "攻擊英雄" });
+    assert.deepEqual(await hero.locator("td").allTextContents(), ["54", "0", "0.0%"]);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Tutorial stays inside the page");
     await bootPanel.screenshot({ path: join(output, prefix + "-boot.png") });
     const dailyPanel = page.locator("article").filter({ has: page.getByRole("heading", { name: "每日玩家活動 · 近 28 日" }) });
     const plot = dailyPanel.locator("svg");
