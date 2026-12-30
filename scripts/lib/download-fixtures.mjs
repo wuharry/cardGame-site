@@ -42,26 +42,24 @@ export const releasePins = {
     }
   },
   "macos": {
-    "version": "2026.12.29-R45",
-    "build": 2026122902,
-    "tag": "v2026.12.29-r45",
-    "revision": "5e025f0837bed38d159ec0fbbf93e2fe4db3476c",
-    "manifest": "d08717be58c4d7f1e573f1d5cd2c7455a9ab00268bb547f91388ebe14b2b9944",
+    "version": "2026.12.30-R46",
+    "build": 2026123001,
+    "tag": "v2026.12.30-r46",
+    "revision": "62450f18771a31bf1f2a56e7a47bbcbb06c3fb6b",
+    "manifest": "c932c10a3173f4e78928c736598fd1fae830e51aaa0476656fe84f16b3b1a695",
     "platforms": [
-      "windows",
-      "macos",
-      "linux"
+      "macos"
     ],
     "artifact": {
       "platform": "macos",
-      "filename": "TwilightCodex-macOS-20261229-R45.zip",
-      "bytes": 236334303,
-      "sha256": "88e661e32171f243700e97962a9f7f2e2cdd06e97cd136540c1a497720a2e6f6",
+      "filename": "TwilightCodex-macOS-20261230-R46.zip",
+      "bytes": 236362032,
+      "sha256": "7dfb5643899164e91317ccb8d23f986c5cdc7d9dd7bf7c708a6d006b82342112",
       "content": {
-        "filename": "TwilightCodex-Content-macOS-20261229-R45.pck",
+        "filename": "TwilightCodex-Content-macOS-20261230-R46.pck",
         "bytes": 261542716,
         "sha256": "d0ede58bbf033e44cf9522d5002046abb1148544e38096c7cce49387d4267b80",
-        "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.29-r45/TwilightCodex-Content-macOS-20261229-R45.pck"
+        "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.30-r46/TwilightCodex-Content-macOS-20261230-R46.pck"
       }
     }
   },

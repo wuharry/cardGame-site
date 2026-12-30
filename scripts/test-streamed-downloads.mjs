@@ -76,7 +76,7 @@ const stableNotes = releases.RELEASE_NOTES.find((note) => note.version === GAME_
 assert.ok(stableNotes, "Current online release keeps its own release notes");
 const latestNotes = stableNotes.changes.join("\n");
 assert.ok(["153 隻從者", "R45 和 R46", "舊素材會保留", releases.UNFINISHED_RUN_NOTICE.zh].every((s) => latestNotes.includes(s)));
-assert.ok(latestNotes.includes("Windows／Linux：2026.12.30-R46。macOS／Android：2026.12.29-R45。") && !latestNotes.includes("Linux 保留 R19"),
+assert.ok(latestNotes.includes("Windows／macOS／Linux：2026.12.30-R46。Android：2026.12.29-R45。") && !latestNotes.includes("Linux 保留 R19"),
   "Latest news identifies the exact release on each platform");
 assert.ok(!latestNotes.includes("Linux／Android 保留 R19") && !latestNotes.includes("Linux and Android remain on R19"),
   "Latest news cannot retain the obsolete shared Linux/Android R19 announcement");
