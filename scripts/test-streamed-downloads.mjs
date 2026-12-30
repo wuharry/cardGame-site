@@ -103,7 +103,8 @@ for (const build of downloads) {
   const card = panel.split(`id="download-${build.id}"`)[1].split('id="download-')[0];
   const action = card.indexOf(`href="${releases.downloadUrl(build)}" download="${build.file}"`);
   assert.ok(action > 0 && card.slice(0, action).includes(`>${pin.version}<`), `${build.id} version before download`);
-  assert.ok(card.includes(build.size) && card.includes(build.sha256));
+  assert.ok(card.includes(build.size));
+  assert.ok(!card.replace(/<[^>]*>/g, " ").includes(build.sha256), `${build.id} keeps the digest out of visible download text`);
   assert.ok(card.includes(`href="${releases.releasePageUrl(build)}"`));
   assert.ok(card.includes('href="https://wuharry.itch.io/deckmarch#download"') && card.includes(`>${build.file}</code>`));
   assert.equal(compatible.minimumBuild, 2026122902, `${build.id} matches the current official online compatibility gate`);

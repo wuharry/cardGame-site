@@ -53,6 +53,11 @@ check(panel.includes(`href="${releases.downloadUrl(actual)}"`), "Android card pr
 check(panel.includes("版本說明與驗收範圍") && panel.includes(actual.note), "Dense version notes remain available under an explicit disclosure");
 
 const guide = await renderGuide(publishedBuilds);
+for (const html of [panel, guide]) {
+  // The Android download URL still pins the file by its digest.
+  const copy = html.replace(/<[^>]*>/g, " ");
+  check(!/校驗碼|SHA-?256|[a-f0-9]{64}/i.test(copy), "No checksum in player-facing download or install text");
+}
 for (const notice of Object.values(actual.downloadNotice ?? {})) {
   check(guide.indexOf(notice) >= 0 && guide.indexOf(notice) < guide.indexOf(`href="${releases.websiteDownloadUrl(actual)}"`),
     "Android offline limitation is visible before downloading from the installation guide");

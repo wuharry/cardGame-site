@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <Link href="/" className="text-brass-hi underline underline-offset-4">返回官網</Link>
       <p className="hud-label mt-10">Your data &amp; privacy</p>
       <h1 className="mt-3 font-serif text-3xl text-parchment">隱私權政策</h1>
-      <p className="mt-4 text-sm text-quill">紙鴉牌 DECKMARCH · 更新日期：2026 年 12 月 16 日</p>
+      <p className="mt-4 text-sm text-quill">紙鴉牌 DECKMARCH · 更新日期：2026 年 12 月 30 日</p>
       <div className="mt-8 space-y-9 leading-8 text-quill">
         <section><h2 className="text-xl text-parchment">誰負責你的資料</h2>
           <p className="mt-3">紙鴉牌遊戲與本官網由個人開發者 Harvey 維護。本政策涵蓋遊戲、帳號服務與官網；外部回饋表單和下載平台另適用各服務的政策。</p>
@@ -22,6 +22,7 @@ export default function PrivacyPage() {
             <li><strong className="text-parchment">帳號：</strong>Email、帳號識別碼、驗證與登入紀錄，用於登入、保存雲端收藏、錢包、外觀商品、信件與獎勵，及處理客服。登入憑證用於維持工作階段，不會公開。</li>
             <li><strong className="text-parchment">正式對戰：</strong>參戰帳號、入場牌組、模式、版本、勝敗、時長、回合與逐卡統計，用於對戰結算、天梯、獎勵、平衡分析及防止重複領取。</li>
             <li><strong className="text-parchment">選用的遊玩統計：</strong>隨機裝置識別碼、平台、遊戲版本、啟動次數、遊玩時間、教學步驟、單人／區網等遊玩結果與卡牌統計，用於找出教學卡關與遊戲問題。預設開啟，可在遊戲「設定 → 操作與隱私」關閉；關閉不影響遊玩，亦不會刪除先前已送出的紀錄。正式線上對戰結算仍會保存。</li>
+            <li><strong className="text-parchment">玩家地區：</strong>支援地區回報的遊戲版本會在開啟遊玩統計時，傳送裝置系統設定的國家或地區代碼，用於了解玩家分布。每個安裝只保留最近回報的代碼，不收集 GPS 座標，也不會從官網瀏覽紀錄推算玩家所在地。</li>
             <li><strong className="text-parchment">遊客：</strong>遊客統計不附帶 Email、暱稱或本機收藏；隨機識別碼仍可辨認同一安裝的活動，並非完全無法連結的資料。登入後的遊玩紀錄可以歸到該帳號；在 Demo 鑽石申請中，只有另外同意並驗證裝置身分後，才會連結過去的遊客統計。</li>
             <li><strong className="text-parchment">Demo 鑽石申請：</strong>申請識別碼、隨機裝置識別碼、驗證資訊摘要、綁定帳號、申請狀態及人工處理紀錄，用於防止重複申請並發放獎勵。Demo 結束會停止此功能。</li>
             <li><strong className="text-parchment">裝置本機：</strong>暱稱、外觀選擇、牌組草稿、離線收藏快取、教學與單人續玩進度及設定，主要保存在裝置。部分功能可產生本機備份或診斷檔；不會因為登入就全部自動上傳。</li>

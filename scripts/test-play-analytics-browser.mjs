@@ -179,7 +179,7 @@ export default function Fixture() {
         finished: 15, second_match: 8, updated_at: null, download_ready: 33, practice_offered: 90,
         drill_started: 82, drill_won: 41, early_started: 72, early_completed: 54,
       }];
-      else if (["tcg_admin_site_traffic", "tcg_admin_growth", "tcg_admin_internal_installs", "tcg_admin_tutorial_versions"].includes(name))
+      else if (["tcg_admin_player_regions", "tcg_admin_site_traffic", "tcg_admin_growth", "tcg_admin_internal_installs", "tcg_admin_tutorial_versions"].includes(name))
         return route.fulfill({ status: 404, json: { code: "PGRST202", message: `Could not find the function public.${name}` } });
       else throw new Error(`Unexpected fixture RPC ${name}`);
       return route.fulfill({ json: result });
@@ -195,6 +195,7 @@ export default function Fixture() {
     await section.getByText("fixture-formal-new", { exact: true }).waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Page has no horizontal overflow");
     await page.getByText(/官網統計尚未啟用/).waitFor();
+    await page.getByText(/玩家地區統計尚未啟用/).waitFor();
     const bootPanel = page.locator("article").filter({ has: page.getByRole("heading", { name: "首次遊玩 · 各版本累計" }) }).first();
     await bootPanel.getByText("逆轉練習", { exact: true }).waitFor();
     assert((await bootPanel.innerText()).includes("33 / 44"));
@@ -333,6 +334,7 @@ export default function Fixture() {
     contexts.push(context);
     const calls = [];
     let holdRefresh, outage = false;
+    let regionRows = [];
     let denyCards = false, uncertainChange = true, slowCards = false;
     const user = { id: "navigation-player", email: "navigation-player@example.invalid", created_at: generated_at,
       email_confirmed_at: generated_at, last_sign_in_at: generated_at, suspended: false, has_wallet: true,
@@ -364,6 +366,9 @@ export default function Fixture() {
         ...dashboard, daily: daily.map(row => row.day === traffic.today ? { ...row, guest_installs: 0 } : row),
       };
       else if (name === "tcg_admin_site_traffic") result = traffic;
+      else if (name === "tcg_admin_player_regions") result = {
+        schema_version: 1, total_installs: dashboard.counts.guest_installs, regions: regionRows,
+      };
       else if (name === "tcg_admin_players") result = { registered: 2, total: 1, page: 0, page_size: 25, players: [user] };
       else if (name === "tcg_admin_player") result = detail;
       else if (name === "tcg_admin_player_mail") result = { total: 1, items: [{ id: "private-mail", title: "PRIVATE MAIL TITLE", body: "PRIVATE MAIL BODY", pack_tickets: 1,
@@ -434,6 +439,17 @@ export default function Fixture() {
     assert.equal(await page.getByRole("region", { name: "卡牌統計", exact: true }).count(), 0, "Previous page unmounts");
     assert.equal(calls.filter(c => ["tcg_admin_guest_players", "tcg_admin_player_rates", "tcg_admin_players", "tcg_admin_match_analytics"].includes(c.name)).length, 0);
     const demo = page.getByRole("article", { name: "Demo 營運快照" });
+    const regions = page.getByRole("article", { name: "玩家地區" });
+    const prefix = mobile ? "mobile" : "desktop";
+    await regions.getByText("待回報", { exact: true }).waitFor();
+    await regions.screenshot({ path: join(output, prefix + "-regions-pending.png") });
+    regionRows = [{ region: "JP", installs: 8 }, { region: "TW", installs: 2 }];
+    const refresh = page.getByRole("region", { name: "遊玩統計", exact: true }).getByRole("button", { name: "更新", exact: true });
+    await refresh.click();
+    await regions.getByText(/已回報 10 台 · 未回報 135 台/).waitFor();
+    assert.match(await regions.innerText(), /日本[\s\S]+80%/);
+    assert(await regions.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await regions.screenshot({ path: join(output, prefix + "-regions.png") });
     await demo.getByRole("cell", { name: "巴哈姆特", exact: true }).waitFor();
     assert.deepEqual(await demo.locator("dl").first().locator("dd").allTextContents(), ["144次", "205次", "40次", "0台"]);
     await demo.getByText(/近 24 小時卻沒有遊客回報/).waitFor();

@@ -202,10 +202,9 @@ function FeaturedBuild({ build }: { build: Build }) {
         <Spec label="狀態 · Status" value={buildStatusText(build)} />
       </dl>
 
-      {/* 下載鈕與第一步之外的細節都收在這裡：素材大小、備用載點、GitHub 附件、版本說明、校驗碼。 */}
-      {(contentSize || mirrorHref || androidFallback || releaseHref || build.note || build.noteEn || (href && build.sha256)) && (
+      {(contentSize || mirrorHref || androidFallback || releaseHref || build.note || build.noteEn) && (
         <details className="body-cjk border-t border-rule px-6 py-4 text-[0.82rem]">
-          <summary className="cursor-pointer text-parchment">備用下載、版本說明與校驗碼 <span lang="en">· More</span></summary>
+          <summary className="cursor-pointer text-parchment">備用下載與版本說明 <span lang="en">· More</span></summary>
           {contentSize && (
             <div className="mt-4 leading-7">
               <p className="text-parchment">首次另下載約 {contentSize} 的美術與音效。</p>
@@ -249,12 +248,6 @@ function FeaturedBuild({ build }: { build: Build }) {
               <p className="mt-3 text-parchment font-serif">{GAME_FACTS.nameZh} · {GAME_FACTS.nameEn}</p>
               {build.note && <p lang="zh-Hant" className="mt-3">{build.note}</p>}
               {build.noteEn && <p lang="en" className="mt-3">{build.noteEn}</p>}
-            </div>
-          )}
-          {href && build.sha256 && (
-            <div className="mt-4 border-t border-rule-soft pt-4 text-[0.78rem]">
-              <h3 className="text-parchment">檔案校驗碼（SHA-256）</h3>
-              <p className="mt-3 break-all"><code>{build.sha256}</code></p>
             </div>
           )}
         </details>
@@ -324,11 +317,6 @@ function BuildRow({ build }: { build: Build }) {
         {build.note && <p lang="zh-Hant" className="mt-3">{build.note}</p>}
         {build.noteEn && <p lang="en" className="mt-2 text-[0.78rem]">{build.noteEn}</p>}
       </details>}
-      {href && build.sha256 && (
-        <p className="body-cjk min-w-0 basis-full break-all text-[0.72rem] text-faint">
-          SHA-256：<code>{build.sha256}</code>
-        </p>
-      )}
     </li>
   );
 }

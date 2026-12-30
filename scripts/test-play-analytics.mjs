@@ -8,7 +8,9 @@ const helpers = await load("../src/app/admin/play-analytics-types.ts");
 const growthData = await load("../src/app/admin/growth-data.ts", { "./admin-api": {} });
 const boot = await load("../src/app/admin/boot-funnel.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
 const growthVisuals = await load("../src/app/admin/growth-visuals.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
+const regions = await load("../src/app/admin/player-regions.tsx", { "./admin.module.css": {} });
 const charts = await load("../src/app/admin/play-analytics.tsx", {
+  "./player-regions": regions,
   "./boot-funnel": boot, "./traffic-overview": {}, "./traffic-data": {},
   "./growth-data": growthData, "./growth-visuals": growthVisuals,
   "./play-analytics-types": helpers, "./admin-api": {}, "./match-duration": { default: () => null },
@@ -20,6 +22,23 @@ const sample = { minute: "2026-10-13T07:00:00Z", online_connections: 0, lobby_co
 const data = { generated_at: new Date(now).toISOString(), days: 28, servers: [], daily: [], online_samples: [], guest_modes: [] };
 let checks = 0;
 const check = (ok, label) => { assert.ok(ok, label); checks++; console.log("PASS", label); };
+const regionReport = { schema_version: 1, total_installs: 10, regions: [] };
+const regionPanel = (report) => renderToStaticMarkup(createElement(regions.PlayerRegionPanel, {
+  data: regions.readPlayerRegions(report), note: "",
+}));
+for (const total_installs of [0, 10]) {
+  const empty = regionPanel({ ...regionReport, total_installs });
+  check(empty.includes("待回報") && !empty.includes("%") && !empty.includes("0 台"), "No invented region counts before reporting");
+}
+const jp = { region: "JP", installs: 4 };
+const split = regionPanel({ ...regionReport, regions: [jp, { region: "TW", installs: 1 }] });
+check(split.includes("已回報 5 台") && split.includes("未回報 5 台") && split.includes("日本") && split.includes("80%"),
+  "Only the five region reporters contribute to percentages");
+for (const patch of [{ schema_version: 2 }, { total_installs: -1 }, { regions: [jp, jp] }, { regions: null },
+  { regions: [{ ...jp, installs: 11 }] }, { regions: [{ ...jp, installs: 0.5 }] }, { regions: [{ ...jp, installs: 0 }] },
+  ...["ZZ", "ja-JP", "日本", "jp", "192.0.2.1", null].map(region => ({ regions: [{ ...jp, region }] }))]) {
+  assert.throws(() => regions.readPlayerRegions({ ...regionReport, ...patch }));
+}
 const version = { version: "fixture", launched: 100, download_started: 44, cache_hits: 30, content_ready: 72,
   menu_reached: 70, tutorial_started: 52, tutorial_completed: 28, first_match: 22, finished: 15, second_match: 8, updated_at: null };
 const funnel = renderToStaticMarkup(createElement(boot.BootFunnel, { rows: boot.readBoot([version]), note: "", growth: null, tutorial: null, tutorialNote: "" }));

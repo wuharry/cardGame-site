@@ -106,9 +106,8 @@ export default function AndroidInstallPage() {
       </section>
 
       <details className="body-cjk mt-10 border-y border-rule-soft py-4">
-        <summary className="cursor-pointer text-parchment">版本說明、驗收限制與校驗碼</summary>
+        <summary className="cursor-pointer text-parchment">版本說明與驗收限制</summary>
         <p className="mt-4 leading-7">{android.note}</p>
-        {android.sha256 && <p className="mt-4 break-all text-sm">SHA-256：<code>{android.sha256}</code></p>}
       </details>
       <p className="body-cjk mt-6 text-sm leading-7">
         找不到手機上的下載清單時，可參考{" "}
