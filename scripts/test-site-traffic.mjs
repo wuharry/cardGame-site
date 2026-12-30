@@ -7,6 +7,10 @@ const { readTraffic, trafficSummary } = await loadTsModule(new URL("../src/app/a
 const classify = (tag, from) => shared.sourceFor(new URL("https://example.org/" + tag), from);
 assert.equal(classify("?utm_source=Bahamut", "https://discord.com/"), "baha");
 assert.equal(classify("?utm_source=fb", ""), "facebook");
+assert.equal(classify("?utm_source=jp_group", "https://www.facebook.com/groups/"), "jp_group");
+assert.equal(classify("?utm_source=jp_group", ""), "jp_group");
+assert.equal(classify("", "https://www.facebook.com/groups/"), "facebook");
+assert.equal(classify("?utm_source=jp_group_other", ""), "other");
 assert.equal(classify("?utm_source=dc", ""), "discord");
 assert.equal(classify("?utm_source=LINE", ""), "line");
 assert.equal(classify("", "https://liff.line.me/test"), "line");
@@ -33,6 +37,14 @@ const daily = [{ day: traffic.today, guest_installs: 0 }, { day: "2026-12-31", g
 const today = trafficSummary(traffic, daily, "today");
 assert.deepEqual(today.sources, [{ label: "Discord", visits: 10, clicks: 4, views: 18 }]);
 assert.equal(today.guests, 0);
+const group = trafficSummary(readTraffic({ ...traffic, events: [
+  ...traffic.events,
+  ...["visit", "view", "android", "windows", "mirror"].map(event =>
+    ({ day: traffic.today, source: "jp_group", event, hits: 1 })),
+  { day: "2026-12-31", source: "jp_group", event: "visit", hits: 4 },
+] }), daily, "today");
+assert.deepEqual(group.sources.find(row => row.label === "日本社團"),
+  { label: "日本社團", visits: 1, views: 2, clicks: 2 });
 assert.equal(today.platforms.find(p => p.label === "Android").value, 4);
 const week = trafficSummary(traffic, daily, "week");
 assert.equal(week.guests, null);

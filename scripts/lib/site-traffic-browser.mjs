@@ -22,10 +22,10 @@ export async function testSiteTraffic(browser, origin) {
       return route.continue();
     });
     const page = await context.newPage();
-    const action = async (run, event) => {
+    const action = async (run, event, source = "baha") => {
       const request = page.waitForRequest(report, { timeout: 7000 });
       await run();
-      assert.deepEqual((await request).postDataJSON(), { p_source: "baha", p_event: event });
+      assert.deepEqual((await request).postDataJSON(), { p_source: source, p_event: event });
     };
     await action(() => page.goto(origin + "/?utm_source=baha&private=never-report"), "visit");
     await action(() => page.reload(), "view");
@@ -37,12 +37,18 @@ export async function testSiteTraffic(browser, origin) {
     const apk = page.waitForEvent("download");
     await action(() => page.locator('[data-download-platform="android"]').first().click(), "android");
     assert.match((await apk).url(), /\.apk$/i);
+    await action(() => page.goto(origin + "/?utm_source=jp_group"), "visit", "jp_group");
+    await action(() => page.reload(), "view", "jp_group");
+    await action(() => page.goto(origin + "/install/android"), "view", "jp_group");
+    const groupApk = page.waitForEvent("download");
+    await action(() => page.locator('[data-download-platform="android"]').first().click(), "android", "jp_group");
+    assert.match((await groupApk).url(), /\.apk$/i);
     await page.goto(origin + "/admin", { waitUntil: "networkidle" });
     await page.goto(origin + "/account/register", { waitUntil: "networkidle" });
     await page.goto(origin + "/account/delete", { waitUntil: "networkidle" });
     await page.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
     await page.goto(origin + "/guide", { waitUntil: "networkidle" });
-    assert.deepEqual(events.map(e => e.p_event), ["visit", "view", "windows", "view", "android"]);
+    assert.deepEqual(events.map(e => e.p_event), ["visit", "view", "windows", "view", "android", "visit", "view", "view", "android"]);
     console.log("PASS visit deduplication, tagged traffic, private pages, GPC, direct downloads during reporting outage");
   } finally { await context.close(); }
 }

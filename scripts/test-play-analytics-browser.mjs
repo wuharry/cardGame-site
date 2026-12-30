@@ -83,8 +83,10 @@ export default function Fixture() {
       { day: "2026-10-28", source: "baha", event: "visit", hits: 128 },
       { day: "2026-10-28", source: "baha", event: "view", hits: 61 },
       { day: "2026-10-28", source: "baha", event: "windows", hits: 32 },
-      { day: "2026-10-28", source: "discord", event: "visit", hits: 16 },
-      { day: "2026-10-28", source: "discord", event: "macos", hits: 8 },
+      { day: "2026-10-28", source: "discord", event: "visit", hits: 10 },
+      { day: "2026-10-28", source: "discord", event: "macos", hits: 6 },
+      { day: "2026-10-28", source: "jp_group", event: "visit", hits: 6 },
+      { day: "2026-10-28", source: "jp_group", event: "macos", hits: 2 },
       { day: "2026-10-28", source: "discord", event: "mirror", hits: 2 },
       { day: "2026-10-27", source: "facebook", event: "visit", hits: 18 },
     ],
@@ -451,6 +453,8 @@ export default function Fixture() {
     assert(await regions.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await regions.screenshot({ path: join(output, prefix + "-regions.png") });
     await demo.getByRole("cell", { name: "巴哈姆特", exact: true }).waitFor();
+    assert.deepEqual(await demo.getByRole("row", { name: /日本社團/ }).getByRole("cell").allTextContents(),
+      ["日本社團", "6", "6", "2"]);
     assert.deepEqual(await demo.locator("dl").first().locator("dd").allTextContents(), ["144次", "205次", "40次", "0台"]);
     await demo.getByText(/近 24 小時卻沒有遊客回報/).waitFor();
     await demo.getByRole("button", { name: "昨天" }).click();
@@ -462,7 +466,7 @@ export default function Fixture() {
     assert.equal(await demo.getByRole("region", { name: "官網與遊戲每日明細" }).locator("tbody tr").count(), 7);
     await details.click();
     await demo.getByText("製作宣傳連結", { exact: true }).click();
-    for (const channel of ["baha", "facebook", "discord", "line"]) {
+    for (const channel of ["baha", "facebook", "discord", "line", "jp_group"]) {
       await demo.getByRole("combobox", { name: "宣傳來源" }).selectOption(channel);
       assert.equal(await demo.getByLabel("宣傳網址").inputValue(), origin + "/?utm_source=" + channel);
     }
