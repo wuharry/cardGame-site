@@ -13,6 +13,7 @@ export async function testAdminLogin(browser, origin, output, cardStats) {
     const factor = "00000000-0000-4000-8000-0000000000f1";
     const session = { account_id: "fixture-admin", email: "owner@example.test", access_level: "operator" };
     const tokens = { access_token: "synthetic-access", refresh_token: "synthetic-refresh", expires_in: 3600 };
+    let activeRefresh = tokens.refresh_token, rotations = 0;
     try {
       await context.route("**/*", async route => {
         const request = route.request(), url = new URL(request.url());
@@ -21,7 +22,16 @@ export async function testAdminLogin(browser, origin, output, cardStats) {
         const path = url.pathname.slice("/fixture-backend".length), body = request.postDataJSON();
         calls.push({ path, body, method: request.method() });
         let result;
-        if (path === "/auth/v1/token") result = tokens;
+        if (path === "/auth/v1/token" && body.refresh_token) {
+          if (body.refresh_token !== activeRefresh) {
+            errors.push("Stale refresh token");
+            return route.fulfill({ status: 400, json: { error_code: "refresh_token_already_used" } });
+          }
+          activeRefresh = `synthetic-rotation-${++rotations}`;
+          // Make concurrent reloads overlap unless the tabs coordinate their exchanges.
+          await new Promise(resolve => setTimeout(resolve, 100));
+          result = { ...tokens, refresh_token: activeRefresh };
+        } else if (path === "/auth/v1/token") result = tokens;
         else if (path === "/auth/v1/otp" || path.startsWith("/auth/v1/logout")) result = {};
         else if (path === "/auth/v1/verify") result = tokens;
         else if (path === "/auth/v1/user") result = request.method() === "PUT" ? { id: session.account_id } : { factors: [] };
@@ -52,9 +62,36 @@ export async function testAdminLogin(browser, origin, output, cardStats) {
       await page.screenshot({ path: join(output, `${mobile ? "mobile" : "desktop"}-mfa-enrollment.png`) });
       await page.getByLabel("驗證 App 的 6 位數字", { exact: true }).fill("123456");
       await page.getByRole("button", { name: "驗證並進入", exact: true }).click();
+      const ready = tab => tab.getByRole("region", { name: "逐卡統計表", exact: true }).waitFor({ timeout: 10000 });
+      await ready(page);
+      const siblings = await Promise.all([context.newPage(), context.newPage()]);
+      await Promise.all(siblings.map(async tab => {
+        tab.on("pageerror", error => errors.push(error.message));
+        await tab.goto(page.url());
+        await ready(tab);
+      }));
+      assert.equal(rotations, 2);
+      const update = page.getByRole("button", { name: "套用／更新卡牌統計" });
+      await update.click();
+      await page.waitForLoadState("networkidle");
+      await Promise.all([page, ...siblings].map(async tab => {
+        await tab.reload();
+        await ready(tab);
+      }));
+      assert.equal(rotations, 5, "Each tab resumes from the latest rotation");
+      assert.equal(calls.filter(call => call.path.endsWith("/verify")).length, 1, "No repeated MFA");
+      assert.deepEqual(errors, []);
       await page.getByRole("button", { name: "登出", exact: true }).click();
+      for (const tab of siblings) {
+        await tab.getByRole("button", { name: "登入管理後台", exact: true }).waitFor({ timeout: 5000 });
+        assert.equal(await tab.getByRole("region", { name: "逐卡統計表", exact: true }).count(), 0, "Logout clears sibling tabs");
+        await tab.close();
+      }
+      console.log(`PASS ${mobile ? "mobile" : "desktop"} three tabs, concurrent rotations, old tab update, reload and shared sign-out`);
 
       await page.getByRole("button", { name: "首次設定／忘記密碼", exact: true }).click();
+      // Reload clears the controlled email field before the independent recovery flow.
+      await page.getByLabel("管理者 Email", { exact: true }).fill(session.email);
       await page.getByRole("button", { name: "寄送設定驗證碼", exact: true }).click();
       const emailCode = page.getByLabel("Email 數字驗證碼", { exact: true });
       await emailCode.fill("123456");

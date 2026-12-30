@@ -32,7 +32,7 @@ export class AdminAPI {
  async restore(_onUnavailable?:()=>void):Promise<AdminSession|null> {return null;}
  async signIn(_email:string, _password:string):Promise<MfaStep> {return {kind:"verify"};}
  async completeMfa(_code:string) {return {account_id:"fixture-admin",email:"preview@example.invalid",access_level:"operator"} as AdminSession;}
- async signOut() {}
+ async signOut(_expired = false) {}
  onSessionExpired(_listener:()=>void) {return ()=>{};}
  async sendSetupCode(_email:string) {throw new Error("合成預覽不寄送驗證碼");}
  async verifySetupCode(_email:string, _code:string): Promise<MfaStep> {throw new Error("合成預覽不驗證真實帳號");}

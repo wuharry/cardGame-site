@@ -70,7 +70,7 @@ export default function AdminConsole({ siteOrigin }: { siteOrigin: string }) {
   };
 
   const expired = () => {
-    clearPrivateState(); void api.signOut();
+    clearPrivateState(); void api.signOut(true);
     setMessage("登入或管理權限已失效，請重新登入。");
   };
 
@@ -94,7 +94,7 @@ export default function AdminConsole({ siteOrigin }: { siteOrigin: string }) {
       setMessage(error instanceof Error ? error.message : "操作失敗，請稍後重試。");
       if (error instanceof AdminError && [401, 403].includes(error.status)) {
         clearPrivateState();
-        await api.signOut();
+        await api.signOut(true);
       }
     } finally { lock.current = false; setBusy(false); }
   };

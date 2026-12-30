@@ -382,6 +382,67 @@ try {
     await reloaded.rpc("tcg_admin_players", {});
     check(calls.at(-1).headers.Authorization === "Bearer resumed", "A resumed login can call administrator RPCs");
 
+    // A tab left on the dashboard polls after two other reloads have rotated the session.
+    const latestTab = new AdminAPI();
+    replies.push(tokenReply("latest"), adminSession());
+    await latestTab.restore();
+    const used = stored().used;
+    Date.now = () => used + 30000;
+    replies.push({ body: {} });
+    await firstTab.rpc("tcg_admin_play_dashboard", {});
+    check(stored().refresh === "latest-refresh" && stored().used === Date.now(),
+      "Background polling extends activity without rolling back a newer tab's refresh token");
+    Date.now = originalNow;
+
+    Date.now = () => used + 3600000;
+    replies.push(tokenReply("renewed"), { body: {} });
+    await firstTab.rpc("tcg_admin_play_dashboard", {});
+    check(calls.at(-2).body.refresh_token === "latest-refresh" && stored().refresh === "renewed-refresh",
+      "An older tab renews its own access with the latest shared rotation");
+    Date.now = originalNow;
+
+    const beforeDenial = calls.length;
+    await latestTab.signOut(true);
+    check(stored().refresh === "renewed-refresh" && calls.length === beforeDenial,
+      "Expiring a stale tab neither clears nor revokes the newer rotation");
+
+    let finishPoll;
+    replies.push(new Promise(resolve => { finishPoll = resolve; }));
+    const polling = firstTab.rpc("tcg_admin_play_dashboard", {});
+    replies.push({ body: {} });
+    await reloaded.signOut();
+    finishPoll({ body: {} });
+    await assert.rejects(() => polling, e => e.status === 401 && e.uncertain);
+    check(stored() === null, "An explicit logout applies across rotations and an in-flight poll cannot resurrect it");
+
+    const signedOut = new AdminAPI();
+    await signInFully(signedOut, "prior-login");
+    let finishRestore;
+    replies.push(new Promise(resolve => { finishRestore = resolve; }));
+    const restoring = new AdminAPI().restore();
+    replies.push({ body: {} }); await signedOut.signOut();
+    finishRestore(tokenReply("too-late"));
+    check(await restoring === null && stored() === null, "A late restore cannot recreate a login after sign-out");
+
+    const prior = new AdminAPI();
+    await signInFully(prior, "prior-admin");
+    let rejectOldRefresh;
+    replies.push(new Promise(resolve => { rejectOldRefresh = resolve; }));
+    const oldRestore = new AdminAPI().restore();
+    const replacement = new AdminAPI();
+    await signInFully(replacement, "other-admin");
+    rejectOldRefresh({ status: 400, body: { error_code: "refresh_token_already_used" } });
+    check(await oldRestore === null && stored().refresh === "other-admin-aal2-refresh",
+      "A refused refresh from a previous login cannot erase a fresh MFA login");
+    const beforeSwitch = calls.length;
+    Date.now = () => used + 3600000;
+    await assert.rejects(() => prior.rpc("tcg_admin_players", {}), e => e.status === 401);
+    Date.now = originalNow;
+    check(calls.length === beforeSwitch, "A replaced tab cannot use another login's refresh token or access player data");
+    replies.push({ body: {} }); await prior.signOut();
+    check(stored().refresh === "other-admin-aal2-refresh", "Logout of the previous session leaves its replacement alone");
+    replies.push({ body: {} }); await replacement.signOut();
+
     const startedAt = Date.now();
     kept.set(KEY, JSON.stringify({ refresh: "idle-refresh", used: startedAt - 7 * 86400000 - 1000 }));
     const idleCalls = calls.length;
@@ -417,7 +478,6 @@ try {
     replies.push({ body: {} }); await leaving.signOut();
     check(stored() === null, "Signing out forgets the remembered login");
     replies.push({ body: {} }); await firstTab.signOut();
-    replies.push({ body: {} }); await reloaded.signOut();
   } finally { delete globalThis.localStorage; }
   check(calls.every((c) => c.body?.create_user !== true), "No admin flow creates or registers an Auth account");
   check(replies.length === 0, "All scripted HTTP outcomes were consumed");
