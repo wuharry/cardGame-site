@@ -12,12 +12,13 @@ const growthData = await load("../src/app/admin/growth-data.ts", { "./admin-api"
 const growthVisuals = await load("../src/app/admin/growth-visuals.tsx", { "./growth-data": growthData, "./admin.module.css": {} });
 const view = await load("../src/app/admin/match-duration.tsx", {
   "./play-analytics-types": types, "./admin-api": { AdminError }, "./admin.module.css": {},
-  "./duration-spectrum": spectrum, "./growth-data": growthData, "./growth-visuals": growthVisuals,
+  "@/data/game": { GAME_FACTS: { version: "2026.12.30-R46" } }, "./duration-spectrum": spectrum, "./growth-data": growthData, "./growth-visuals": growthVisuals,
 });
-assert.deepEqual(types.matchFilterParams({ mode: "ante", version: " 1.2.3 ", reason: "concede" }), {
-  p_mode: "ante", p_version: "1.2.3", p_reason: "concede",
+assert.deepEqual(types.matchFilterParams({ period: "week", mode: "ante", version: "2026.12.30-R46", reason: "concede" }), {
+  p_period: "week", p_mode: "ante", p_version: "2026.12.30-R46", p_reason: "concede",
 });
-assert.deepEqual(types.matchFilterParams({ mode: "", version: "", reason: "" }), { p_mode: "", p_version: "", p_reason: "" });
+const query = { period: "all", mode: "", version: "", reason: "" };
+assert.deepEqual(types.matchFilterParams(query), { p_period: "all", p_mode: "", p_version: "", p_reason: "" });
 assert.equal(types.durationLabel(0), "0 秒");
 for (const n of [null, undefined, NaN, Infinity, -1]) assert.equal(types.durationLabel(n), "未記錄");
 for (const [source, reason, expected] of [
@@ -30,7 +31,8 @@ assert(!view.missingMatchRPC(new AdminError("沒有權限", false, 403)));
 assert(!view.missingMatchRPC(new AdminError("Proxy not found", false, 404)));
 assert.throws(() => types.readMatchAnalytics({ schema_version: 2, groups: [], matches: [], accounts: [] }));
 assert.throws(() => types.readMatchAnalytics({ schema_version: 1, generated_at: "now", groups: [{ source: "unknown" }], matches: [], accounts: [] }));
-const data = { schema_version: 1, generated_at: "2026-10-19T00:00:00Z", groups: [
+const data = { schema_version: 2, versions: ["2026.12.30-R46", "2026.12.29-R45", "1.0"], turns: [],
+  activity: [{ version: "2026.12.30-R46", started: 0, completed: 0 }, { version: "2026.12.29-R45", started: 3, completed: 2 }], generated_at: "2026-10-19T00:00:00Z", groups: [
   { source: "server", mode: "ranked", version: "1.0", reason: "defeat", samples: 2, avg_seconds: 45, median_seconds: 40, p90_seconds: 60, total_seconds: 90 },
   { source: "server", mode: "ante", version: null, reason: "concede", samples: 0, avg_seconds: null, median_seconds: null, p90_seconds: null, total_seconds: null },
   { source: "self_reported", mode: "pve", version: "1.0", reason: "completed", samples: 1, avg_seconds: 0, median_seconds: 0, p90_seconds: 0, total_seconds: 0 },
@@ -45,7 +47,16 @@ const data = { schema_version: 1, generated_at: "2026-10-19T00:00:00Z", groups: 
 ] };
 const original = JSON.stringify(data);
 assert.equal(types.readMatchAnalytics(data), data);
-const html = renderToStaticMarkup(createElement(view.MatchDurationView, { data }));
+assert.throws(() => types.readMatchAnalytics({ ...data, schema_version: 1 }));
+assert.throws(() => types.readMatchAnalytics({ ...data, versions: ["%"] }));
+assert.throws(() => types.readMatchAnalytics({ ...data, activity: [{ version: "v", started: null, completed: 0 }] }));
+assert.throws(() => types.readMatchAnalytics({ ...data, groups: [{ source: "unknown" }] }));
+const html = renderToStaticMarkup(createElement(view.MatchDurationView, { data, query }));
+assert(html.includes("R46 · 2026.12.30</td><td>0</td><td>0</td>"));
+assert(html.includes("R45 · 2026.12.29</td><td>3</td><td>2</td>"));
+const yesterday = renderToStaticMarkup(createElement(view.MatchDurationView, { data,
+  query: { ...query, period: "yesterday", reason: "completed" } }));
+assert(yesterday.includes("各版本開局與完賽 · 昨天") && yesterday.includes("已指定結束原因") && !yesterday.includes("歷史累計"));
 for (const text of ["正式伺服器耗時", "自行回報（登入者／匿名者）耗時", "不作正式戰績證明", "正常結束", "中途結束", "無樣本", "未記錄", "0 秒", "45 秒", "40 秒", "60 秒", "90 秒",
   "歷史累計", "包含管理者對局", "自行回報含登入與匿名玩家", "未記錄耗時不補 0", "正式伺服器每局計一次", "帳號累計排除管理者", "合計可能混合伺服器與自行回報", "不可用帳號合計推算每局平均"]) assert(html.includes(text), text);
 assert(!html.includes("匿名自行回報"), "Self-reported source is not labelled as entirely anonymous");
@@ -57,6 +68,6 @@ assert.equal((accountRow("fixture-zero-source").match(/0 秒/g) ?? []).length, 3
 assert(accountRow("fixture-partial-source").includes("未提供來源拆分") && accountRow("fixture-partial-source").includes("25 秒") && !accountRow("fixture-partial-source").includes("75 秒"), "Missing source is not inferred by subtracting from a mixed total");
 assert(html.indexOf("newer") < html.indexOf("older"), "Recent matches sort independently newest first");
 assert.equal(JSON.stringify(data), original, "Never mutate RPC response while sorting");
-const empty = renderToStaticMarkup(createElement(view.MatchDurationView, { data: { ...data, groups: [], matches: [], accounts: [] } }));
-assert(empty.includes("尚無正式伺服器耗時樣本") && empty.includes("尚無自行回報（登入者／匿名者）耗時樣本") && empty.includes("尚無帳號累積時間"));
+const empty = renderToStaticMarkup(createElement(view.MatchDurationView, { query, data: { ...data, groups: [], matches: [], accounts: [], activity: [] } }));
+assert(empty.includes("尚無對局回報") && empty.includes("尚無正式伺服器耗時樣本") && empty.includes("尚無自行回報（登入者／匿名者）耗時樣本") && empty.includes("尚無帳號累積時間"));
 console.log("PASS duration schema, source/reason classification, exact RPC filters, null vs zero, empty states, independent missing-RPC detection, table ordering, optional account source breakdown and historical/admin scope");

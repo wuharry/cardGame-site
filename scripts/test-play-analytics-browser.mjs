@@ -98,7 +98,9 @@ export default function Fixture() {
   };
   const group = (source, mode, reason, n) => ({ source, mode, version: "v1.2.3", reason, samples: n,
     avg_seconds: n ? 145.25 : null, median_seconds: n ? 120 : null, p90_seconds: n ? 240 : null, total_seconds: n ? 145.25 * n : null });
-  const duration = { schema_version: 1, generated_at, groups: [group("server", "ranked", "defeat", 12), group("server", "ranked", "concede", 3),
+  const duration = { schema_version: 2, generated_at, versions: ["2026.12.30-R46", "2026.12.29-R45", "v1.2.3", "delayed", "no-such-version"],
+    activity: [{ version: "2026.12.30-R46", started: 0, completed: 0 }, { version: "2026.12.29-R45", started: 3, completed: 2 }],
+    turns: [{ mode: "ranked", samples: 15, median: 11, p90: 22, max: 25 }], groups: [group("server", "ranked", "defeat", 12), group("server", "ranked", "concede", 3),
     group("server", "casual", "disconnect", 0), group("self_reported", "pve", "completed", 5), group("self_reported", "hotseat", "abandoned", 2)],
     matches: [
       { match_id: "fixture-formal-new", source: "server", mode: "ranked", version: "v1.2.3", reason: "defeat", duration_seconds: 125.5, completed_at: "2026-10-19T03:00:00Z" },
@@ -160,11 +162,12 @@ export default function Fixture() {
       const name = url.pathname.split("/").at(-1), params = route.request().postDataJSON();
       requests.push({ name, params });
       let result;
-      if (name === "tcg_admin_match_analytics") {
+      if (name === "tcg_admin_match_analytics_v2") {
         if (scenario === "missing") return route.fulfill({ status: 404, json: { message: "管理資料庫尚未安裝，請先完成後台遷移。" } });
         if (scenario === "expired") return route.fulfill({ status: 403, json: { message: "沒有管理權限" } });
         const matches = row => (!params.p_mode || row.mode === params.p_mode) && (!params.p_version || row.version === params.p_version) && (!params.p_reason || row.reason === params.p_reason);
-        result = { ...duration, groups: duration.groups.filter(matches), matches: duration.matches.filter(matches), accounts: params.p_mode || params.p_version || params.p_reason ? [] : duration.accounts };
+        result = { ...duration, activity: params.p_period === "yesterday" ? [] :
+          duration.activity.filter(r => !params.p_version || r.version === params.p_version), groups: duration.groups.filter(matches), matches: duration.matches.filter(matches), accounts: params.p_mode || params.p_version || params.p_reason ? [] : duration.accounts };
         if (params.p_version === "delayed") {
           await new Promise(resolve => setTimeout(resolve, 600));
           result = { ...duration, matches: [{ ...duration.matches[0], match_id: "STALE-PRIVATE-RESULT" }] };
@@ -234,7 +237,7 @@ export default function Fixture() {
     await online.screenshot({ path: join(output, `${prefix}-online.png`) });
     assert((await section.innerText()).includes("0 秒") && (await section.innerText()).includes("未記錄"));
     await section.getByText("指標說明", { exact: true }).click();
-    for (const text of ["歷史累計", "包含管理者對局", "自行回報含登入與匿名玩家", "帳號累計排除管理者"]) {
+    for (const text of ["各版本開局與完賽 · 今天", "包含管理者對局", "自行回報含登入與匿名玩家", "帳號累計排除管理者"]) {
       assert((await section.innerText()).includes(text), text);
     }
     await section.getByText("指標說明", { exact: true }).click();
@@ -292,17 +295,39 @@ export default function Fixture() {
     assert.deepEqual(requests.filter(r => r.name === "tcg_admin_card_stats").at(-1).params, { p_days: 28, p_source: "official",
       p_controller: "human", p_include_tokens: false, p_mode: "ranked", p_version: "2026.10.29-R22" });
     assert(!(await cardTable.innerText()).includes("士兵"), "Filtered card response replaces the previous rows");
+    const activity = section.getByRole("region", { name: "各版本開局與完賽" });
+    const period = section.getByRole("combobox", { name: "耗時日期" });
+    const version = section.getByRole("combobox", { name: "耗時版本" });
+    const submit = section.getByRole("button", { name: "查詢", exact: true });
+    assert.equal(await period.inputValue(), "today");
+    assert.deepEqual(await activity.getByRole("row").filter({ hasText: "R45" }).getByRole("cell").allTextContents(),
+      ["R45 · 2026.12.29", "3", "2"]);
+    assert.deepEqual(await activity.getByRole("row").filter({ hasText: "R46" }).getByRole("cell").allTextContents(),
+      ["R46 · 2026.12.30", "0", "0"]);
+    assert(await activity.evaluate(el => el.scrollWidth <= el.clientWidth+1));
+    await period.selectOption("yesterday");
+    await version.selectOption({ label: "R46 · 2026.12.30" });
+    await submit.click();
+    await activity.getByText("目前篩選下尚無對局回報。").waitFor();
+    assert.deepEqual(requests.filter(r => r.name === "tcg_admin_match_analytics_v2").at(-1).params,
+      { p_period: "yesterday", p_mode: "", p_version: "2026.12.30-R46", p_reason: "" });
+    await period.selectOption("week");
+    await version.selectOption("2026.12.29-R45");
+    await submit.click();
+    await activity.getByText("各版本開局與完賽 · 近 7 天").waitFor();
+    assert.equal(await activity.getByRole("row").count(), 2);
+    await period.selectOption("all");
     await page.getByRole("combobox", { name: "耗時模式" }).selectOption("ranked");
-    await page.getByRole("textbox", { name: "耗時版本" }).fill("v1.2.3");
+    await version.selectOption("v1.2.3");
     await page.getByRole("combobox", { name: "耗時原因" }).selectOption("concede");
     await section.getByRole("button", { name: "查詢", exact: true }).click();
     await page.waitForFunction(() => !document.body.innerText.includes("耗時資料載入中"));
-    assert.deepEqual(requests.filter(r => r.name === "tcg_admin_match_analytics").at(-1).params, { p_mode: "ranked", p_version: "v1.2.3", p_reason: "concede" });
+    assert.deepEqual(requests.filter(r => r.name === "tcg_admin_match_analytics_v2").at(-1).params, { p_period: "all", p_mode: "ranked", p_version: "v1.2.3", p_reason: "concede" });
     assert(!(await section.innerText()).includes("fixture-formal-new"));
-    await page.getByRole("textbox", { name: "耗時版本" }).fill("delayed");
-    const delayed = page.waitForRequest(request => request.url().includes("tcg_admin_match_analytics") && request.postDataJSON().p_version === "delayed");
+    await version.selectOption("delayed");
+    const delayed = page.waitForRequest(request => request.url().includes("tcg_admin_match_analytics_v2") && request.postDataJSON().p_version === "delayed");
     await section.getByRole("button", { name: "查詢", exact: true }).click(); await delayed;
-    await page.getByRole("textbox", { name: "耗時版本" }).fill("no-such-version");
+    await version.selectOption("no-such-version");
     await section.getByRole("button", { name: "查詢", exact: true }).click();
     await page.waitForTimeout(850);
     assert(!(await section.innerText()).includes("STALE-PRIVATE-RESULT"), "Stale filter response is discarded");
@@ -382,7 +407,7 @@ export default function Fixture() {
         sender_id: "fixture-admin", reason: "Fixture verification", created_at: generated_at, claimed_at: null, tickets_before: null, tickets_after: null }] };
       else if (name === "tcg_admin_player_rates") result = { page: 0, players: [{ ...user, wins: 1, losses: 0, draws: 0, total: 1, win_rate: 100, loss_rate: 0, verified_match_online: false }] };
       else if (name === "tcg_admin_guest_players") result = { page: 0, total: 0, players: [] };
-      else if (name === "tcg_admin_match_analytics") result = duration;
+      else if (name === "tcg_admin_match_analytics_v2") result = duration;
       else if (name === "tcg_admin_change") {
         if (uncertainChange) return route.fulfill({ status: 503, json: { message: "Synthetic uncertain operation" } });
         result = {};
@@ -444,7 +469,7 @@ export default function Fixture() {
     await select("analytics", "營運總覽");
     await page.getByRole("heading", { name: "每日玩家活動 · 近 28 日" }).waitFor();
     assert.equal(await page.getByRole("region", { name: "卡牌統計", exact: true }).count(), 0, "Previous page unmounts");
-    assert.equal(calls.filter(c => ["tcg_admin_guest_players", "tcg_admin_player_rates", "tcg_admin_players", "tcg_admin_match_analytics"].includes(c.name)).length, 0);
+    assert.equal(calls.filter(c => ["tcg_admin_guest_players", "tcg_admin_player_rates", "tcg_admin_players", "tcg_admin_match_analytics_v2"].includes(c.name)).length, 0);
     const demo = page.getByRole("article", { name: "Demo 營運快照" });
     const regions = page.getByRole("article", { name: "玩家地區" });
     const prefix = mobile ? "mobile" : "desktop";
@@ -526,6 +551,7 @@ export default function Fixture() {
     await select("match-duration", "對局耗時");
     await page.getByText("fixture-formal-new", { exact: true }).waitFor();
     await page.waitForTimeout(750);
+    await page.screenshot({ path: join(output, mobile ? "mobile-match-summary.png" : "desktop-match-summary.png") });
     assert.equal(await page.getByRole("region", { name: "卡牌統計", exact: true }).count(), 0, "Unmounted request cannot restore an old page");
     slowCards = false; denyCards = true;
     await select("card-stats", "卡牌統計", false);

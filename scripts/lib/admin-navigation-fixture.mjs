@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     return Response.json(fixtures.cards);
   }
   if (name === "tcg_admin_play_dashboard") return Response.json(fixtures.dashboard);
-  if (name === "tcg_admin_match_analytics") return Response.json(fixtures.duration);
+  if (name === "tcg_admin_match_analytics_v2") return Response.json(fixtures.duration);
   if (name === "tcg_admin_players") return Response.json({ registered: 2, total: 1, page: 0, page_size: 25, players: [user] });
   if (name === "tcg_admin_player") return Response.json({ user, wallet: { pack_tickets: 2, starter_draws_remaining: 0, opened_packs: 1, last_claim_day: null }, collection: { soldier: 1 }, restriction: { suspended: false }, record: { wins: 1, losses: 0, draws: 0, total: 1 }, receipts: [], matches: [], last_submitted_deck: null, audit: [] });
   if (name === "tcg_admin_player_mail") return Response.json({ items: [], total: 0 });

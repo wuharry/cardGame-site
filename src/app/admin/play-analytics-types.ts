@@ -1,3 +1,5 @@
+import type { Growth } from "./growth-data";
+
 export type ModeCounters = { started: number; wins: number; losses: number; draws: number; abandoned: number };
 export type GuestStats = { version: string; platform: string; state: string; launches: number; play_seconds: number;
   modes: Record<string, ModeCounters> };
@@ -75,13 +77,18 @@ export const matchReasons = { defeat: "擊敗", disconnect: "斷線", concede: "
 export type MatchSource = "server" | "self_reported";
 export type MatchGroup = { source: MatchSource; mode: string; version: string | null; reason: string;
   samples: number; avg_seconds: number | null; median_seconds: number | null; p90_seconds: number | null; total_seconds: number | null };
-export type MatchAnalytics = { schema_version: 1; generated_at: string; groups: MatchGroup[];
+export const matchPeriods = { today: "今天", yesterday: "昨天", week: "近 7 天", all: "全部日期" } as const;
+export type MatchAnalytics = { schema_version: 2; generated_at: string; groups: MatchGroup[];
+  versions: string[]; turns: Growth["turns"];
+  activity: { version: string | null; started: number; completed: number }[];
   matches: { match_id: string; source: MatchSource; mode: string; version: string | null; reason: string;
     duration_seconds: number | null; completed_at: string | null }[];
   accounts: { account_id: string; total_seconds: number | null; matches: number;
     server_seconds?: number; self_reported_seconds?: number }[] };
-export type MatchFilters = { mode: string; version: string; reason: string };
-export const matchFilterParams = (filters: MatchFilters) => ({ p_mode: filters.mode, p_version: filters.version.trim(), p_reason: filters.reason });
+export type MatchFilters = { period: keyof typeof matchPeriods; mode: string; version: string; reason: string };
+export const matchFilterParams = (filters: MatchFilters) => ({
+  p_period: filters.period, p_mode: filters.mode, p_version: filters.version, p_reason: filters.reason,
+});
 export const matchSourceLabel = (source: MatchSource) => source === "server" ? "正式伺服器" : "自行回報（登入者／匿名者）";
 export function matchCompletion(source: MatchSource, reason: string) {
   if ((source === "server" && reason === "defeat") || (source === "self_reported" && reason === "completed")) return "正常結束";
@@ -95,7 +102,11 @@ export function durationLabel(seconds: unknown) {
 export function readMatchAnalytics(value: unknown): MatchAnalytics {
   if (!value || typeof value !== "object") throw new Error("對局耗時回覆格式不符，請確認資料庫版本。");
   const data = value as MatchAnalytics;
-  if (data.schema_version !== 1 || typeof data.generated_at !== "string" ||
+  if (data.schema_version !== 2 || typeof data.generated_at !== "string" ||
+      !Array.isArray(data.versions) || !data.versions.every(v => typeof v === "string" && /^[A-Za-z0-9._-]{1,40}$/.test(v)) ||
+      !Array.isArray(data.turns) || !Array.isArray(data.activity) ||
+      !data.activity.every(r => (r.version === null || typeof r.version === "string") &&
+        [r.started, r.completed].every(n => Number.isSafeInteger(n) && n >= 0)) ||
       !Array.isArray(data.groups) || !Array.isArray(data.matches) || !Array.isArray(data.accounts)) {
     throw new Error("對局耗時 schema_version 不支援或欄位不完整，請確認資料庫版本。");
   }

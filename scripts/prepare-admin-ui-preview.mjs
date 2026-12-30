@@ -20,7 +20,7 @@ const deck = Object.fromEntries(Object.entries(catalog.cards).filter(([, card]) 
 const fixture = `
 const previewUser = {id:"11111111-1111-4111-8111-111111111111",email:"player@example.invalid",created_at:"2026-10-01T00:00:00Z",email_confirmed_at:"2026-10-01T00:00:00Z",last_sign_in_at:"2026-10-24T01:00:00Z",suspended:false,has_wallet:true,pack_tickets:3,starter_draws_remaining:20,card_types:20,card_copies:60};
 const previewDeck = ${JSON.stringify(deck)};
-const previewGuest=(id,platform,version,started,minutes)=>({install_id:id,first_seen:new Date(Date.now()-9*86400000).toISOString(),last_seen:new Date(Date.now()-3600000).toISOString(),online:id.startsWith("1a2b"),stats:{version,platform,state:"menu",launches:4,play_seconds:minutes*60,modes:{pve:{started,wins:Math.floor(started/2),losses:Math.ceil(started/2)-1,draws:0,abandoned:1},lan:{started:0,wins:0,losses:0,draws:0,abandoned:0},pvp:{started:0,wins:0,losses:0,draws:0,abandoned:0},hotseat:{started:1,wins:1,losses:0,draws:0,abandoned:0}}}});
+const previewGuest=(id:string,platform:string,version:string,started:number,minutes:number)=>({install_id:id,first_seen:new Date(Date.now()-9*86400000).toISOString(),last_seen:new Date(Date.now()-3600000).toISOString(),online:id.startsWith("1a2b"),stats:{version,platform,state:"menu",launches:4,play_seconds:minutes*60,modes:{pve:{started,wins:Math.floor(started/2),losses:Math.ceil(started/2)-1,draws:0,abandoned:1},lan:{started:0,wins:0,losses:0,draws:0,abandoned:0},pvp:{started:0,wins:0,losses:0,draws:0,abandoned:0},hotseat:{started:1,wins:1,losses:0,draws:0,abandoned:0}}}});
 const previewGuests=[previewGuest("1a2b3c4d-0000-4000-8000-000000000001","Android","2026.11.11-R25",3,42),previewGuest("5e6f7a8b-0000-4000-8000-000000000002","Windows","2026.11.03-R24",6,118),previewGuest("9c0d1e2f-0000-4000-8000-000000000003","macOS","2026.11.11-R25",1,9)];
 
 const previewCommerce = {initialized:true,gold:1250,diamonds:80,equipped_emotes:["fixture-emote"],owned_emotes:[{id:"fixture-emote",text:"示範台詞",acquired_at:"2026-10-23T00:00:00Z",request_id:"fixture-unlock"}],transactions:[
@@ -56,11 +56,14 @@ export class AdminAPI {
   else if(name==="tcg_admin_internal_installs") value={installs:[]};
   else if(name==="tcg_admin_tutorial_versions") value=[["SUMMON",3,4,0],["BLOCK",7,3,0],["COMPLETE",18,12,12]].map(([n,step,installs,completed])=>({version:"2026.12.14-R37",step,name:n,steps:19,installs,completed}));
   else if(name==="tcg_admin_player_mail") value={items:[],total:0};
-  else if(name==="tcg_admin_match_analytics") {
+  else if(name==="tcg_admin_match_analytics_v2") {
    const all=Array.from({length:40},(_,i)=>({match_id:"fixture-duration-"+i,source:i<25?"server":"self_reported",mode:i<25?"ranked":"pve",version:"2026.10.23-R18",reason:i<25?"defeat":"completed",duration_seconds:[110,240,420,700,1100][i%5],completed_at:new Date(Date.now()-i*3600000).toISOString()}));
-   const matches=all.filter(m=>(!params.p_mode||m.mode===params.p_mode)&&(!params.p_version||m.version===params.p_version)&&(!params.p_reason||m.reason===params.p_reason));
+   const day=(v:string)=>Math.floor((Date.parse(v)+8*3600000)/86400000);
+   const age=(v:string)=>day(now)-day(v);
+   const matches=all.filter(m=>(params.p_period==="all"|| (params.p_period==="week"?age(m.completed_at)<7:age(m.completed_at)===(params.p_period==="today"?0:1)))&&(!params.p_mode||m.mode===params.p_mode)&&(!params.p_version||m.version===params.p_version)&&(!params.p_reason||m.reason===params.p_reason));
    const groups=["server","self_reported"].flatMap(source=>{const rows=matches.filter(m=>m.source===source);if(!rows.length)return [];const times=rows.map(m=>m.duration_seconds).sort((a,b)=>a-b);return [{source,mode:rows[0].mode,version:rows[0].version,reason:rows[0].reason,samples:times.length,avg_seconds:times.reduce((a,b)=>a+b,0)/times.length,median_seconds:times[Math.floor(times.length/2)],p90_seconds:times[Math.ceil(times.length*.9)-1],total_seconds:times.reduce((a,b)=>a+b,0)}]});
-   value={schema_version:1,generated_at:now,groups,matches,accounts:[]};
+   value={schema_version:2,generated_at:now,groups,matches,accounts:[],turns:[],versions:[all[0].version],
+    activity:matches.length?[{version:all[0].version,started:matches.length,completed:matches.length}]:[]};
   } else throw new Error("Unknown synthetic RPC: "+name);
   return value as T;
  }

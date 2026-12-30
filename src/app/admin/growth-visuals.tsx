@@ -85,7 +85,7 @@ export function TutorialSteps({ growth }: { growth: Growth }) {
   </section>)}</>;
 }
 
-export function TurnsPanel({ growth }: { growth: Growth }) {
+export function TurnsPanel({ growth }: { growth: Pick<Growth, "turns"> }) {
   if (!growth.turns.length) return <p className={styles.empty}>這段期間沒有記錄回合數的正式對戰。</p>;
   const max = Math.max(1, ...growth.turns.map(row => row.p90 ?? row.median ?? 0));
   return <ul className={styles.rangeList}>{growth.turns.map(row => <li key={row.mode}>

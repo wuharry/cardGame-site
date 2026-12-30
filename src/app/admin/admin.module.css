@@ -107,6 +107,10 @@
 .durationSource { border-top: 1px solid #35484a; margin-top: 20px; }
 .root h4 { font-size: 15px; margin: 22px 0 12px; }
 .durationSource td { white-space: nowrap; }
+.root .matchActivity { table-layout: fixed; font-variant-numeric: tabular-nums; }
+.root .matchActivity :is(th, td) { min-width: 0; padding: 11px 8px; text-align: right; }
+.root .matchActivity :is(th, td):first-child { width: 50%; white-space: normal; text-align: left; }
+.root .matchActivity td:last-child { color: #7cc9bf; font-weight: 600; }
 .header { border-bottom: 1px solid #35484a; padding-bottom: 26px; }
 .headerCaption { font-size: 14px; color: #9db0ad; font-weight: 450; margin-left: 16px; }
 .workspace { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: start; gap: 28px; padding-top: 8px; }
@@ -268,6 +272,11 @@
   .durationFilters label { flex-basis: 100%; }
   .durationFilters button { width: 100%; }
   .chartReadout > div { display: grid; }
+}
+
+@media (min-width: 380px) and (max-width: 540px) {
+  .matchFilters label { flex-basis: calc(50% - 6px); min-width: 0; }
+  .matchFilters select { padding-inline: 6px; }
 }
 
 /* Growth: funnels, retention, distributions and per-device bars (20261112_growth_analytics.sql). */
