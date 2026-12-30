@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
-import { availableFixture } from "./lib/download-fixtures.mjs";
+import { availableFixture, releasePins } from "./lib/download-fixtures.mjs";
 
 const load = (file, imports) => loadTsModule(new URL(file, import.meta.url), imports);
 const shine = await loadTsModule(new URL("../src/components/download-shine.tsx", import.meta.url), {}, { allowNodeModules: true });
@@ -110,8 +110,8 @@ for (const build of releases.BUILDS) {
   const mirror = releases.downloadMirrorPageUrl(build);
   if (mirror) allowed.add(`${mirror}#download`);
   if (build.id === "linux") {
-    check(build.version === game.GAME_FACTS.version && build.build === 2026122902,
-      "Linux offers the R45 desktop package");
+    check(build.version === releasePins[build.id].version && build.build === releasePins[build.id].build,
+      "Linux offers its pinned desktop package");
     check(build.protocol === game.GAME_FACTS.protocol && build.minimumBuild === 2026122902,
       "Linux uses the R45 online gate");
     check(build.downloadNotice?.zh.includes("實體顯示卡") && build.downloadNotice?.en.includes("GPU"),
@@ -125,8 +125,8 @@ for (const build of releases.BUILDS) {
     check(manifest.offline_platforms.android.download_url === url && manifest.platforms.android.download_url === releases.downloadUrl(build.onlineUpdate),
       "Online and offline API channels identify their exact different packages");
   } else {
-    check(build.version === game.GAME_FACTS.version && build.build === 2026122902 && build.minimumBuild === 2026122902
-      && build.protocol === game.GAME_FACTS.protocol, `${build.id} offers the current R45 package and R45 online gate`);
+    check(build.version === releasePins[build.id].version && build.build === releasePins[build.id].build && build.minimumBuild === 2026122902
+      && build.protocol === game.GAME_FACTS.protocol, `${build.id} offers the pinned package and R45 online gate`);
     if (build.id === "android") {
       check(build.downloadNotice?.zh.includes("Android") && /(?:尚未|未).*實機驗證/.test(build.downloadNotice.zh)
         && build.downloadNotice?.en.includes("Android") && /(?:not been run|not been tested|untested)/i.test(build.downloadNotice.en),
@@ -139,7 +139,9 @@ for (const build of releases.BUILDS) {
   allowed.add(websiteUrl);
   check(live.panel.includes(`href="${websiteUrl}" download="${build.file}"`), `${build.id} offers its exact package from the configured primary source`);
 }
-check(live.panel.includes('href="/install/android"') && live.android.includes('.apk'), "Android installs the actual R45 APK");
+check(live.panel.includes('href="/install/android"') && [releasePins.android.version, releasePins.android.artifact.filename, manifest.platforms.android.download_url,
+  releases.BUILDS.find((build) => build.id === "android").size].every((value) => live.android.includes(value)),
+  "Android guide offers the pinned APK, version and size");
 for (const [name, html] of Object.entries(live)) {
   for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
     if (/https:\/\/(?:github\.com\/[^\s"<]+\/releases\/|wuharry\.itch\.io\/)/.test(href)) {

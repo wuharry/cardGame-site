@@ -3,7 +3,7 @@
  * 公開附件的檔名、大小與檢查碼核對後才部署；各平台驗證範圍另載於版本說明。
  * RELEASE_BASE 可指向公開 GitHub Release 的 /releases/download/<tag>。
  */
-export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.29-r45";
+export const RELEASE_BASE: string = "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.30-r46";
 
 /**
  * R37 與更早的遊戲不會自己發現「更新後接不回未完的對局」，更新視窗只會顯示這裡的說明。
@@ -92,25 +92,25 @@ export const BUILDS: Build[] = [
     "platform": "Windows",
     "en": "ZIP · x86_64",
     "status": "available",
-    "file": "TwilightCodex-Windows-20261229-R45.zip",
-    "version": "2026.12.29-R45",
+    "file": "TwilightCodex-Windows-20261230-R46.zip",
+    "version": "2026.12.30-R46",
     "size": "204.5 MiB",
-    "bytes": 214434826,
+    "bytes": 214457241,
     "updated": "2026-12-30",
-    "sha256": "c35df189346ebc084aec374eb932eae0dc6efc825df8dbe1703c44bf751e9abc",
-    "build": 2026122902,
+    "sha256": "842edf3788b557906ba6b4f3554fe97ee4c312a0e3eec203e1e4a92f5ba6fda9",
+    "build": 2026123001,
     "minimumBuild": 2026122902,
     "protocol": 43,
     "note": UNFINISHED_RUN_NOTICE.zh,
     "noteEn": UNFINISHED_RUN_NOTICE.en,
     "delivery": "streamed",
     "content": {
-      "filename": "TwilightCodex-Content-Windows-20261229-R45.pck",
+      "filename": "TwilightCodex-Content-Windows-20261230-R46.pck",
       "bytes": 261542716,
       "sha256": "d0ede58bbf033e44cf9522d5002046abb1148544e38096c7cce49387d4267b80",
-      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.29-r45/TwilightCodex-Content-Windows-20261229-R45.pck"
+      "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.30-r46/TwilightCodex-Content-Windows-20261230-R46.pck"
     },
-    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.29-r45",
+    "releaseBase": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.30-r46",
     "requirement": "Windows 10／11 · x86_64 · 滑鼠與鍵盤"
   },
   {
@@ -293,6 +293,21 @@ export function newsSummary(note: ReleaseNote): string {
 
 /** 依目前程式與版本化驗收整理；歷史開發更新不代表另有可下載的執行檔。 */
 export const RELEASE_NOTES: ReleaseNote[] = [
+{
+  "version": "2026.12.30-R46",
+  "date": "2026-12-30",
+  "title": "R46",
+  "changes": [
+    "Windows：2026.12.30-R46。macOS／Linux／Android：2026.12.29-R45。",
+    "R45 和 R46 可以一起連線對戰。更新前請先關閉舊版遊戲。",
+    "修正登入帳號後，在主選單儲存設定或離開遊戲會當掉的問題。",
+    "153 隻從者有了各自的待機動作，同名從者也會依站位錯開動作。",
+    "結算後選「換一套流派再戰」，會直接開啟對戰準備頁。",
+    "新版成功載入素材後，會自動留下目前這份和最近修改的另一份素材包，清掉更舊的版本。下載中斷或驗證失敗時，舊素材會保留。",
+    "更新前請先打完進行中的單人對局與爬塔這一層：更新後無法接續，已領到的獎勵會保留。",
+    "還沒在 Mac、Linux、Android 實機上完整打過一局，遇到問題請回報。"
+  ]
+},
 {
   "version": "2026.12.29-R45",
   "date": "2026-12-30",

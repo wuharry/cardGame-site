@@ -1,3 +1,4 @@
+import { releasePins } from "./lib/download-fixtures.mjs";
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
@@ -12,13 +13,17 @@ let releasePath;
 let helpPath;
 let androidReleasePath;
 let androidReleaseSha256;
-const originalManifestSha256 = "d08717be58c4d7f1e573f1d5cd2c7455a9ab00268bb547f91388ebe14b2b9944";
-const sourceRevision = "5e025f0837bed38d159ec0fbbf93e2fe4db3476c";
+const desktopPaths = {};
 for (let index = 2; index < process.argv.length; index += 1) {
   const argument = process.argv[index];
   if (argument === "--install-help") {
     helpPath = process.argv[++index];
     assert.ok(helpPath, "--install-help needs an exported HEAD source file");
+  } else if (["--windows-release", "--macos-release", "--linux-release"].includes(argument)) {
+    const id = argument.slice(2, -8);
+    assert.ok(!desktopPaths[id], `Duplicate ${id} manifest`);
+    desktopPaths[id] = process.argv[++index];
+    assert.ok(desktopPaths[id], `Missing ${id} manifest`);
   } else if (argument === "--android-release") {
     assert.ok(!androidReleasePath, "Supply the Android manifest only once");
     androidReleasePath = process.argv[++index];
@@ -33,7 +38,17 @@ for (let index = 2; index < process.argv.length; index += 1) {
   }
 }
 assert.equal(Boolean(androidReleasePath), Boolean(androidReleaseSha256), "The Android manifest and its SHA-256 pin must be supplied together");
-assert.equal(Boolean(androidReleasePath), Boolean(releasePath), "Final-artifact validation requires both the R45 desktop manifest and pinned Android manifest");
+const desktopIds = ["linux", "macos", "windows"];
+const split = Object.keys(desktopPaths).length > 0;
+if (split) {
+  assert.ok(!releasePath, "Use either the final desktop manifest or the three platform paths");
+  assert.deepEqual(Object.keys(desktopPaths).sort(), desktopIds);
+} else if (releasePath) {
+  for (const id of desktopIds) desktopPaths[id] = releasePath;
+}
+assert.equal(Boolean(androidReleasePath), split || Boolean(releasePath),
+  "Artifact checks require all desktop sources and the pinned Android supplement");
+if (androidReleasePath) assert.equal(androidReleaseSha256, releasePins.android.manifest);
 const load = (file, imports) => loadTsModule(new URL(file, import.meta.url), imports);
 const shine = await loadTsModule(new URL("../src/components/download-shine.tsx", import.meta.url), {}, { allowNodeModules: true });
 const releases = await load("../src/data/releases.ts");
@@ -52,24 +67,22 @@ const component = await load("../src/components/download-panel.tsx", {
 const panel = renderToStaticMarkup(createElement(component.DownloadPanel));
 const downloads = releases.BUILDS.filter((build) => releases.downloadUrl(build));
 assert.deepEqual(downloads.map((build) => build.id).sort(), ["android", "linux", "macos", "windows"]);
-const latestDesktop = downloads.filter((build) => ["windows", "macos", "linux"].includes(build.id));
-const latestBuild = latestDesktop[0].build;
-assert.ok(Number.isSafeInteger(latestBuild) && latestBuild >= 2026102801);
-assert.ok(latestDesktop.every((build) => build.version === GAME_FACTS.version && build.build === latestBuild),
-  "Windows and macOS share the current release while retained platforms keep their accepted packages");
 assert.equal(GAME_FACTS.protocol, 43);
-assert.equal(GAME_FACTS.version, "2026.12.29-R45");
-assert.equal(latestBuild, 2026122902);
+assert.equal(GAME_FACTS.version, "2026.12.30-R46");
+assert.equal(Math.max(...downloads.map((build) => build.build)), 2026123001);
+assert.ok(panel.includes("R45 和 R46 可以一起連線對戰") && panel.includes("R45 and R46 players can play together online"));
+assert.ok(downloads.every((build) => Number.isSafeInteger(build.build) && build.build >= 2026102801));
 const stableNotes = releases.RELEASE_NOTES.find((note) => note.version === GAME_FACTS.version);
 assert.ok(stableNotes, "Current online release keeps its own release notes");
 const latestNotes = stableNotes.changes.join("\n");
-assert.ok(latestNotes.includes("Windows／macOS／Linux／Android：2026.12.29-R45。") && !latestNotes.includes("Linux 保留 R19"),
-  "Latest news identifies the same R45 on all four platforms");
+assert.ok(["153 隻從者", "R45 和 R46", "舊素材會保留", releases.UNFINISHED_RUN_NOTICE.zh].every((s) => latestNotes.includes(s)));
+assert.ok(latestNotes.includes("Windows：2026.12.30-R46。macOS／Linux／Android：2026.12.29-R45。") && !latestNotes.includes("Linux 保留 R19"),
+  "Latest news identifies the exact release on each platform");
 assert.ok(!latestNotes.includes("Linux／Android 保留 R19") && !latestNotes.includes("Linux and Android remain on R19"),
   "Latest news cannot retain the obsolete shared Linux/Android R19 announcement");
 assert.ok(panel.includes('id="download"') && panel.includes('id="download-windows"'), "Existing download anchors remain available");
 assert.equal((panel.match(/href="https:\/\/wuharry\.itch\.io\/deckmarch#download"/g) ?? []).length, 4,
-  "Each R45 platform offers the itch page after all four public packages passed full download and hash verification");
+  "Every offered package links to the itch backup page");
 assert.ok(panel.includes("新手教學") && panel.includes("60 張起始卡") && panel.includes("45 張對戰牌組") && !panel.includes("引導練習"), "R15 onboarding does not depend on the old install-help paragraph");
 assert.ok(panel.includes("Read the built-in rulebook while it downloads") && panel.includes("下載時可以先看內建說明書"), "The waiting-time activity is visible in both languages");
 assert.ok(panel.includes("同一版素材下載完成後，下次不用重載") && panel.includes("same version stays cached"), "Cache explanation is scoped to the same content version");
@@ -77,8 +90,22 @@ assert.ok(!/href="[^"]+\.pck"/.test(panel) && !panel.includes("protocol"), "Play
 for (const build of downloads) {
   const compatible = build.onlineUpdate ?? build;
   assert.equal(build.delivery, "streamed");
-  assert.equal(compatible.version, GAME_FACTS.version, `${build.id} retains the current online release`);
-  assert.equal(compatible.build, latestBuild);
+  const pin = releasePins[build.id];
+  assert.equal(build.onlineUpdate, undefined);
+  assert.equal(build.websiteDelivery, undefined);
+  assert.equal(compatible.version, pin.version);
+  assert.equal(compatible.build, pin.build);
+  assert.equal(build.updated, "2026-12-30");
+  assert.equal(build.releaseBase, `https://github.com/wuharry/twilight-codex-downloads/releases/download/${pin.tag}`);
+  assert.equal(releases.downloadUrl(build), `${build.releaseBase}/${pin.artifact.filename}`);
+  assert.equal(releases.releasePageUrl(build), `https://github.com/wuharry/twilight-codex-downloads/releases/tag/${pin.tag}`);
+  matchesArtifact(build, pin.artifact);
+  const card = panel.split(`id="download-${build.id}"`)[1].split('id="download-')[0];
+  const action = card.indexOf(`href="${releases.downloadUrl(build)}" download="${build.file}"`);
+  assert.ok(action > 0 && card.slice(0, action).includes(`>${pin.version}<`), `${build.id} version before download`);
+  assert.ok(card.includes(build.size) && card.includes(build.sha256));
+  assert.ok(card.includes(`href="${releases.releasePageUrl(build)}"`));
+  assert.ok(card.includes('href="https://wuharry.itch.io/deckmarch#download"') && card.includes(`>${build.file}</code>`));
   assert.equal(compatible.minimumBuild, 2026122902, `${build.id} matches the current official online compatibility gate`);
   assert.equal(compatible.protocol, GAME_FACTS.protocol);
   assert.equal(build.size, `${(build.bytes / 1024 ** 2).toFixed(1)} MiB`);
@@ -175,49 +202,40 @@ async function verifyArtifact(directory, artifact) {
   assert.equal(hash.digest("hex"), artifact.sha256, `${artifact.filename} actual SHA-256 matches the fixed manifest`);
 }
 
-if (releasePath) {
-  const final = await pinnedManifest(releasePath, "release.json", originalManifestSha256);
-  assert.equal(final.version, GAME_FACTS.version);
-  assert.equal(final.build, latestBuild);
-  assert.equal(final.protocol, GAME_FACTS.protocol);
-  assert.equal(final.delivery, "streamed");
-  assert.equal(final.source_revision, sourceRevision);
-  assert.equal(final.tag, "v2026.12.29-r45");
-  assert.equal(final.minimum_build, 2026122902);
-  assert.deepEqual(final.artifacts.map((item) => item.platform).sort(), ["linux", "macos", "windows"], "R45 desktop manifest includes Linux");
-  for (const build of latestDesktop) {
+if (androidReleasePath) {
+  for (const build of downloads) {
+    const pin = releasePins[build.id];
+    const mobile = build.id === "android";
+    const path = mobile ? androidReleasePath : desktopPaths[build.id];
+    const name = mobile ? "release-android.json" : "release.json";
+    const checks = mobile ? "SHA256SUMS-android" : "SHA256SUMS";
+    const final = await pinnedManifest(path, name, pin.manifest);
+    assert.equal(final.schema, mobile ? "paper-raven-android-release/v1" : "paper-raven-streamed-player-release/v1");
+    assert.equal(final.version, pin.version);
+    assert.equal(final.build, pin.build);
+    assert.equal(final.protocol, 43);
+    assert.equal(final.minimum_build, 2026122902);
+    assert.equal(final.source_revision, pin.revision);
+    assert.equal(final.tag, pin.tag);
+    assert.equal(final.delivery, "streamed");
+    assert.equal(final.protection_mode, "encrypted");
+    assert.deepEqual(final.artifacts.map((item) => item.platform).sort(), [...pin.platforms].sort());
+    if (mobile) {
+      assert.deepEqual(pin.platforms, ["android"]);
+      assert.equal(final.android_signing.same_update_signer, true);
+      assert.equal(final.android_signing.version_code, pin.build);
+      assert.equal(final.android_signing.version_name, pin.version);
+      assert.equal(final.android_signing.certificate_sha256, "bfa795125d9d51667f1bcab3f390e9c07add4b9e13434a40a34a8a130f3792dc");
+      assert.equal(final.android_signing.package, "com.paperraven.deckmarch");
+    }
     const artifact = final.artifacts.find((item) => item.platform === build.id);
     matchesArtifact(build, artifact);
-    for (const file of [artifact, artifact.content]) await verifyArtifact(dirname(resolve(releasePath)), file);
-  }
-  const files = final.artifacts.flatMap((item) => [item, item.content]);
-  assert.deepEqual([...final.public_asset_allowlist].sort(), [...files.map((item) => item.filename), "release.json", "SHA256SUMS"].sort());
-  assert.equal(await readFile(resolve(dirname(releasePath), "SHA256SUMS"), "utf8"),
-    files.map((item) => `${item.sha256}  ${item.filename}\n`).join(""));
-}
-if (androidReleasePath) {
-  const supplement = await pinnedManifest(androidReleasePath, "release-android.json", androidReleaseSha256);
-  assert.equal(supplement.schema, "paper-raven-android-release/v1");
-  assert.equal(supplement.version, GAME_FACTS.version);
-  assert.equal(supplement.build, latestBuild);
-  assert.equal(supplement.minimum_build, 2026122902);
-  assert.equal(supplement.protocol, GAME_FACTS.protocol);
-  assert.equal(supplement.source_revision, sourceRevision);
-  assert.equal(supplement.tag, "v2026.12.29-r45");
-  assert.equal(supplement.delivery, "streamed");
-  assert.equal(supplement.protection_mode, "encrypted");
-  assert.equal(supplement.android_signing.same_update_signer, true);
-  assert.equal(supplement.android_signing.version_code, latestBuild);
-  assert.deepEqual(supplement.artifacts.map((item) => item.platform), ["android"], "This supplement only changes Android");
-  const artifact = supplement.artifacts[0];
-  matchesArtifact(android, artifact);
-  assert.deepEqual([...supplement.public_asset_allowlist].sort(), [artifact.filename, artifact.content.filename,
-    "release-android.json", "SHA256SUMS-android"].sort(), "Android supplement contains only its four approved public files");
-  const checksums = await readFile(resolve(dirname(androidReleasePath), "SHA256SUMS-android"), "utf8");
-  assert.equal(checksums, [artifact, artifact.content].map((item) => `${item.sha256}  ${item.filename}\n`).join(""),
-    "Android supplemental checksum list matches the actual pinned APK and content");
-  for (const file of [artifact, artifact.content]) {
-    await verifyArtifact(dirname(resolve(androidReleasePath)), file);
+    const files = final.artifacts.flatMap((item) => [item, item.content]);
+    assert.deepEqual([...final.public_asset_allowlist].sort(), [...files.map((item) => item.filename), name, checks].sort());
+    assert.equal(await readFile(resolve(dirname(path), checks), "utf8"),
+      files.map((item) => `${item.sha256}  ${item.filename}\n`).join(""));
+    // In a mixed wave only the still-offered platforms use the original R45 files.
+    for (const file of [artifact, artifact.content]) await verifyArtifact(dirname(resolve(path)), file);
   }
 }
-console.log(`PASS streamed downloads: all four online channels R45, pinned packages/content and explicit native limitations, schema1/${Buffer.byteLength(JSON.stringify(update), "utf8")} bytes${releasePath ? "; desktop manifest, checksums and real ZIP/content bytes matched" : ""}${androidReleasePath ? "; Android manifest, signer and real APK/content bytes matched" : ""}${helpPath ? "; exported HEAD install-help matched" : ""}`);
+console.log("PASS streamed downloads", androidReleasePath ? "four pinned manifests, checksums and all eight package/content hashes" : "website metadata only");

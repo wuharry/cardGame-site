@@ -32,11 +32,11 @@ export function DownloadPanel() {
             {available.length ? "選擇你的裝置，免費下載。" : paused ? buildStatusText(paused) : "版本準備中"}
           </h2>
           <p className="body-cjk mt-5 text-[0.98rem]">
-            {available.length ? "選好平台後，照下方步驟安裝。電腦版下載 ZIP，Android 下載 APK；和朋友玩時，記得兩邊都用最新版。"
+            {available.length ? "選好平台後，照下方步驟安裝。電腦版下載 ZIP，Android 下載 APK。R45 和 R46 可以一起連線對戰。更新前請先關閉舊版遊戲。"
               : "目前沒有可下載的平台。修正版完成驗收後，會逐平台恢復下載。"}
           </p>
           <p lang="en" className="body-cjk mt-3 text-sm">{available.length
-            ? "Choose your platform and follow the steps below. Desktop downloads use ZIP; Android uses APK."
+            ? "Choose your platform and follow the steps below. Desktop downloads use ZIP and Android uses APK. R45 and R46 players can play together online. Close the game before updating."
             : paused ? buildStatusText(paused, "en") : "No downloads are available yet. Check each platform's status below."}</p>
           {legacyVersions && <p className="body-cjk mt-4 text-sm">
             遊戲已更名為「{GAME_FACTS.nameZh} {GAME_FACTS.nameEn}」。目前提供的玩家包仍使用舊名稱：{legacyVersions}。下載檔名沿用 TwilightCodex；「{GAME_FACTS.nameZh}」會隨之後的玩家包更新。
@@ -115,6 +115,7 @@ function FeaturedBuild({ build }: { build: Build }) {
               {build.platform}
             </span>
             <span className="hud-label">{build.en}</span>
+            <span className="text-sm text-brass-hi">{build.version}</span>
           </p>
           <p
             className="mt-2 text-[0.86rem] text-quill font-serif"

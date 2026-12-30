@@ -1,3 +1,4 @@
+import { releasePins } from "./lib/download-fixtures.mjs";
 import { strict as assert } from "node:assert";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 
@@ -74,6 +75,18 @@ for (const build of releases.BUILDS.filter((item) => releases.downloadUrl(item))
 }
 const newestOffer = releases.BUILDS.filter((build) => releases.downloadUrl(build)).sort((a, b) => b.build - a.build)[0];
 assert.equal(releases.RELEASE_NOTES[0].version, newestOffer.version, "Latest notes match the newest offered platform");
-assert.ok(Object.values(versions.versionManifest().platforms).every((build) => build.version === GAME_FACTS.version),
-  "Stable game facts still describe every official online update");
+assert.equal(GAME_FACTS.version, "2026.12.30-R46");
+assert.equal(GAME_FACTS.protocol, 43);
+const live = versions.versionManifest();
+assert.equal(live.offline_platforms, undefined);
+for (const [id, record] of Object.entries(live.platforms)) {
+  const pin = releasePins[id];
+  assert.equal(record.version, pin.version, id);
+  assert.equal(record.build, pin.build, id);
+  assert.equal(record.minimum_build, 2026122902, id);
+  assert.equal(record.protocol, 43, id);
+  assert.equal(record.sha256, pin.artifact.sha256, id);
+  assert.equal(record.bytes, pin.artifact.bytes, id);
+  assert.equal(record.download_url, `https://github.com/wuharry/twilight-codex-downloads/releases/download/${pin.tag}/${pin.artifact.filename}`, id);
+}
 console.log("PASS game version manifest: published platform, exact download, minimum, invalid hashes, no-store endpoint, display version and client trust rules");
