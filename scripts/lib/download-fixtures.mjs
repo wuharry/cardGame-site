@@ -66,26 +66,24 @@ export const releasePins = {
     }
   },
   "linux": {
-    "version": "2026.12.29-R45",
-    "build": 2026122902,
-    "tag": "v2026.12.29-r45",
-    "revision": "5e025f0837bed38d159ec0fbbf93e2fe4db3476c",
-    "manifest": "d08717be58c4d7f1e573f1d5cd2c7455a9ab00268bb547f91388ebe14b2b9944",
+    "version": "2026.12.30-R46",
+    "build": 2026123001,
+    "tag": "v2026.12.30-r46",
+    "revision": "62450f18771a31bf1f2a56e7a47bbcbb06c3fb6b",
+    "manifest": "462de2a53969cc35b0b4b45288cfa486797fa15da1f20c0fbe34ab5fde4d9204",
     "platforms": [
-      "windows",
-      "macos",
       "linux"
     ],
     "artifact": {
       "platform": "linux",
-      "filename": "TwilightCodex-Linux-20261229-R45.zip",
-      "bytes": 216911505,
-      "sha256": "83e79897a3f10410bd437a4a4702a59720c57a4f138e30bd2b04943dbf269c8e",
+      "filename": "TwilightCodex-Linux-20261230-R46.zip",
+      "bytes": 216933552,
+      "sha256": "2859dc83944ee138ea34dd71784601c542176d7b7ce0b281cf6f8e15652ae350",
       "content": {
-        "filename": "TwilightCodex-Content-Linux-20261229-R45.pck",
+        "filename": "TwilightCodex-Content-Linux-20261230-R46.pck",
         "bytes": 261542716,
         "sha256": "d0ede58bbf033e44cf9522d5002046abb1148544e38096c7cce49387d4267b80",
-        "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.29-r45/TwilightCodex-Content-Linux-20261229-R45.pck"
+        "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.30-r46/TwilightCodex-Content-Linux-20261230-R46.pck"
       }
     }
   },
