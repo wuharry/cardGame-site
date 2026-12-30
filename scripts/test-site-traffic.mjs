@@ -11,6 +11,11 @@ assert.equal(classify("?utm_source=jp_group", "https://www.facebook.com/groups/"
 assert.equal(classify("?utm_source=jp_group", ""), "jp_group");
 assert.equal(classify("", "https://www.facebook.com/groups/"), "facebook");
 assert.equal(classify("?utm_source=jp_group_other", ""), "other");
+for (const tag of ["game_dev", "indie_games"]) {
+  assert.equal(classify("?utm_source=" + tag, "https://l.threads.com/"), tag);
+  assert.equal(classify("?utm_source=" + tag, ""), tag);
+}
+assert.equal(classify("?utm_source=game_dev_test", "https://l.threads.com/"), "other");
 assert.equal(classify("?utm_source=dc", ""), "discord");
 assert.equal(classify("?utm_source=LINE", ""), "line");
 assert.equal(classify("", "https://liff.line.me/test"), "line");
@@ -45,6 +50,19 @@ const group = trafficSummary(readTraffic({ ...traffic, events: [
 ] }), daily, "today");
 assert.deepEqual(group.sources.find(row => row.label === "日本社團"),
   { label: "日本社團", visits: 1, views: 2, clicks: 2 });
+const communities = trafficSummary(readTraffic({ ...traffic, events: [
+  { day: traffic.today, source: "game_dev", event: "visit", hits: 5 },
+  { day: traffic.today, source: "game_dev", event: "view", hits: 1 },
+  { day: traffic.today, source: "game_dev", event: "windows", hits: 2 },
+  { day: traffic.today, source: "indie_games", event: "visit", hits: 4 },
+  { day: traffic.today, source: "indie_games", event: "android", hits: 1 },
+  { day: traffic.today, source: "jp_group", event: "visit", hits: 3 },
+] }), daily, "today");
+assert.deepEqual(communities.sources, [
+  { label: "Game Dev", visits: 5, views: 6, clicks: 2 },
+  { label: "Indie Games", visits: 4, views: 4, clicks: 1 },
+  { label: "日本社團", visits: 3, views: 3, clicks: 0 },
+]);
 assert.equal(today.platforms.find(p => p.label === "Android").value, 4);
 const week = trafficSummary(traffic, daily, "week");
 assert.equal(week.guests, null);

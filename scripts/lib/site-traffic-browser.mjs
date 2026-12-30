@@ -43,12 +43,21 @@ export async function testSiteTraffic(browser, origin) {
     const groupApk = page.waitForEvent("download");
     await action(() => page.locator('[data-download-platform="android"]').first().click(), "android", "jp_group");
     assert.match((await groupApk).url(), /\.apk$/i);
+    // Change communities within one tab. A reload must retain the latest source.
+    for (const source of ["game_dev", "indie_games"]) {
+      await action(() => page.goto(origin + "/?utm_source=" + source), "visit", source);
+      await action(() => page.reload(), "view", source);
+      const file = page.waitForEvent("download");
+      await action(() => page.locator('[data-download-platform="windows"]').first().click(), "windows", source);
+      assert.match((await file).url(), /\.zip$/i);
+    }
     await page.goto(origin + "/admin", { waitUntil: "networkidle" });
     await page.goto(origin + "/account/register", { waitUntil: "networkidle" });
     await page.goto(origin + "/account/delete", { waitUntil: "networkidle" });
     await page.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
     await page.goto(origin + "/guide", { waitUntil: "networkidle" });
-    assert.deepEqual(events.map(e => e.p_event), ["visit", "view", "windows", "view", "android", "visit", "view", "view", "android"]);
+    assert.deepEqual(events.map(e => e.p_event), ["visit", "view", "windows", "view", "android", "visit", "view", "view", "android",
+      "visit", "view", "windows", "visit", "view", "windows"]);
     console.log("PASS visit deduplication, tagged traffic, private pages, GPC, direct downloads during reporting outage");
   } finally { await context.close(); }
 }

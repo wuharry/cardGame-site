@@ -87,6 +87,11 @@ export default function Fixture() {
       { day: "2026-10-28", source: "discord", event: "macos", hits: 6 },
       { day: "2026-10-28", source: "jp_group", event: "visit", hits: 6 },
       { day: "2026-10-28", source: "jp_group", event: "macos", hits: 2 },
+      { day: "2026-10-28", source: "game_dev", event: "visit", hits: 5 },
+      { day: "2026-10-28", source: "game_dev", event: "view", hits: 1 },
+      { day: "2026-10-28", source: "game_dev", event: "windows", hits: 2 },
+      { day: "2026-10-28", source: "indie_games", event: "visit", hits: 4 },
+      { day: "2026-10-28", source: "indie_games", event: "android", hits: 1 },
       { day: "2026-10-28", source: "discord", event: "mirror", hits: 2 },
       { day: "2026-10-27", source: "facebook", event: "visit", hits: 18 },
     ],
@@ -455,18 +460,22 @@ export default function Fixture() {
     await demo.getByRole("cell", { name: "巴哈姆特", exact: true }).waitFor();
     assert.deepEqual(await demo.getByRole("row", { name: /日本社團/ }).getByRole("cell").allTextContents(),
       ["日本社團", "6", "6", "2"]);
-    assert.deepEqual(await demo.locator("dl").first().locator("dd").allTextContents(), ["144次", "205次", "40次", "0台"]);
+    assert.deepEqual(await demo.getByRole("row", { name: /Game Dev/ }).getByRole("cell").allTextContents(),
+      ["Game Dev", "5", "6", "2"]);
+    assert.deepEqual(await demo.getByRole("row", { name: /Indie Games/ }).getByRole("cell").allTextContents(),
+      ["Indie Games", "4", "4", "1"]);
+    assert.deepEqual(await demo.locator("dl").first().locator("dd").allTextContents(), ["153次", "215次", "43次", "0台"]);
     await demo.getByText(/近 24 小時卻沒有遊客回報/).waitFor();
     await demo.getByRole("button", { name: "昨天" }).click();
     assert.equal(await demo.locator("dl dd").first().textContent(), "18次");
     await demo.getByRole("button", { name: "近 7 天" }).click();
-    assert.equal(await demo.locator("dl dd").first().textContent(), "162次");
+    assert.equal(await demo.locator("dl dd").first().textContent(), "171次");
     const details = demo.getByText("近 7 天每日明細", { exact: true });
     await details.click();
     assert.equal(await demo.getByRole("region", { name: "官網與遊戲每日明細" }).locator("tbody tr").count(), 7);
     await details.click();
     await demo.getByText("製作宣傳連結", { exact: true }).click();
-    for (const channel of ["baha", "facebook", "discord", "line", "jp_group"]) {
+    for (const channel of ["baha", "facebook", "discord", "line", "jp_group", "game_dev", "indie_games"]) {
       await demo.getByRole("combobox", { name: "宣傳來源" }).selectOption(channel);
       assert.equal(await demo.getByLabel("宣傳網址").inputValue(), origin + "/?utm_source=" + channel);
     }

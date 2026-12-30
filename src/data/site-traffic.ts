@@ -1,6 +1,7 @@
 export const sourceLabels = {
   baha: "巴哈姆特", discord: "Discord", line: "LINE", facebook: "Facebook", google: "Google",
-  youtube: "YouTube", itch: "itch.io", jp_group: "日本社團", direct: "直接或未知", other: "其他來源",
+  youtube: "YouTube", itch: "itch.io", jp_group: "日本社團", game_dev: "Game Dev", indie_games: "Indie Games",
+  direct: "直接或未知", other: "其他來源",
 } as const;
 export const platforms = { windows: "Windows", macos: "macOS", linux: "Linux", android: "Android" } as const;
 export type Source = keyof typeof sourceLabels;
