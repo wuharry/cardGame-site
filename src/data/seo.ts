@@ -44,7 +44,7 @@ export function homeStructuredData() {
         image: siteUrl(mediaUrl("/media/screens/hero-battlefield.webp")),
         genre: ["回合制策略", "卡牌對戰"], gamePlatform: platforms, inLanguage: ["zh-Hant", "en"],
         // Only facts already stated on the page; no price, rating or review markup.
-        applicationCategory: "Game", softwareVersion: BUILDS.filter((build) => downloadUrl(build)).map((build) => `${build.platform} ${build.version}`).join(", "),
+        applicationCategory: "Game", softwareVersion: GAME_FACTS.version,
         playMode: ["SinglePlayer", "MultiPlayer"],
         ...(platforms.length ? { operatingSystem: platforms.join(", ") } : {}),
         screenshot: ARENAS.map((arena) => siteUrl(mediaUrl(arena.image))),

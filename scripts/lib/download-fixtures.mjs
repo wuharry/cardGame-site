@@ -24,9 +24,11 @@ export const releasePins = {
     "build": 2026123001,
     "tag": "v2026.12.30-r46",
     "revision": "62450f18771a31bf1f2a56e7a47bbcbb06c3fb6b",
-    "manifest": "01882bb9e33a784ae4ca56e0716a6721af6be8614ead1dff50f48ca8683a53f7",
+    "manifest": "1cb83d58507110773690549c004235a416968d1a4d925d4a2ebb091f38bed944",
     "platforms": [
-      "windows"
+      "windows",
+      "macos",
+      "linux"
     ],
     "artifact": {
       "platform": "windows",
@@ -46,9 +48,11 @@ export const releasePins = {
     "build": 2026123001,
     "tag": "v2026.12.30-r46",
     "revision": "62450f18771a31bf1f2a56e7a47bbcbb06c3fb6b",
-    "manifest": "c932c10a3173f4e78928c736598fd1fae830e51aaa0476656fe84f16b3b1a695",
+    "manifest": "1cb83d58507110773690549c004235a416968d1a4d925d4a2ebb091f38bed944",
     "platforms": [
-      "macos"
+      "windows",
+      "macos",
+      "linux"
     ],
     "artifact": {
       "platform": "macos",
@@ -68,8 +72,10 @@ export const releasePins = {
     "build": 2026123001,
     "tag": "v2026.12.30-r46",
     "revision": "62450f18771a31bf1f2a56e7a47bbcbb06c3fb6b",
-    "manifest": "462de2a53969cc35b0b4b45288cfa486797fa15da1f20c0fbe34ab5fde4d9204",
+    "manifest": "1cb83d58507110773690549c004235a416968d1a4d925d4a2ebb091f38bed944",
     "platforms": [
+      "windows",
+      "macos",
       "linux"
     ],
     "artifact": {
@@ -86,24 +92,24 @@ export const releasePins = {
     }
   },
   "android": {
-    "version": "2026.12.29-R45",
-    "build": 2026122902,
-    "tag": "v2026.12.29-r45",
-    "revision": "5e025f0837bed38d159ec0fbbf93e2fe4db3476c",
-    "manifest": "0b91f9bd4ed1d56cf7e4c6d9114afdc8adba9814270c3ba024143d402fca3566",
+    "version": "2026.12.30-R46",
+    "build": 2026123001,
+    "tag": "v2026.12.30-r46",
+    "revision": "62450f18771a31bf1f2a56e7a47bbcbb06c3fb6b",
+    "manifest": "0b56e69ff3d0e01690567497c630bf92615b1f63cda246793c11d3b25513af2f",
     "platforms": [
       "android"
     ],
     "artifact": {
       "platform": "android",
-      "filename": "TwilightCodex-Android-20261229-R45.apk",
-      "bytes": 195221105,
-      "sha256": "cff9fc09b610d8754204d9121236445a139554ac9c19c260e40790201b71c85f",
+      "filename": "TwilightCodex-Android-20261230-R46.apk",
+      "bytes": 195250125,
+      "sha256": "a5f913963e4d210e7991714bda4b8afee513f3c2cabb099371d3db8c1827f08f",
       "content": {
-        "filename": "TwilightCodex-Content-Android-20261229-R45.pck",
-        "bytes": 46870408,
-        "sha256": "c6614601a5abe045854943f8522d30448e129446e59ed0f61282f3d271491954",
-        "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.29-r45/TwilightCodex-Content-Android-20261229-R45.pck"
+        "filename": "TwilightCodex-Content-Android-20261230-R46.pck",
+        "bytes": 46870392,
+        "sha256": "c8c6eb1ee9c20cd28cd84f7e1bbcabaf13ae86e4976a2f618474163e2ed3b96b",
+        "url": "https://github.com/wuharry/twilight-codex-downloads/releases/download/v2026.12.30-r46/TwilightCodex-Content-Android-20261230-R46.pck"
       }
     }
   }
