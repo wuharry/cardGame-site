@@ -20,13 +20,24 @@ const MAX_MFA_SVG_LENGTH = 4_000_000;
 // A fully verified login is remembered in this browser so a reload or a new tab does not ask for
 // the password and authenticator code again. No access token or account data is persisted.
 const STORE_KEY = "twilight-admin-session";
+const ACTIVITY_KEY = "twilight-admin-activity";
 export const REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
 
 type Remembered = { loginId: string; refresh: string; used: number };
 
 // Serialize shared storage writes and rotation across tabs, never normal RPC traffic.
 function withSessionLock<T>(action: () => Promise<T>): Promise<T> {
-  return typeof window !== "undefined" && navigator.locks ? navigator.locks.request(STORE_KEY, action) : action();
+  if (typeof window === "undefined" || !navigator.locks) return action();
+  return navigator.locks.request(STORE_KEY, async () => {
+    // A lock handoff can beat storage events from another renderer on a concurrent
+    // reload. Let pending browser tasks run before reading this tab's snapshot.
+    await new Promise<void>(resolve => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = () => { port1.close(); port2.close(); resolve(); };
+      port2.postMessage(null);
+    });
+    return action();
+  });
 }
 
 /** After the password (or email code), the console needs an authenticator code before any admin RPC. */
@@ -77,7 +88,14 @@ export class AdminAPI {
           || typeof saved.used !== "number" || !Number.isFinite(saved.used)
           || (saved.loginId !== undefined && (typeof saved.loginId !== "string" || !saved.loginId))) return null;
       // Old installations have no loginId until the first successful restore.
-      return { refresh: saved.refresh, used: saved.used, loginId: saved.loginId ?? "" };
+      let used = saved.used;
+      try {
+        const stamp = JSON.parse(this.storage()?.getItem(ACTIVITY_KEY) ?? "null");
+        if (saved.loginId && stamp?.loginId === saved.loginId && Number.isFinite(stamp.used)) {
+          used = Math.max(used, stamp.used);
+        }
+      } catch { /* An invalid activity stamp cannot invalidate a login. */ }
+      return { refresh: saved.refresh, used, loginId: saved.loginId ?? "" };
     } catch { return null; }
   }
 
@@ -91,7 +109,7 @@ export class AdminAPI {
   }
 
   private forgetRemembered() {
-    try { this.storage()?.removeItem(STORE_KEY); } catch { /* Storage is unavailable. */ }
+    try { this.storage()?.removeItem(STORE_KEY); this.storage()?.removeItem(ACTIVITY_KEY); } catch { /* Storage is unavailable. */ }
   }
 
   private clearMemory() {
@@ -115,12 +133,10 @@ export class AdminAPI {
   // The dashboard polls even when the tab is in the background. Never copy this
   // tab's cached refresh token into a snapshot that another tab has rotated.
   private touchLogin(current: number) {
-    return withSessionLock(async () => {
-      this.checkEpoch(current);
-      const saved = this.sharedLogin();
-      try { this.storage()?.setItem(STORE_KEY, JSON.stringify({ ...saved, used: Date.now() })); }
-      catch { /* A failed timestamp update must not invalidate a successful request. */ }
-    });
+    this.checkEpoch(current);
+    const { loginId } = this.sharedLogin();
+    try { this.storage()?.setItem(ACTIVITY_KEY, JSON.stringify({ loginId, used: Date.now() })); }
+    catch { /* A failed timestamp update must not invalidate a successful request. */ }
   }
 
   // Read *inside* the lock. A queued tab must exchange the previous tab's result.
@@ -429,7 +445,7 @@ export class AdminAPI {
       }
       const result = await this.request(`/rest/v1/rpc/${name}`, body, this.access);
       this.checkEpoch(current);
-      if (this.loginId) await this.touchLogin(current);
+      if (this.loginId) this.touchLogin(current);
       this.checkEpoch(current);
       return result as T;
     } catch (error) {

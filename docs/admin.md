@@ -67,7 +67,7 @@ on conflict(singleton) do update set key_hash=excluded.key_hash;
 - 接著套用 [Threads 社群來源 SQL](../deploy/20261230_threads_communities.sql)，再部署官網。Game Dev 用 `/?utm_source=game_dev`，Indie Games 用 `/?utm_source=indie_games`。請在各社群貼文直接放入專屬連結。點引用原文的一般網址無法歸入這兩列。舊版後台請整頁重新整理。
 - 只有正式官網網域的首頁、指南、消息、製作群、Android 安裝說明會回報，Preview、DNT 和 GPC 停用。ZIP、APK 及 APK 備援直連計入平台點擊，itch.io 備用頁分開列出。下載區跳轉、GitHub 版本頁不計。匿名事件可能受阻擋或重複，不能推出實際人數、下載完成率或個別玩家來源。
 - `tcg_report_site_event` 僅允許匿名增加固定類別計數，每個來源與事件每分鐘最多記 600 次。無逐筆紀錄。讀取統計的 `tcg_admin_site_traffic` 要求現有管理者權限及有效雙重驗證工作階段。
-- 通過密碼與雙重驗證後，localStorage 的 `twilight-admin-session` 保存重新整理用的憑證、這次登入的隨機代號和使用時間。密碼設定流程不儲存登入。刷新時先確認管理權限，再回到原分頁或待確認操作。暫時斷線可重試，過期或被撤銷須重新登入。共用電腦離開前請登出。
+- 通過密碼與雙重驗證後，localStorage 的 `twilight-admin-session` 保存重新整理用的憑證、這次登入的隨機代號和續期時間。背景統計只更新 `twilight-admin-activity` 的登入代號和使用時間，避免其他分頁的舊資料蓋過新憑證。登出會移除兩筆紀錄。密碼設定流程不儲存登入。刷新時先確認管理權限，再回到原分頁或待確認操作。暫時斷線可重試，過期或被撤銷須重新登入。共用電腦離開前請登出。
 - 多個分頁使用同一次登入。支援 Web Locks 的瀏覽器會依序換證，輪到時才讀最新憑證。查詢成功只更新使用時間。手動登出會清除這次登入的其他分頁，切換帳號後舊頁不能使用新帳號的憑證。更新前已開啟的舊分頁請關閉或重新整理一次。
 
 驗證：

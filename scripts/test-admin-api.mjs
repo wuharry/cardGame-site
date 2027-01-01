@@ -388,10 +388,18 @@ try {
     await latestTab.restore();
     const used = stored().used;
     Date.now = () => used + 30000;
+    const currentSession = kept.get(KEY);
+    // A browser process can briefly read its previous snapshot even with a Web Lock.
+    const read = localStorage.getItem;
+    localStorage.getItem = key => key === KEY ? JSON.stringify({ ...stored(), refresh: "resumed-refresh" }) : read(key);
     replies.push({ body: {} });
-    await firstTab.rpc("tcg_admin_play_dashboard", {});
-    check(stored().refresh === "latest-refresh" && stored().used === Date.now(),
-      "Background polling extends activity without rolling back a newer tab's refresh token");
+    try { await firstTab.rpc("tcg_admin_play_dashboard", {}); }
+    finally { localStorage.getItem = read; }
+    check(kept.get(KEY) === currentSession && stored().refresh === "latest-refresh",
+      "A stale tab must never rewrite the session record when updating activity");
+    const stamp = JSON.parse(kept.get("twilight-admin-activity") ?? "null");
+    check(stamp?.loginId === stored().loginId && stamp.used === Date.now() && !("refresh" in stamp),
+      "Polling records only the active login and activity time");
     Date.now = originalNow;
 
     Date.now = () => used + 3600000;
@@ -445,9 +453,18 @@ try {
 
     const startedAt = Date.now();
     kept.set(KEY, JSON.stringify({ refresh: "idle-refresh", used: startedAt - 7 * 86400000 - 1000 }));
+    const activityKey = "twilight-admin-activity";
+    kept.set(activityKey, JSON.stringify({ loginId: "different-session", used: startedAt }));
     const idleCalls = calls.length;
     check(await new AdminAPI().restore() === null && calls.length === idleCalls && stored() === null,
       "A login idle for more than seven days is dropped without contacting the service");
+
+    check(!kept.has(activityKey), "Expired login also clears its activity data");
+    kept.set(KEY, JSON.stringify({ loginId: "active", refresh: "active-refresh", used: startedAt - 8 * 86400000 }));
+    kept.set(activityKey, JSON.stringify({ loginId: "active", used: startedAt }));
+    replies.push(tokenReply("active-renewed"), adminSession());
+    check((await new AdminAPI().restore())?.account_id === "test-admin",
+      "Recent activity for this login extends the session even if the original record is old");
 
     kept.set(KEY, JSON.stringify({ refresh: "revoked-refresh", used: Date.now() }));
     replies.push({ status: 400, body: { error_code: "refresh_token_not_found", msg: "Invalid Refresh Token" } });
