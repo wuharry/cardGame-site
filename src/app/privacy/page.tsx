@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <Link href="/" className="text-brass-hi underline underline-offset-4">返回官網</Link>
       <p className="hud-label mt-10">Your data &amp; privacy</p>
       <h1 className="mt-3 font-serif text-3xl text-parchment">隱私權政策</h1>
-      <p className="mt-4 text-sm text-quill">紙鴉牌 DECKMARCH · 更新日期：2026 年 12 月 30 日</p>
+      <p className="mt-4 text-sm text-quill">紙鴉牌 DECKMARCH · 更新日期：2027 年 1 月 1 日</p>
       <div className="mt-8 space-y-9 leading-8 text-quill">
         <section><h2 className="text-xl text-parchment">誰負責你的資料</h2>
           <p className="mt-3">紙鴉牌遊戲與本官網由個人開發者 Harvey 維護。本政策涵蓋遊戲、帳號服務與官網；外部回饋表單和下載平台另適用各服務的政策。</p>
@@ -23,10 +23,12 @@ export default function PrivacyPage() {
             <li><strong className="text-parchment">正式對戰：</strong>參戰帳號、入場牌組、模式、版本、勝敗、時長、回合與逐卡統計，用於對戰結算、天梯、獎勵、平衡分析及防止重複領取。</li>
             <li><strong className="text-parchment">選用的遊玩統計：</strong>隨機裝置識別碼、平台、遊戲版本、啟動次數、遊玩時間、教學步驟、單人／區網等遊玩結果與卡牌統計，用於找出教學卡關與遊戲問題。預設開啟，可在遊戲「設定 → 操作與隱私」關閉；關閉不影響遊玩，亦不會刪除先前已送出的紀錄。正式線上對戰結算仍會保存。</li>
             <li><strong className="text-parchment">玩家地區：</strong>支援地區回報的遊戲版本會在開啟遊玩統計時，傳送裝置系統設定的國家或地區代碼，用於了解玩家分布。每個安裝只保留最近回報的代碼，不收集 GPS 座標，也不會從官網瀏覽紀錄推算玩家所在地。</li>
+            <li><strong className="text-parchment">各國遊玩統計：</strong>啟用遊玩統計時，遊戲在啟動、素材就緒、完成教學及開始對戰時回報階段與經雜湊處理的安裝識別碼，讓我們知道各地有多少台裝置實際開始遊玩。你可以在遊戲設定中關閉遊玩統計。</li>
             <li><strong className="text-parchment">遊客：</strong>遊客統計不附帶 Email、暱稱或本機收藏；隨機識別碼仍可辨認同一安裝的活動，並非完全無法連結的資料。登入後的遊玩紀錄可以歸到該帳號；在 Demo 鑽石申請中，只有另外同意並驗證裝置身分後，才會連結過去的遊客統計。</li>
             <li><strong className="text-parchment">Demo 鑽石申請：</strong>申請識別碼、隨機裝置識別碼、驗證資訊摘要、綁定帳號、申請狀態及人工處理紀錄，用於防止重複申請並發放獎勵。Demo 結束會停止此功能。</li>
             <li><strong className="text-parchment">裝置本機：</strong>暱稱、外觀選擇、牌組草稿、離線收藏快取、教學與單人續玩進度及設定，主要保存在裝置。部分功能可產生本機備份或診斷檔；不會因為登入就全部自動上傳。</li>
-            <li><strong className="text-parchment">官網統計：</strong>公開介紹與下載頁會依日期彙總造訪、瀏覽、來源類別和各平台下載點擊。分頁暫存來源類別和最後活動時間，30 分鐘無活動後另計造訪。統計不傳送完整來源網址或追蹤代碼，也不與遊戲裝置或帳號連結。瀏覽器開啟「請勿追蹤」或全球隱私控制（GPC）時不送出。</li>
+            <li><strong className="text-parchment">官網統計：</strong>公開介紹與下載頁會依日期彙總造訪、瀏覽、來源類別和各平台下載點擊。分頁暫存來源類別和最後活動時間，30 分鐘無活動後另計造訪。為了避免重複計算訪客，瀏覽器會儲存獨立隨機碼，使用滿 7 天後再造訪就會換新。這項統計不傳送完整來源網址，也不與遊戲裝置或帳號連結。瀏覽器開啟「請勿追蹤」或全球隱私控制（GPC）時不送出。</li>
+            <li><strong className="text-parchment">國家與地區判斷：</strong>官網及遊戲的國家統計使用代管平台依連線 IP 推估的兩碼國家或地區，使用 VPN 時可能出現差異。統計資料表不記錄原始 IP、城市或精確位置。系統按日保存去重用的識別摘要、地區與遊玩階段，並按地區加總下載點擊。每天收到第一筆有效回報時，清除早於最近 7 天的國家統計資料。</li>
             <li><strong className="text-parchment">連線：</strong>網站、登入、下載與遊戲伺服器為提供服務及維護安全，會處理連線 IP、請求時間及技術日誌。這些資料可能由代管服務保存，不等同遊戲內可關閉的遊玩統計。</li>
           </ul>
         </section>
