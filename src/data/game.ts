@@ -52,10 +52,10 @@ export interface LaneStep {
 // 基礎數值取自 data/cards/*.tres；每一步是獨立情境，不接續計算傷害。
 const KNIGHT: LaneUnit = { name: "騎士", atk: 3, hp: 5, art: "/media/cards/knight.webp" };
 const TREANT: LaneUnit = { name: "樹靈守衛", atk: 3, hp: 7, art: "/media/cards/treant_guardian.webp" };
-const ROGUE: LaneUnit = { name: "貓族盜賊", atk: 3, hp: 3, art: "/media/cards/catfolk_rogue.webp" };
-const GARGOYLE: LaneUnit = { name: "石像鬼哨兵", atk: 3, hp: 6, flying: true, art: "/media/cards/gargoyle_sentinel.webp" };
-const MUSHROOM: LaneUnit = { name: "蘑菇術士", atk: 1, hp: 3, art: "/media/cards/mushroom_mage.webp" };
-const AXEMAN: LaneUnit = { name: "重甲斧兵", atk: 4, hp: 6, taunt: true, art: "/media/cards/armored_axeman.webp" };
+const ROGUE: LaneUnit = { name: "貓族盜賊", atk: 4, hp: 3, art: "/media/cards/catfolk_rogue.webp" };
+const GARGOYLE: LaneUnit = { name: "石像鬼哨兵", atk: 3, hp: 5, flying: true, art: "/media/cards/gargoyle_sentinel.webp" };
+const MUSHROOM: LaneUnit = { name: "蘑菇術士", atk: 3, hp: 3, art: "/media/cards/mushroom_mage.webp" };
+const AXEMAN: LaneUnit = { name: "重甲斧兵", atk: 5, hp: 8, taunt: true, art: "/media/cards/armored_axeman.webp" };
 const EMPTY: (LaneUnit | null)[] = [null, null, null, null];
 const PLAYER_FRONT = [KNIGHT, null, null, ROGUE];
 const KNIGHT_POSITION: LanePosition = { side: "player", row: "front", lane: 0 };
@@ -87,13 +87,13 @@ export const LANE_STEPS: LaneStep[] = [
     notice: "同路前排仍在場上，需先擊破石像鬼哨兵才能攻擊後排。", enemyHp: 20,
   },
   {
-    id: "hero-blocked", index: "04", tag: "英雄防線", heading: "攻擊英雄時，檢查攻擊者所在路線",
-    summary: "想直接攻擊敵方英雄，需先確認攻擊者自己這一路的正前方沒有敵方前排阻擋。",
+    id: "hero-blocked", index: "04", tag: "英雄防線", heading: "直擊英雄前，先看正面與鄰路",
+    summary: "前排能擋住正前方的地面攻擊。3 費以上的前排近戰還能擋住左右鄰路較低費從者直擊英雄。",
     playerFront: PLAYER_FRONT, playerBack: EMPTY,
-    enemyFront: [null, null, null, TREANT], enemyBack: EMPTY,
+    enemyFront: [null, null, TREANT, null], enemyBack: EMPTY,
     attacker: { side: "player", row: "front", lane: 3 }, target: "hero",
-    guardian: { side: "enemy", row: "front", lane: 3 }, blocked: true, hitHero: false,
-    notice: "第 4 路正前方有樹靈守衛阻擋，無法直接攻擊敵方英雄。", enemyHp: 20,
+    guardian: { side: "enemy", row: "front", lane: 2 }, blocked: true, hitHero: false,
+    notice: "第 3 路的 4 費樹靈守衛擋住了第 4 路的 3 費貓族盜賊。盜賊仍可攻擊從者。", enemyHp: 20,
   },
   {
     id: "open-lane", index: "05", tag: "突破防線", heading: "前排清空後，後排不會替英雄擋下攻擊",
@@ -164,9 +164,9 @@ export const CARD_TYPES: CardType[] = [
     face: "/media/guide/face-equip_mithril_plate.webp",
   },
   {
-    id: "ward", zh: "伏印", en: "Ward",
+    id: "ward", zh: "陷阱", en: "Trap",
     rule: "蓋在我方從者底下的陷阱牌，不額外佔格子，對手看不見內容，踩到條件才觸發。",
-    timing: "主要階段覆蓋 · 符合條件時觸發", art: "/media/cards/ward_thorn_sigil.webp", artAlt: "荊棘伏印",
+    timing: "主要階段覆蓋 · 符合條件時觸發", art: "/media/cards/ward_thorn_sigil.webp", artAlt: "荊棘陷阱",
     face: "/media/guide/face-ward_thorn_sigil.webp",
   },
   {

@@ -8,7 +8,7 @@ import { CardNote, GameCard } from "./game-card";
  * Section 03 — 六種卡型。卡面全部是遊戲 Card 場景實際算繪的圖。
  *
  * 包含：
- * 1. 同一格的三層：伏印蓋在底下、從者在中間、靈裝裝在從者身上；伏印可翻開
+ * 1. 同一格的三層：陷阱蓋在底下、從者在中間、靈裝裝在從者身上；陷阱可翻開
  * 2. 秘術與瞬咒的反制時機
  * 3. 種族領域結界
  */
@@ -35,7 +35,7 @@ export function CardTypeShowcase() {
         <div className="mt-14 grid gap-16 lg:grid-cols-2 lg:gap-12 xl:gap-20">
           {/* ============ A: 從者與附加卡牌 ============ */}
           <div>
-            <SubHead mark="A" title="從者、靈裝與伏印" tag="同格疊加" />
+            <SubHead mark="A" title="從者、靈裝與陷阱" tag="同格疊加" />
 
             <CardStack
               minion={minion}
@@ -108,7 +108,7 @@ export function CardTypeShowcase() {
 
 /**
  * 同一格的三層，位置照 CardRule 的「底層／中層／頂層」排。
- * 伏印預設蓋著（遊戲預設卡背），翻開後移到最上面讓人看得到卡面。
+ * 陷阱預設蓋著（遊戲預設卡背），翻開後移到最上面讓人看得到卡面。
  */
 function CardStack({
   minion,
@@ -132,12 +132,12 @@ function CardStack({
           aria-pressed={wardRevealed}
           className="press-button border border-crimson-dim bg-ink px-2.5 py-1 text-[0.7rem] text-crimson-hi hover:border-crimson hover:bg-crimson/10 cursor-pointer transition-colors font-hud"
         >
-          {wardRevealed ? "蓋回伏印" : "翻開伏印"}
+          {wardRevealed ? "蓋回陷阱" : "翻開陷阱"}
         </button>
       </div>
 
       <div className="relative mx-auto mt-6 aspect-[20/22] w-[min(20rem,86vw)] lg:mx-0">
-        {/* 底層：伏印 */}
+        {/* 底層：陷阱 */}
         <div className={`absolute top-[38%] left-[2%] w-[42%] -rotate-6 ${wardRevealed ? "z-30" : "z-0"}`}>
           <GameCard
             face={ward.face}

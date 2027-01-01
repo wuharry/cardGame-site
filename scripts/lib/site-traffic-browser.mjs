@@ -4,11 +4,12 @@ import { strict as assert } from "node:assert";
 export async function testSiteTraffic(browser, origin) {
   const context = await browser.newContext();
   const events = [];
-  const report = "**/rest/v1/rpc/tcg_report_site_event";
+  let browserId;
+  const report = "**/api/traffic";
   try {
     await context.route("**/*", async route => {
       const request = route.request(), url = new URL(request.url());
-      if (url.pathname.endsWith("/tcg_report_site_event")) {
+      if (url.pathname === "/api/traffic") {
         assert.equal(url.origin, origin);
         assert.equal(request.headers().authorization, undefined);
         events.push(request.postDataJSON());
@@ -25,7 +26,11 @@ export async function testSiteTraffic(browser, origin) {
     const action = async (run, event, source = "baha") => {
       const request = page.waitForRequest(report, { timeout: 7000 });
       await run();
-      assert.deepEqual((await request).postDataJSON(), { p_source: source, p_event: event });
+      const sent = (await request).postDataJSON();
+      if (event === "visit") browserId = sent.p_key;
+      const key = ["visit", "view"].includes(event) ? browserId : null;
+      assert.match(browserId, /^[a-f0-9]{64}$/);
+      assert.deepEqual(sent, { p_source: source, p_event: event, p_key: key });
     };
     await action(() => page.goto(origin + "/?utm_source=baha&private=never-report"), "visit");
     await action(() => page.reload(), "view");

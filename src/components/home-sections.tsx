@@ -78,7 +78,7 @@ export function GameIntroduction() {
           <article id="systems">
             <span className="tactic-index">02 / COUNTERPLAY</span>
             <h3>即便是對手的回合，<br />也可以陰他一手</h3>
-            <p>保留魔力到對手回合，當他施放秘術時就能用「瞬咒」快速反擊；對攻擊、召喚等事件的瞬咒，則會在第一次符合卡牌條件且魔力足夠時自動發動，也能先在從者底下蓋好「伏印」陷阱。</p>
+            <p>保留魔力到對手回合，當他施放秘術時就能用「瞬咒」快速反擊；對攻擊、召喚等事件的瞬咒，則會在第一次符合卡牌條件且魔力足夠時自動發動，也能先在從者底下蓋好陷阱。</p>
             <Link className="text-link arrow-relay-link" href="/guide#cards" prefetch={false}>查看卡型圖解 <ArrowRelay /></Link>
           </article>
           <article>

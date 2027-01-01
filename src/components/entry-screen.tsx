@@ -60,7 +60,7 @@ export function EntryScreen() {
         <div><span>8 格槽位<small>前後兩排站位配置</small></span></div>
         <div><span>職業流派<small>死靈・鍊金・占星・幻術・骰術</small></span></div>
         <div><span>{GAME_FACTS.cards} 張卡牌<small>構築自己的四十五張</small></span></div>
-        <div><span>6 種卡牌類型<small>從者・法術・靈裝・伏印・結界</small></span></div>
+        <div><span>6 種卡牌類型<small>從者・秘術・瞬咒・靈裝・陷阱・結界</small></span></div>
         <div><span>多種不同場景<small>像素角色與立體地形</small></span></div>
       </div>
     </section>

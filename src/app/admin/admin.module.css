@@ -48,6 +48,14 @@
 }
 .toolbar form { display: flex; gap: 10px; width: min(480px, 100%); }
 .tableScroll { overflow-x: auto; }
+.countries { margin: 24px 0; min-width: 0; }
+.countries small { display: block; margin-top: 8px; line-height: 1.6; }
+.countries .tableScroll { max-height: 360px; }
+.root .countries .practiceTable :is(th,td) { font-size: 14px; padding: 10px 8px; }
+.root .countries .practiceTable th:first-child { position: sticky; left: 0; min-width: 7em; max-width: 11em; white-space: normal; }
+.root .countries thead th { position: sticky; top: 0; z-index: 1; }
+.root .countries thead th:first-child { z-index: 2; }
+.root .countries tbody th { border-bottom: 1px solid #304247; color: #f1e7c9; }
 .tableScroll:focus-visible { outline: 2px solid #dbc486; outline-offset: 2px; }
 .root table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .root th { color: #aebfbb; text-align: left; padding: 12px 10px; white-space: nowrap; background: #1e2e33; }

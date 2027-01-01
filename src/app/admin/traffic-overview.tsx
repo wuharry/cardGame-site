@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sourceLabels } from "@/data/site-traffic";
 import { BarList } from "./growth-visuals";
-import { periods, trafficSummary, type Traffic, type Period } from "./traffic-data";
+import { countryName, periods, trafficSummary, type Traffic, type Period } from "./traffic-data";
 import type { PlayDashboard } from "./play-analytics-types";
 import type { BootRow } from "./boot-funnel";
 import styles from "./admin.module.css";
@@ -10,6 +10,31 @@ const number = (value: number | null) => value === null ? "—" : value.toLocale
 const format = new Intl.DateTimeFormat("zh-TW", {
   timeZone: "Asia/Taipei", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
+
+function Countries({ data, period }: { data: Traffic; period: Period }) {
+  const country = data.countries;
+  const rows = country?.[period];
+  return <section className={styles.countries} aria-label="各國流量與遊玩">
+    <h3>各國流量與遊玩 · {periods[period]}</h3>
+    {!country ? <small>尚未啟用國家統計。</small> : !country.since ? <small>尚未收到國家回報。</small> :
+      period === "yesterday" && country.since === data.today ? <small>昨天尚未開始記錄國家。</small> :
+      !rows?.length ? <small>這段期間沒有國家回報。</small> : <>
+        <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="按國家統計">
+          <table className={styles.practiceTable} aria-label="各國統計">
+            <thead><tr>{["國家／地區", "訪客", "下載點擊", "啟動", "素材就緒", "完成教學", "實際對戰"].map(label =>
+              <th scope="col" key={label}>{label}</th>)}</tr></thead>
+            <tbody>{rows.map(row => <tr key={row.country}>
+              <th scope="row">{countryName(row.country)}</th>
+              {[row.visitors, row.clicks, row.launches, row.ready, row.tutorials, row.matches].map((n, i) =>
+                <td key={i}>{number(n)}</td>)}
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <small>自 {country.since} 起記錄。訪客按瀏覽器估算，下載按點擊次數。遊戲四欄按開啟統計的裝置分別去重，僅支援新版。實際對戰不含教學與練習。</small>
+        <small>依連線地區估算，VPN 可能影響結果。官網與遊戲分開統計，無法對應個人。</small>
+      </>}
+  </section>;
+}
 
 function PromoLinks({ origin }: { origin: string }) {
   const [source, setSource] = useState("baha");
@@ -94,6 +119,7 @@ export function TrafficOverview({ traffic, note, data, boot, now, origin }: {
         </div>
       </>}
       <small>台北時間 · 同分頁 30 分鐘無活動後另計造訪。下載點擊不代表安裝完成，官網與遊戲分開統計。</small>
+      <Countries data={traffic} period={period} />
       {period === "week" && <details>
         <summary>近 7 天每日明細</summary>
         <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="官網與遊戲每日明細">

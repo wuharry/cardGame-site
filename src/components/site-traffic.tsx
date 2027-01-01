@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { ORIGIN, PUBLIC_KEY } from "@/data/supabase";
 import { platforms, sourceFor, sourceLabels, type SiteEvent, type Source } from "@/data/site-traffic";
 
 const pages = new Set(["/", "/guide", "/news", "/credits", "/install/android"]);
@@ -18,11 +17,26 @@ function savedVisit(): Visit | null {
   return null;
 }
 
+// Independent of sign-in and the game's install ID. Never extend the seven-day lifetime.
+const browserKey = "deckmarch-traffic-week";
+let memory: { id: string; time: number } | null = null;
+function visitor(now: number) {
+  let saved = memory;
+  try { saved = JSON.parse(localStorage.getItem(browserKey) ?? "null") ?? memory; } catch { /* Private browsing */ }
+  if (saved && typeof saved.id === "string" && /^[0-9a-f]{64}$/.test(saved.id)
+      && Number.isSafeInteger(saved.time) && now >= saved.time && now - saved.time < 7 * 86400000) return saved.id;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(32)), v => v.toString(16).padStart(2, "0")).join("");
+  memory = { id, time: now };
+  try { localStorage.setItem(browserKey, JSON.stringify(memory)); } catch { /* Use memory */ }
+  return id;
+}
+
 function report(source: Source, event: SiteEvent) {
-  void fetch(ORIGIN + "/rest/v1/rpc/tcg_report_site_event", {
+  void fetch("/api/traffic", {
     method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true,
-    headers: { apikey: PUBLIC_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_source: source, p_event: event }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ p_source: source, p_event: event,
+      p_key: event === "visit" || event === "view" ? visitor(Date.now()) : null }),
   }).catch(() => {}); // Never wait for analytics, navigate on its behalf or retry a possibly counted click.
 }
 

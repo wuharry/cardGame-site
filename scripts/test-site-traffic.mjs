@@ -83,3 +83,12 @@ for (const patch of [{ hits: -1 }, { hits: 0.5 }, { day: "2026-12-25" }, { day: 
 assert.throws(() => readTraffic({ ...traffic, events: [...traffic.events, traffic.events[0]] }));
 assert.throws(() => readTraffic({ ...traffic, guest_at: "unknown" }));
 console.log("PASS traffic sources, date boundaries, measured zero vs missing, mirrors, invalid responses");
+
+const tw = { country: "TW", visitors: 2, clicks: 1, launches: 1, ready: 0, tutorials: 1, matches: 2 };
+const countries = { since: traffic.today, today: [tw], yesterday: [], week: [tw] };
+assert.deepEqual(readTraffic({ ...traffic, countries }).countries.today, [tw]);
+for (const today of [[tw, tw], [{ ...tw, country: "tw" }], [{ ...tw, matches: -1 }], [{ ...tw, clicks: 0.2 }]]) {
+  assert.throws(() => readTraffic({ ...traffic, countries: { ...countries, today } }));
+}
+assert.throws(() => readTraffic({ ...traffic, countries: { ...countries, since: null } }));
+console.log("PASS distinct country totals, legacy dashboard, missing and invalid country data");

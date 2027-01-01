@@ -8,9 +8,9 @@ interface TurnStep {
 
 const TURN_STEPS: TurnStep[] = [
   { num: "01", phase: "抽牌回魔", en: "Draw & Mana", badge: "準備", action: "上限 +1 並回滿；可棄一張牌換暫時魔力。" },
-  { num: "02", phase: "出牌部署", en: "Deploy", badge: "主要", action: "召喚從者、裝備靈裝、覆蓋伏印或展開結界。" },
+  { num: "02", phase: "出牌部署", en: "Deploy", badge: "主要", action: "召喚從者、裝備靈裝、覆蓋陷阱或展開結界。" },
   { num: "03", phase: "指定攻擊", en: "Combat", badge: "戰鬥", action: "跨路打敵方前排；同路無阻擋可直接攻擊英雄。" },
-  { num: "04", phase: "留費反制", en: "Counter", badge: "回合外", action: "剩餘魔力保留至對手回合，觸發瞬咒與伏印。" },
+  { num: "04", phase: "留費反制", en: "Counter", badge: "回合外", action: "剩餘魔力保留至對手回合，觸發瞬咒與陷阱。" },
 ];
 
 export function TurnFlow() {

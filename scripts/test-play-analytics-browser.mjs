@@ -76,7 +76,11 @@ export default function Fixture() {
       presence: { online_players: 0, lobby_players: 0, playing_players: 0, public_rooms: 0, matches: 0, protocol: 1 } }],
     guest_modes: [{ mode: "pve", started: 20, wins: 12, losses: 3, draws: 0, abandoned: 5 }, { mode: "lan", started: 5, wins: 2, losses: 1, draws: 1, abandoned: 1 }],
     formal_outcomes: { defeat: 20, disconnect: 3, draws: 0 } };
+  const tw = { country: "TW", visitors: 112, clicks: 32, launches: 12, ready: 9, tutorials: 4, matches: 7 };
+  const us = { country: "US", visitors: 24, clicks: 8, launches: 4, ready: 4, tutorials: 2, matches: 1 };
   const traffic = {
+    countries: { since: "2026-10-26", today: [tw, us], yesterday: [{...tw, visitors: 15, clicks: 0}],
+      week: [{ ...tw, visitors: 120 }, us, { ...us, country: "ZZ", visitors: 3, clicks: 0 }] },
     schema_version: 1, today: "2026-10-28", first_day: "2026-10-01", generated_at, site_at: generated_at,
     guest_at: new Date(Date.parse(generated_at) - 90000000).toISOString(), session_at: null,
     events: [
@@ -126,7 +130,7 @@ export default function Fixture() {
   const port = portProbe.address().port;
   await new Promise(resolve => portProbe.close(resolve));
   const origin = `http://127.0.0.1:${port}`;
-  await writeFile(join(scratch, ".env.production"), `SITE_URL=${origin}\n`);
+  process.env.SITE_URL = origin;
   const buildLog = await run([join(repo, "node_modules/next/dist/bin/next"), "build", scratch, "--webpack"], scratch);
   await writeFile(join(output, "build.log"), buildLog);
   console.log("PASS full Next production build in isolated copy (loopback origin, existing dependencies, webpack)");
@@ -503,10 +507,17 @@ export default function Fixture() {
       ["Indie Games", "4", "4", "1"]);
     assert.deepEqual(await demo.locator("dl").first().locator("dd").allTextContents(), ["153次", "215次", "43次", "0台"]);
     await demo.getByText(/近 24 小時卻沒有遊客回報/).waitFor();
+    const countries = demo.getByRole("table", { name: "各國統計" });
+    assert.deepEqual(await countries.locator("tbody tr").first().locator("td").allTextContents(), ["112", "32", "12", "9", "4", "7"]);
     await demo.getByRole("button", { name: "昨天" }).click();
+    assert.equal(await countries.locator("tbody td").first().textContent(), "15");
     assert.equal(await demo.locator("dl dd").first().textContent(), "18次");
     await demo.getByRole("button", { name: "近 7 天" }).click();
     assert.equal(await demo.locator("dl dd").first().textContent(), "171次");
+    assert.equal(await countries.locator("tbody td").first().textContent(), "120");
+    await countries.getByText("未知", { exact: true }).waitFor();
+    assert(await countries.locator("thead th").first().evaluate(el => el.clientWidth >= 90));
+    await demo.getByRole("region", { name: "各國流量與遊玩" }).screenshot({ path: join(output, mobile ? "mobile-countries.png" : "desktop-countries.png") });
     const details = demo.getByText("近 7 天每日明細", { exact: true });
     await details.click();
     assert.equal(await demo.getByRole("region", { name: "官網與遊戲每日明細" }).locator("tbody tr").count(), 7);
@@ -586,9 +597,9 @@ export default function Fixture() {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     await context.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort());
     const page = await context.newPage(); page.on("pageerror", error => errors.push(error.message));
-    await context.route("**/rpc/tcg_report_site_event", route => route.fulfill({ status: 204 }));
+    await context.route("**/api/traffic", route => route.fulfill({ status: 204 }));
     // Wait for hydration and fonts, independent of the looping hero movie.
-    const ready = page.waitForRequest("**/rpc/tcg_report_site_event");
+    const ready = page.waitForRequest("**/api/traffic");
     await page.goto(origin + "/", { waitUntil: "load" });
     await ready;
     await page.evaluate(() => document.fonts.ready);
@@ -615,9 +626,9 @@ export default function Fixture() {
         assert(box.width >= 44 && box.height >= 44, "Primary mobile controls have comfortable touch areas");
       }
       await page.goto(origin + "/#cards", { waitUntil: "load" });
-      await page.getByRole("button", { name: /伏印/ }).click();
-      await page.locator(".codex-description h3", { hasText: "伏印" }).waitFor();
-      assert.equal(await page.getByRole("button", { name: /伏印/ }).getAttribute("aria-pressed"), "true");
+      await page.getByRole("button", { name: /陷阱/ }).click();
+      await page.locator(".codex-description h3", { hasText: "陷阱" }).waitFor();
+      assert.equal(await page.getByRole("button", { name: /陷阱/ }).getAttribute("aria-pressed"), "true");
       const rule = await page.locator(".codex-description > p:not(.overline)").boundingBox();
       assert(rule.y > 0 && rule.y + rule.height < 900, "Selected card rule stays visible alongside its controls on mobile");
       await page.waitForTimeout(250); // Capture the completed selection-color transition.
